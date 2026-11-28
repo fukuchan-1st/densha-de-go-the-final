@@ -1,3 +1,4 @@
+import {BRANCH_JOIN_M} from './tobu-branch.js?v=129';
 import {interpolateKnots} from './track-layout.js?v=118';
 // Tobu / Aizu station cross-sections traced from the user-supplied 配線略図.net
 // diagrams (きたまと, 2023年6月現在):
@@ -125,7 +126,7 @@ function shimoImaichiJunction(route,st,driving,neighbors,limit,sign){
  const branch=tracks.find(track=>track.role==='K').y;
  const origin=kinugawa?branch:0;
  const forward=s=>sign*(s-st.s);
- const lead=280,platformEnd=175,far=460;
+ const lead=280,platformEnd=BRANCH_JOIN_M,far=460;
  const a=Math.max(-300,st.s+(sign<0?-far:-lead)),b=Math.min(limit+300,st.s+(sign<0?lead:far));
  const native=s=>interpolateKnots(driving,s);
  const nominal=role=>sign*(role==='D'?0:role==='U'?4.2:sign<0?4.2:0);
@@ -154,11 +155,15 @@ function shimoImaichiJunction(route,st,driving,neighbors,limit,sign){
   ?[...trim(rail,-Infinity,a),...trim(rail,b,Infinity)]:[rail]);
  for(const track of tracks){
   if(track.role===own)continue;
-  const knots=[];
-  for(let s=a;s<b;s+=6)knots.push([s,center(track,s)]);
-  knots.push([b,center(track,b)]);
   const opposing=!kinugawa&&track.role!=='K';
-  rails.push({knots,height:0,station:st.name,tobuStation:true,role:track.role,
+  const branchScenery=!opposing&&Boolean(route.shimoImaichiBranch?.length);
+  const joinS=st.s+sign*BRANCH_JOIN_M;
+  const from=branchScenery&&sign<0?Math.max(a,joinS):a;
+  const to=branchScenery&&sign>0?Math.min(b,joinS):b;
+  const knots=[];
+  for(let s=from;s<to;s+=6)knots.push([s,center(track,s)]);
+  knots.push([to,center(track,to)]);
+  rails.push({knots,height:0,station:st.name,tobuStation:true,role:track.role,branchScenery,
    branch:track.role==='K'?'kinugawa':'nikko',direction:opposing?'opposing':'scenery',
    ...(opposing?{trafficMain:true,mainCorridor:true}:{})});
  }
