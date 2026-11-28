@@ -1,4 +1,4 @@
-import {prepareLeftTraffic,trafficSectionAt,inferTrafficSections} from './route-traffic.js?v=127';
+import {prepareLeftTraffic,trafficSectionAt,inferTrafficSections} from './route-traffic.js?v=128';
 import {interpolateKnots} from './track-layout.js?v=118';
 import {mapNatural,sliceNatural,joinNatural} from './natural-data.js?v=118';
 const finite=Number.isFinite;
