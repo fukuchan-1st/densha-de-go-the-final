@@ -125,18 +125,18 @@ function shimoImaichiJunction(route,st,driving,neighbors,limit,sign){
  const branch=tracks.find(track=>track.role==='K').y;
  const origin=kinugawa?branch:0;
  const forward=s=>sign*(s-st.s);
- const lead=280,far=460;
+ const lead=280,platformEnd=175,far=460;
  const a=Math.max(-300,st.s+(sign<0?-far:-lead)),b=Math.min(limit+300,st.s+(sign<0?lead:far));
  const native=s=>interpolateKnots(driving,s);
  const nominal=role=>sign*(role==='D'?0:role==='U'?4.2:sign<0?4.2:0);
  const center=(track,s)=>{
   const t=forward(s),atPlatform=sign*(track.y-origin);
-  if(t< -175){
+  if(t< -platformEnd){
    const south=track.role===own?native(s):nominal(track.role);
-   return south+(atPlatform-south)*smooth((t+lead)/(lead-175));
+   return south+(atPlatform-south)*smooth((t+lead)/(lead-platformEnd));
   }
-  if(t<=40)return atPlatform;
-  const progress=smooth((t-40)/(far-40));
+  if(t<=platformEnd)return atPlatform;
+  const progress=smooth((t-platformEnd)/(far-platformEnd));
   const north=track.role===own?native(s)
    :kinugawa?sign*(-92+(track.role==='U'?4.2:0))
    :track.role==='K'?sign*92:nominal(track.role);
