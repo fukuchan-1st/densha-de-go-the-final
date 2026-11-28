@@ -43,7 +43,7 @@ import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} 
 import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=118';
 import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=118';
 import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=118';
-import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall} from './train-operations.js?v=118';
+import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall} from './train-operations.js?v=130';
 import {bindHornButton} from './assets/audio/held-horn.js?v=118';
 
 
