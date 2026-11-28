@@ -54,7 +54,42 @@ export function omeOnboardFile(route,station){
  if(station.name==='青梅'&&!down)return null;
  return stationMusicFile(down?'water_crown':'gota_del_vient');
 }
+const tobuStandardStations=new Set('曳舟 東向島 鐘ヶ淵 堀切 牛田 北千住 小菅 五反野 梅島 西新井 竹ノ塚 谷塚 草加 獨協大学前〈草加松原〉 新田 蒲生 新越谷 越谷 北越谷 大袋 せんげん台 武里 一ノ割 北春日部 姫宮 杉戸高野台 幸手 南栗橋 板倉東洋大前'.split(' '));
+const asakusaDepartureFiles={
+ 'tobu-local-asakusa':'asakusa_local_kitasenju',
+ 'tobu-rapid-down':'asakusa_rapid_aizutajima',
+ 'tobu-liberty101':'asakusa_revatyaizu_aizutajima',
+ 'tobu-section-express-down':'asakusa_sectionexp_minamikurihashi',
+};
+function tobuDepartureMelody(route,station){
+ const up=Boolean(route.reverseDirection);
+ const platform=Number(station.departurePlatform??station.platformNumber??station.platform);
+ if(station.name==='浅草')return asakusaDepartureFiles[route.scenarioId];
+ if(station.name==='とうきょうスカイツリー')return ({1:'sorakara1',2:'sorakara2'})[platform|| (up?1:2)];
+ if(station.name==='春日部')return ({1:'kasukabe_2',2:'kasukabe_2',3:'kasukabe_3',4:'kasukabe_3'})[platform||(up?2:3)];
+ if(station.name==='東武動物公園'){
+  // The Nikko Line uses the same tune on platforms 2 and 4.
+  return ({2:'tobudobutsukoen_4',3:'tobudobutsukoen_3',4:'tobudobutsukoen_4',5:'tobudobutsukoen_3'})[platform||(up?2:4)];
+ }
+ if(station.name==='北千住'){
+  if(route.scenarioId==='tobu-local-hibiya'||platform===6)return null;
+  if(!up&&route.scenarioId==='tobu-liberty101')return 'stepbystep';
+ }
+ if(tobuStandardStations.has(station.name))return up?'hyoujyun_forasakusa':'hyoujyun_foraizutajima';
+}
+function tobuDepartureCue(route,station){
+ const name=tobuDepartureMelody(route,station);
+ if(!name)return null;
+ const file=name+'.mp3';
+ return {file,station:station.name,suppressWhistle:true,refs:[{
+  entryIndex:'station-broadcast:tobu:'+file,
+  driverVoiceFile:'./assets/station-broadcast/east/tobu/'+file,
+  mixCategory:'se',
+ }]};
+}
+
 export function stationDepartureCue(route,station){
+ if(route?.id==='tobu-aizu'||route?.id==='tobu-nikko')return tobuDepartureCue(route,station);
  const onboard=omeOnboardFile(route,station);if(onboard)return {file:onboard,station:station.name,onboard:true,suppressWhistle:true,embeddedAnnouncement:false,refs:[{entryIndex:'onboard-departure:'+onboard,driverVoiceFile:'./assets/station-broadcast/east/chuo/'+onboard,mixCategory:'se'}]};
  if(route?.id==='yamanote')return yamanoteCue(route,station);
  if(!/^(chuo|shinonoi|oito|tatsuno|suwa-nagano|ome|itsukaichi)/.test(route?.id??''))return null;
