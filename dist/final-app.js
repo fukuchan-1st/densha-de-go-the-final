@@ -1,7 +1,7 @@
 import {obasuteServing,updateObasuteOperation,obasuteDirection,obasuteActive,obasuteShunting,obasuteDoorReady,advanceObasute,obasuteCaption,obasuteTarget,obasuteSpeedLimit} from './obasute-operations.js?v=118';
 import {readStaticJson} from './static-json.js';
 import {DriveIntro} from './drive-intro.js?v=118';
-import {omeOnboardFile} from './station-broadcast.js?v=118';
+import {stationDepartureCue} from './station-broadcast.js?v=126';
 import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=118';
 import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=118';
 import {TohokuAudio} from './tohoku-audio.js?v=118';
@@ -39,7 +39,7 @@ import {serviceChoices,makeServiceRoute} from './train-selection.js?v=118';
 import {GeneratedCab,generatedCab} from './generated-cab.js?v=118';
 import {FinalWorld} from './final-world.js?v=119';
 import {setMenuPhoto,mountMenuMusic} from './photo-menu.js?v=118';
-import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=124';
+import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=126';
 import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=118';
 import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=118';
 import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=118';
@@ -174,8 +174,10 @@ async function closeSequence(generation){
   if(stationIndex<activeRun.endIndex&&hasLibertyDepartureCue(r,sound.recipe?.id,chosenService,stationIndex)){
    await effect('libertyDeparture');
   }else{
-   await sound.playStationDeparture(r.stations[stationIndex],current);if(!current())return;
-   if(!omeOnboardFile(r,r.stations[stationIndex]))await effect('whistle');
+   const station=r.stations[stationIndex];
+   const cue=sound.recipe?.id==='20400'?null:stationDepartureCue(r,station);
+   if(cue){await sound.playStationDeparture(station,current);if(!current())return;}
+   if(!cue?.suppressWhistle)await effect('whistle');
   }
   if(!current())return;
   activeRun.doorPhase='closing';const completed=await effect('close');

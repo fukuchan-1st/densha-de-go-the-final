@@ -26,3 +26,31 @@ for (const name of readdirSync(data)) {
  const bytes = readFileSync(file);
  if (bytes.length >= 75000) writeFileSync(file, gzipSync(bytes, {level: 9}));
 }
+
+// Redirect identical recordings to the shared file in the packaged train packs.
+const packs = join(data, 'vehicles');
+const manifestFile = join(packs, 'manifest.json');
+const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+const sourceTrain = 'e353';
+const sharedTrain = 'e257-5000';
+const isRecording = file => /^\d+\.mp3$/.test(file);
+const sourceFiles = Object.values(manifest.trains[sourceTrain])
+ .map(asset => asset.file)
+ .filter(isRecording);
+const recordings = new Map(sourceFiles.map(file => [file, readFileSync(join(packs, sourceTrain, file))]));
+const replacements = new Map();
+for (const asset of Object.values(manifest.trains[sharedTrain])) {
+ const file = asset.file;
+ if (!isRecording(file)) continue;
+ if (!replacements.has(file)) {
+  const original = readFileSync(join(packs, sharedTrain, file));
+  const identical = [...recordings].find(([, bytes]) => bytes.equals(original));
+  replacements.set(file, identical?.[0]);
+ }
+ const replacement = replacements.get(file);
+ if (replacement) asset.file = '../' + sourceTrain + '/' + replacement;
+}
+for (const [file, replacement] of replacements) {
+ if (replacement) rmSync(join(packs, sharedTrain, file));
+}
+writeFileSync(manifestFile, JSON.stringify(manifest) + '\n');
