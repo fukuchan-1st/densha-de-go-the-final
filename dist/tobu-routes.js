@@ -1,5 +1,6 @@
+import {shimoImaichiBranchData} from './tobu-branch.js?v=129';
 import {applyTobuBve2} from './tobu-bve2.js?v=118';
-import {joinRoutes,sliceRoute} from './service-routes.js?v=118';
+import {joinRoutes,sliceRoute} from './service-routes.js?v=129';
 const cache=new Map();
 let enhanced;
 async function sceneryData(){enhanced??=Promise.all([json('./assets/final/tobu118-natural.json.gz?v=118'),json('./assets/final/tobu118-buildings.json.gz?v=118'),json('./assets/final/tobu118-bve2-profile.json?v=118')]);return enhanced;}
@@ -11,10 +12,13 @@ export async function loadTobuRouteParts(){
 export function assembleTobuRoutes(parts,yagan){
  if(parts.yaganNatural)yagan.naturalFeatures=parts.yaganNatural;
  if(parts.bve2Profile)Object.assign(yagan,applyTobuBve2(yagan,parts.bve2Profile));
+ const branch=shimoImaichiBranchData(parts['tobu-nikko'],parts['tobu-kinugawa']);
  const main=joinRoutes([parts['tobu-skytree'],sliceRoute(parts['tobu-nikko'],'東武動物公園','下今市'),parts['tobu-kinugawa'],yagan,parts.aizu],'tobu-aizu','東武・野岩・会津鉄道 浅草〜会津田島');
  main.geometryQuality='OSM線形・建物・水面＋GSI地形／提供BVE制限と高架高さ（未提供部は近似）';main.roadAsset=undefined;
  main.limits.push({sStart:main.stations.find(x=>x.name==='新藤原').s,sEnd:main.stations.find(x=>x.name==='会津高原尾瀬口').s,kmh:70,source:'既存野岩線の運転上限'});
  const nikko=sliceRoute(parts['tobu-nikko'],'南栗橋','東武日光');nikko.id='tobu-nikko';nikko.name='東武日光線 南栗橋〜東武日光';
+ main.shimoImaichiBranch=branch.nikko;
+ nikko.shimoImaichiBranch=branch.kinugawa;
  return {main,nikko};
 }
 // This is selected only for Hibiya-line 70000 operation, not Asakusa main-line trains.

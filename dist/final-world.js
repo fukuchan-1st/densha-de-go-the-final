@@ -20,7 +20,8 @@ import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,bu
 import {SceneAtmosphere} from './scene-atmosphere.js?v=118';
 import {RealTrees,treeVariant} from './real-trees.js?v=118';
 import {PlayerTrain} from './player-train.js?v=118';
-import {prepareLeftTraffic} from './route-traffic.js?v=128';
+import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=129';
+import {prepareLeftTraffic} from './route-traffic.js?v=129';
 import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=118';
 import {sampleRouteCurve} from './route-curve.js?v=118';
 import {prepareTurnoutLayout} from './turnout-layout.js?v=118';
@@ -114,17 +115,17 @@ export class FinalWorld {
   return T.MathUtils.lerp(spacing,4,clamp(outside/100,0,1));
  }
  cube(group,s,x,y,w,h,d,color){const f=this.frame(s,x),m=new T.Mesh(this.box,this.mat(color));m.position.copy(f.p);m.position.y+=y+h/2;m.rotation.order='YXZ';m.rotation.set(Math.asin(clamp(f.dir.y,-1,1)),f.angle,0);m.scale.set(w,h,d);m.userData.shadowCaster=h>.4;group.add(m);return m;}
- ribbon(group,start,end,offset,width,height,color,step=7,valid=null){
+ ribbon(group,start,end,offset,width,height,color,step=7,valid=null,frame=this.frame.bind(this)){
   let lastS=start;const pos=[],idx=[],uv=[],colors=[],kind=terrainKind(color),tile=kind==='ballast'?3:kind==='asphalt'?5:7;
   for(let s=start,i=0;s<=end+.01;s=Math.min(end,s+step),i++){
-   const x=typeof offset==='function'?offset(s):offset,w=typeof width==='function'?width(s):width,f=this.frame(s,x);
+   const x=typeof offset==='function'?offset(s):offset,w=typeof width==='function'?width(s):width,f=frame(s,x);
    for(const dx of[-w/2,w/2]){const px=f.p.x+f.right.x*dx,pz=f.p.z+f.right.z*dx;pos.push(px,f.p.y+(typeof height==='function'?height(s):height),pz);if(kind==='tactile')uv.push(dx/Math.max(.001,w)+.5,s/.3);else uv.push(px/tile,pz/tile);const shade=terrainShade(px,pz);colors.push(shade,shade,shade);}
    if(i&&(!valid||valid(lastS,s))){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k);}lastS=s;if(s===end)break;
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();
   const m=new T.Mesh(g,this.mat(color));m.material.side=T.DoubleSide;m.userData.shadowCaster=color==='#677778';group.add(m);
  }
- instances(group,items,color,geometry=this.box){if(!items.length)return;const m=new T.InstancedMesh(geometry,this.mat(color),items.length),o=new T.Object3D();items.forEach((a,i)=>{const f=this.frame(a.s,a.x);o.position.copy(f.p);o.position.y+=a.y+a.h/2;o.rotation.order='YXZ';o.rotation.set(Math.asin(clamp(f.dir.y,-1,1)),f.angle,0);o.scale.set(a.w,a.h,a.d);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.computeBoundingSphere();m.userData.shadowCaster=items.some(a=>a.h>.5);group.add(m);}
+ instances(group,items,color,geometry=this.box,frame=this.frame.bind(this)){if(!items.length)return;const m=new T.InstancedMesh(geometry,this.mat(color),items.length),o=new T.Object3D();items.forEach((a,i)=>{const f=frame(a.s,a.x);o.position.copy(f.p);o.position.y+=a.y+a.h/2;o.rotation.order='YXZ';o.rotation.set(Math.asin(clamp(f.dir.y,-1,1)),f.angle,0);o.scale.set(a.w,a.h,a.d);o.updateMatrix();m.setMatrixAt(i,o.matrix);});m.computeBoundingSphere();m.userData.shadowCaster=items.some(a=>a.h>.5);group.add(m);}
  sign(group,name,s,x,level=0){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const c=canvas.getContext('2d');c.fillStyle='#f0f0df';c.fillRect(0,0,512,128);c.fillStyle=this.route.color??'#5aa642';c.fillRect(0,96,512,16);c.fillStyle='#16282a';c.font='bold 55px sans-serif';c.textAlign='center';c.fillText(name,256,74);const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(2.7,.675),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide})),f=this.frame(s,x);m.position.copy(f.p);m.position.y+=level+3.75;m.rotation.y=f.angle+Math.PI/2;group.add(m);for(const delta of[-.85,.85])this.cube(group,s+delta,x,level+4.08,.025,.3,.025,'#aeb3ad');}
  platformBounds(st,platform,s,tracks){return safePlatformBounds(st,platform,s,tracks);}
  addPlatform(group,st,platform,tracks,start,end){
@@ -157,6 +158,22 @@ export class FinalWorld {
   }
   for(const s of [st.s-105,st.s-22]){
    if(s>=from&&s<to&&width(s)>1.2)this.sign(group,st.name,s,center(s),level(s));
+  }
+ }
+ addShimoImaichiBranch(group,start,end){
+  const station=this.sceneryStations.find(st=>st.name==='下今市');
+  if(!station||station.s<start||station.s>=end)return;
+  for(const path of shimoImaichiSceneryPaths(this,station)){
+   const frame=(d,offset)=>{
+    const p=path.point(d),dir=path.point(Math.min(path.end,d+1)).sub(path.point(Math.max(BRANCH_JOIN_M,d-1))).normalize();
+    const right=new T.Vector3(-dir.z,0,dir.x).normalize();p.addScaledVector(right,offset);
+    return {p,dir,right,angle:Math.atan2(-dir.x,-dir.z)};
+   };
+   this.ribbon(group,BRANCH_JOIN_M,path.end,0,3.15,.02,'#74746b',4,null,frame);
+   for(const side of [-1,1])this.ribbon(group,BRANCH_JOIN_M,path.end,side*(this.route.gaugeM??1.067)/2,.07,.19,'#b7c3c3',3,null,frame);
+   const ties=[];
+   for(let d=BRANCH_JOIN_M;d<path.end;d+=1.1)ties.push({s:d,x:0,y:.06,w:2.05,h:.1,d:.18});
+   this.instances(group,ties,'#625f56',this.box,frame);
   }
  }
  buildChunk(index){const group=new T.Group(),start=Math.max(-300,index*500),end=Math.min(this.length+300,(index+1)*500);if(end<=start)return group;this.roadScenery.prepareProfiles(Math.floor((start+end)/480));
@@ -219,6 +236,7 @@ export class FinalWorld {
    }
   }
   this.instances(group,ties,'#625f56');
+  this.addShimoImaichiBranch(group,start,end);
   const wires=[];
   for(let s=Math.ceil(start/40)*40;s<end;s+=40){
    if(obasuteRegion(this.route,s,1040)||this.rural&&this.structureAt(s,'tunnel'))continue;
