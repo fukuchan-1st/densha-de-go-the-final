@@ -23,7 +23,7 @@ import {mountLookahead,changesFromSections,changesFromSteps,stationMarks} from '
 import {GeneratedCab,generatedCab} from './generated-cab.js?v=118';
 import {mountResponsiveUI} from './responsive-ui.js?v=118';
 import {CabPanel} from './cab-panel.js?v=118';
-import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall,advanceDoorSequence,beginStartingBoarding,completeDoorSequence,OPEN_DELAY_SECONDS,BOARDING_WAIT_SECONDS} from './train-operations.js?v=118';
+import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall,advanceDoorSequence,beginStartingBoarding,completeDoorSequence,OPEN_DELAY_SECONDS,BOARDING_WAIT_SECONDS} from './train-operations.js?v=130';
 import {LAST_STATION_INDEX as FULL_LAST_STATION_INDEX,BVE_END} from './route-data.js?v=118';
 import {mountDisplay,stoppingMarker,formatStopDistance} from './display.js?v=118';
 import {STATIONS as ALL_STATIONS,SPECS,step,newRun,stoppingDistance,assistBrake,notchDeltaForKey,NOTCH_MIN,NOTCH_LABELS,clampNotch} from './physics.js?v=118';
