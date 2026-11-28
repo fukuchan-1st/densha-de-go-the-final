@@ -73,7 +73,7 @@ export const TOBU_STATION_SECTIONS={
  '板荷':['nikko','D P U'],
  '下小代':['nikko','D P U'],
  '明神':['nikko','P D U P'],
- '下今市':['nikko','s d P D U P u s'],
+ '下今市':['nikko','D P U P K'],
  '上今市':['nikko','P D U P'],
  '東武日光':['nikko','P s P D U P'],
  // 東武鬼怒川線(全線単線)
@@ -116,6 +116,66 @@ const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function resample(knots,a,b,fn){const lo=Math.max(a,knots[0][0]),hi=Math.min(b,knots.at(-1)[0]);if(hi<=lo)return knots;const rows=knots.filter(k=>k[0]<lo||k[0]>hi).map(k=>[...k]);for(let s=lo;s<hi;s+=10)rows.push([s,fn(s)]);rows.push([hi,fn(hi)]);rows.sort((p,q)=>p[0]-q[0]);return rows.filter((row,i)=>!i||row[0]-rows[i-1][0]>.01);}
 // Nominal forward-frame positions of the mains that prepareLeftTraffic lays out.
 const NOMINAL=[['E',-8],['D',0],['U',4.2],['U',8],['F',16]];
+// The OSM route centerline continues on the operated branch. Lay the other
+// branch beside it, then pull it away past the north end of the platforms.
+function shimoImaichiJunction(route,st,driving,neighbors,limit,sign){
+ const kinugawa=route.id==='tobu-aizu';
+ const own=kinugawa?'K':sign<0?'U':'D';
+ const {tracks,platforms,spec}=parseSection('D P U P K','nikko');
+ const branch=tracks.find(track=>track.role==='K').y;
+ const origin=kinugawa?branch:0;
+ const forward=s=>sign*(s-st.s);
+ const lead=280,far=460;
+ const a=Math.max(-300,st.s+(sign<0?-far:-lead)),b=Math.min(limit+300,st.s+(sign<0?lead:far));
+ const native=s=>interpolateKnots(driving,s);
+ const nominal=role=>sign*(role==='D'?0:role==='U'?4.2:sign<0?4.2:0);
+ const center=(track,s)=>{
+  const t=forward(s),atPlatform=sign*(track.y-origin);
+  if(t< -175){
+   const south=track.role===own?native(s):nominal(track.role);
+   return south+(atPlatform-south)*smooth((t+lead)/(lead-175));
+  }
+  if(t<=40)return atPlatform;
+  const progress=smooth((t-40)/(far-40));
+  const north=track.role===own?native(s)
+   :kinugawa?sign*(-92+(track.role==='U'?4.2:0))
+   :track.role==='K'?sign*92:nominal(track.role);
+  return atPlatform+(north-atPlatform)*progress;
+ };
+ // Replace the ordinary corridor rails only within the station's junction,
+ // keeping their original downstream and upstream knots.
+ const trim=(rail,start,end)=>{
+  const lo=Math.max(start,rail.knots[0][0]),hi=Math.min(end,rail.knots.at(-1)[0]);
+  if(hi<=lo)return [];
+  const value=s=>interpolateKnots(rail.knots,s);
+  return [{...rail,knots:[[lo,value(lo)],...rail.knots.filter(([s])=>s>lo&&s<hi),[hi,value(hi)]]}];
+ };
+ const rails=neighbors.flatMap(rail=>rail.trafficMain&&rail.knots[0][0]<b&&rail.knots.at(-1)[0]>a
+  ?[...trim(rail,-Infinity,a),...trim(rail,b,Infinity)]:[rail]);
+ for(const track of tracks){
+  if(track.role===own)continue;
+  const knots=[];
+  for(let s=a;s<b;s+=6)knots.push([s,center(track,s)]);
+  knots.push([b,center(track,b)]);
+  const opposing=!kinugawa&&track.role!=='K';
+  rails.push({knots,height:0,station:st.name,tobuStation:true,role:track.role,
+   branch:track.role==='K'?'kinugawa':'nikko',direction:opposing?'opposing':'scenery',
+   ...(opposing?{trafficMain:true,mainCorridor:true}:{})});
+ }
+ const player=tracks.find(track=>track.role===own);
+ const x=sign*(player.y-origin),length=LENGTH[st.name],p0=-length+18,p1=18;
+ const plats=platforms.map(([l,r])=>{
+  const left=Math.min(sign*(l-origin),sign*(r-origin)),right=Math.max(sign*(l-origin),sign*(r-origin));
+  return {edges:[[p0,left,right],[p1,left,right]],roof:[p1-length*spec.roof-4,p1-6],boarding:false,tobuDiagram:true};
+ });
+ const board=plats.find(p=>Math.min(Math.abs(p.edges[0][1]-x),Math.abs(p.edges[0][2]-x))<2);
+ if(board)board.boarding=true;
+ return {driving:resample(driving,a,b,s=>center(player,s)),neighbors:rails,
+  door:board&&(board.edges[0][1]+board.edges[0][2])/2>x?'right':'left',
+  layout:{platforms:plats,layoutSource:spec.source,diagramSection:'D P U P K',stopTrack:own,tobuDiagram:true},
+ };
+}
+
 export function prepareTobuStations(route){
  if(!route.id?.startsWith('tobu')||!route.drivingTrack?.length)return route;
  const reverse=!!route.reverseDirection,sign=reverse?-1:1,X=y=>sign*y,outer=route.serviceTrack==='outer';
@@ -127,6 +187,12 @@ export function prepareTobuStations(route){
  let neighbors=(route.neighborTracks??[]).filter(t=>!t.tobuStation&&!(t.passingLoop&&names.has(t.station))).map(t=>({...t,knots:t.knots.map(k=>[...k])}));
  const layouts={...route.stationLayouts},doors=new Map(),audit=[];
  for(const st of all){
+  if(st.name==='下今市'){
+   const junction=shimoImaichiJunction(route,st,driving,neighbors,L,sign);
+   driving=junction.driving;neighbors=junction.neighbors;layouts[st.name]=junction.layout;doors.set(st.name,junction.door);
+   audit.push({name:st.name,section:junction.layout.diagramSection,stopTrack:junction.layout.stopTrack,tracks:3,platforms:2,door:junction.door});
+   continue;
+  }
   const [line,text]=TOBU_STATION_SECTIONS[st.name],{tracks,platforms,single,spec}=parseSection(text,line),has=r=>tracks.some(t=>t.role===r);
   const stopsHere=!stops||stops.has(st.name),mark=reverse?'rev':'fwd';
   const mainRole=single?(reverse?(has('u')?'u':'M'):(has('d')?'d':'M')):(reverse?(outer&&has('F')?'F':'U'):(outer&&has('E')?'E':'D'));
