@@ -20,7 +20,7 @@ import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,bu
 import {SceneAtmosphere} from './scene-atmosphere.js?v=118';
 import {RealTrees,treeVariant} from './real-trees.js?v=118';
 import {PlayerTrain} from './player-train.js?v=118';
-import {prepareLeftTraffic} from './route-traffic.js?v=118';
+import {prepareLeftTraffic} from './route-traffic.js?v=127';
 import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=118';
 import {sampleRouteCurve} from './route-curve.js?v=118';
 import {prepareTurnoutLayout} from './turnout-layout.js?v=118';
