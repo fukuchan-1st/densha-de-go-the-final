@@ -5,9 +5,9 @@ import {applyPublishedSchedule} from './published-schedules.js?v=118';
 import {releaseMatsumotoExpressLimit} from './geographic-sections.js?v=118';
 import {prepareLeftTraffic} from './route-traffic.js?v=129';
 import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=118';
-import {serviceChoices,STOP_PATTERNS} from './service-catalog.js?v=118';
+import {serviceChoices,STOP_PATTERNS} from './service-catalog.js?v=132';
 import {sliceRoute,reverseRoute} from './service-routes.js?v=129';
-import {applyTobuScenario,tobuScenarioById,tobuStopNames} from './tobu-services.js?v=118';
+import {applyTobuScenario,tobuScenarioById,tobuStopNames} from './tobu-services.js?v=132';
 import {applyTobuHibiyaPlatform} from './tobu-routes.js?v=129';
 export {serviceChoices};
 function makeDefaultServiceRoute(route,vehicle,service){

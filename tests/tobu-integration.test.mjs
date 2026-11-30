@@ -24,3 +24,21 @@ test('70000 starts on the elevated Hibiya platform;20400 has18m spacing',()=>{
 test('estimated local timetable includes25second dwells at every intermediate stop',()=>{
  const r=choice(4),result=resolveScoreSchedule(r,0,{maxSpeedKmh:100,startingAccelerationKmhPerSecondApprox:2.5});assert.ok(result.timetable.every(x=>Number.isFinite(x.time)));for(const st of result.timetable.slice(1,-1)){if(st.stop)assert.ok(result.planningSpec.departureTimes[st.s]>=st.time+24.99);}
 });
+test('Yagan pamphlet clocks drive both locals and both section rapids',()=>{
+ const asSeconds=(h,m)=>h*3600+m*60;
+ for(const [n,departure,arrival] of [
+  [15,asSeconds(18,44),asSeconds(19,19)],[16,asSeconds(7,9),asSeconds(7,43)],
+  [20,asSeconds(14,35),asSeconds(15,36)],[21,asSeconds(9,8),asSeconds(10,16)]
+ ]){
+  const r=choice(n),result=resolveScoreSchedule(r,0,{maxSpeedKmh:100,startingAccelerationKmhPerSecondApprox:2.5});
+  assert.equal(r.stations[0].departure,departure);
+  assert.equal(result.planningSpec.departureTimes[0],departure);
+  assert.equal(r.stations.at(-1).arrival,arrival);
+  if(n>=20){
+   assert.ok(r.stations.some(st=>st.name==='会津高原尾瀬口'));
+   for(const name of ['七ヶ岳登山口','会津山村道場','会津荒海','中荒井']){
+    assert.equal(result.timetable.find(st=>st.name===name)?.stop,false);
+   }
+  }
+ }
+});
