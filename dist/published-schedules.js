@@ -120,8 +120,8 @@ export function resolvePublishedSchedule(route,startS,spec,planSection){
  const selected=all.find(x=>Math.abs(x.s-startS)<.5);const clockStart=selected?.departure!=null?Math.max(selected.time,selected.departure-30):selected?.time??first.time;
  all.planningSpec=spec;return {clockStart,timetable:all,planningSpec:spec,anchored:true,adjustments};
 }
-export function scheduledBoardingDelay(state,route){
+export function scheduledBoardingDelay(state,route,closingSeconds=5){
  if(!route.publishedSchedule||state.cheatUsed)return 0;
  const st=route.stations[state.startingDeparture?state.startIndex:state.next],departure=state.scoreVehicleSpec?.departureTimes?.[st?.s];
- return Number.isFinite(departure)?Math.max(0,departure-5-((state.clockStart??0)+state.elapsed)):0;
+ return Number.isFinite(departure)?Math.max(0,departure-closingSeconds-((state.clockStart??0)+state.elapsed)):0;
 }
