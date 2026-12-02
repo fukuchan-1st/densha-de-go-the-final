@@ -1,7 +1,7 @@
 import {SoundEngine} from './assets/audio/sound-engine.js?v=118';
 import {driverWordRefs} from './station-voice.js?v=118';
 import {departureFilesFor} from './train-operations.js?v=118';
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=135';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=136';
 const aliases={relayOn:'pilotOn',relayOff:'pilotOff'};
 // Keep the supplied 701 motor/BVE recordings while sharing the driving lifecycle.
 export class TohokuAudio extends SoundEngine{
@@ -19,6 +19,7 @@ export class TohokuAudio extends SoundEngine{
  playDepartureCue(cue){return playDepartureCue(this,cue);}
  cancelDepartureCue(){stopDepartureCue(this);}
  effectDuration(name){return this.effectRef(name)?.duration;}
+ stationDepartureDuration(station){return departureFilesFor(station.name).filter(file=>file!=='departure-chime.wav').reduce((seconds,file)=>seconds+(this.departureBuffers?.get(file)?.duration??0),0);}
  async playTimedDepartureBuffer(buffer,category,signal){
   if(!buffer||signal?.aborted)return false;
   const stop=()=>this.cancelDeparture();

@@ -1,10 +1,10 @@
 import {obasuteServing,updateObasuteOperation,obasuteDirection,obasuteActive,obasuteShunting,obasuteDoorReady,advanceObasute,obasuteCaption,obasuteTarget,obasuteSpeedLimit} from './obasute-operations.js?v=118';
 import {readStaticJson} from './static-json.js';
 import {DriveIntro} from './drive-intro.js?v=118';
-import {departureCueFor,doorClosingDelay} from './departure-timing.js?v=135';
+import {departureCueFor,departureCueDuration,departureCueReady,DEPARTURE_CUE_MARGIN,doorClosingDelay} from './departure-timing.js?v=136';
 import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=118';
 import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=118';
-import {TohokuAudio} from './tohoku-audio.js?v=135';
+import {TohokuAudio} from './tohoku-audio.js?v=136';
 import {CabPanel} from './cab-panel.js?v=118';
 import {fitStationName} from './station-name-layout.js?v=118';
 import {weatherRoute,weatherLimits,weatherLimitAt,reportTyphoon} from './weather-operations.js?v=118';
@@ -20,7 +20,7 @@ import {progress,serviceKey} from './scenario-progress.js?v=118';
 import {scenarioRanges} from './scenario-ranges.js?v=118';
 import {installCheats,jumpToStation} from './game-cheats.js?v=118';
 import {mountGameShell} from './game-shell.js?v=118';
-import {DutyRecorder,replayStateAt,recordReplayAudio} from './replay-store.js?v=135';
+import {DutyRecorder,replayStateAt,recordReplayAudio} from './replay-store.js?v=136';
 import {osakaPlanningSpec} from './osaka-timetable.js?v=118';
 import {collectStationReports,collectRestrictionReports,pauseWhenSpeechEnds} from './station-timing.js?v=118';
 import {buildConnectingRoutes} from './service-catalog.js?v=118';
@@ -38,7 +38,7 @@ import {serviceChoices,makeServiceRoute} from './train-selection.js?v=132';
 import {GeneratedCab,generatedCab} from './generated-cab.js?v=118';
 import {FinalWorld} from './final-world.js?v=129';
 import {setMenuPhoto,mountMenuMusic} from './photo-menu.js?v=118';
-import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=135';
+import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=136';
 import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=118';
 import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=118';
 import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=118';
@@ -168,15 +168,14 @@ async function closeSequence(generation){
  if(!attempt)return;
  const current=()=>run===activeRun&&generation===token&&isDoorClosing(activeRun,attempt);
  try{
-  sound.cancelDepartureCue();
   activeRun.departureCue=null;
-  activeRun.departureCueStarted=false;
   activeRun.doorPhase='closing';
   const completed=await effect('close');
   if(!current())return;
   if(!completed)throw Error('戸閉音を再生できませんでした');
   if(!finishStop(activeRun,r,attempt.stationIndex)){activeRun.doorPhase='audio-error';toast('停車位置を確認できません。戸開状態を維持します。',10);return;}
   syncFormation(r);
+  if(!activeRun.finished&&activeRun.next<activeRun.endIndex)prepareDepartureCue(activeRun,r,activeRun.next);
   sound.playEffect('relayOn').catch(()=>{});
   toast(activeRun.finished?'全区間の運転を完了しました。':`戸閉よし。次は${r.stations[activeRun.next].name}。`,5);
   if(activeRun.finished){paused=true;pauseAfterArrivalVoice();showResults();}else{sound.departureStationName=r.stations[attempt.stationIndex]?.name??null;sound.callDriver('doorsClosed','departure');}
@@ -212,17 +211,49 @@ function updateDriverCalls(){
  if(block!==null)sound.callRouteCue('signal',block);
 }
 $('audioRetry').onclick=()=>{$('audioRetry').hidden=true;closeSequence(token);};
-function updateDoors(dt){if(!obasuteDoorReady(run))return;if(advanceTerminalOpening(run,route().stations[run.endIndex].s,dt)){paused=true;pauseAfterArrivalVoice();showResults();return;}if(run.doorPhase==='opening-terminal')return;if(run.finished||run.doorPhase==='audio-error')return;const st=route().stations[run.next];if(!run.doors){if(run.v<=.01&&Math.abs(st.s-run.s)<=3){run.stopWait+=dt;run.doorPhase='waiting-open';if(run.stopWait>=3){run.v=0;run.doors=true;if(!replaySession)progress.recordStop(run.dutyKey,route().stations[run.startIndex].s,st.s,run);run.doorPhase='boarding';run.dwell=0;const opening=effect('open');if(run.next===run.endIndex)beginTerminalOpening(run,opening);else opening.catch(()=>{});effect('relayOff').catch(()=>{});}}else{run.stopWait=0;run.doorPhase=null;}}else if(run.doorPhase==='boarding'){
-  run.dwell+=dt;
-  const r=route(),delay=doorClosingDelay(run,r);
-  if(delay<=0){closeSequence(token);return;}
-  const station=run.startingDeparture?run.startIndex:run.next;
-  run.departureCue??=departureCueFor(r,sound.recipe?.id,chosenService,station,run.startingDeparture);
-  if(!run.departureCueStarted&&delay<=run.departureCue.lead){
-   run.departureCueStarted=true;
-   sound.playDepartureCue(run.departureCue).catch(error=>console.warn('発車合図:',error));
+function prepareDepartureCue(state,r,index){
+ const cue=departureCueFor(r,sound.recipe?.id,chosenService,index,state.startingDeparture);
+ const pending={cue,seconds:null,started:false,finished:false};
+ state.departureCue=pending;
+ pending.ready=departureCueDuration(sound,cue).then(seconds=>{pending.seconds=seconds;});
+ return pending;
+}
+function updateDepartureCue(state,r,index,delay){
+ const pending=state.departureCue?.cue.stationIndex===index?state.departureCue:prepareDepartureCue(state,r,index);
+ if(departureCueReady(pending,delay)){
+  pending.started=true;
+  sound.playDepartureCue(pending.cue).catch(error=>console.warn('発車合図:',error))
+   .finally(()=>{pending.finished=true;});
+ }
+ return pending.finished;
+}
+function updateDoors(dt){
+ if(!obasuteDoorReady(run))return;
+ const r=route();
+ if(advanceTerminalOpening(run,r.stations[run.endIndex].s,dt)){paused=true;pauseAfterArrivalVoice();showResults();return;}
+ if(['opening-terminal','audio-error'].includes(run.doorPhase)||run.finished)return;
+ if(!run.doors){
+  const st=r.stations[run.next];
+  if(run.v>.01||Math.abs(st.s-run.s)>3){
+   if(run.departureCue?.started){sound.cancelDepartureCue();run.departureCue=null;}
+   run.stopWait=0;run.doorPhase=null;return;
   }
- }}
+  run.stopWait+=dt;run.doorPhase='waiting-open';
+  // Long cues may need the stop confirmation seconds as well as boarding time.
+  if(run.next<run.endIndex)updateDepartureCue(run,r,run.next,doorClosingDelay(run,r,15+Math.max(0,3-run.stopWait)));
+  if(run.stopWait<3)return;
+  run.v=0;run.doors=true;
+  if(!replaySession)progress.recordStop(run.dutyKey,r.stations[run.startIndex].s,st.s,run);
+  run.doorPhase='boarding';run.dwell=0;
+  const opening=effect('open');
+  if(run.next===run.endIndex)beginTerminalOpening(run,opening);else opening.catch(()=>{});
+  effect('relayOff').catch(()=>{});
+ }else if(run.doorPhase==='boarding'){
+  run.dwell+=dt;
+  const delay=doorClosingDelay(run,r),station=run.startingDeparture?run.startIndex:run.next;
+  if(updateDepartureCue(run,r,station,delay)&&delay<=0)closeSequence(token);
+ }
+}
 // Roads, mapped buildings, station wiring and parallel tracks are only needed
 // once a run starts. Loading them for every route made the menu slow to open.
 let onboard=null;
@@ -271,6 +302,13 @@ async function start(startIndex){
   run.clockStart=schedule.clockStart;
   run.doorClosingSeconds=(await sound.effectDuration('close'))??5;
   run.scoreVehicleSpec=schedule.planningSpec;
+  const initialCue=prepareDepartureCue(run,r,startIndex);
+  await initialCue.ready;
+  const departure=run.scoreVehicleSpec?.departureTimes?.[r.stations[startIndex].s];
+  if(Number.isFinite(departure)){
+   const lead=Math.max(15,initialCue.seconds+DEPARTURE_CUE_MARGIN);
+   run.clockStart=Math.min(run.clockStart,departure-run.doorClosingSeconds-lead);
+  }
   run.scoreTimetable=schedule.timetable.filter(st=>st.s<=r.stations[run.endIndex].s+.5);
   r.color=meta.color;
   r.carCount=run.carCount;
@@ -506,7 +544,7 @@ function currentDutyKey(){return serviceKey(META[selected].id,serviceChoices[MET
 function registerProgressCatalog(){const entries=[];for(const [line,choices]of Object.entries(serviceChoices))for(const choice of choices){const raw=extraRoutes.get(choice[0])??routes[META.findIndex(x=>x.id===choice[0])];if(!raw)continue;const r=makeServiceRoute(raw,...choice.slice(1));for(const range of scenarioRanges(line,r,choice[3]?.reverse))entries.push({key:serviceKey(line,choice),from:r.stations[range.start].s,to:r.stations[range.end].s,line,label:choice[2]+' '+range.label});}progress.register(entries);wallet.register(Object.entries(serviceChoices).map(([line,choices])=>serviceKey(line,choices[0])),entries.map(e=>e.key));if(cheats.admin)wallet.unlockAll();}
 function refreshClears(){if(!recipes)return;document.querySelectorAll('#routeCards button').forEach((button,i)=>{const entries=progress.catalog.filter(e=>e.line===META[i].id);button.classList.toggle('scenario-cleared',entries.length>0&&entries.every(e=>progress.cleared(e.key,e.from,e.to)));});}
 function showPause(force=false){if(paused&&!force)return;const available=cheats.available&&!replaySession;showModal('<p class="eyebrow">PAUSED</p><h2>ひと休み。</h2><p>運転と音声を一時停止しています。</p><div class="dialog-buttons"><button id="resumeButton" class="start-button">運転を再開</button><button id="pauseMenuButton">路線選択へ</button>'+(available?'<button id="cheatToggle">チート '+(cheats.enabled?'ON':'OFF')+'</button><button id="jumpStationButton" '+(!cheats.enabled?'disabled':'')+'>駅を選んで移動</button>':'')+'</div>'+(available?'<p>W：速度アップ　S：速度ダウン<br>T：時刻停止　R：時刻を遅くする<br>チートを使った乗務はクリア記録の対象外です。</p>':'<small>シナリオクリア '+progress.count+' / '+progress.catalog.length+'</small>'));$('resumeButton').onclick=closeModal;$('pauseMenuButton').onclick=returnMenu;if(available){$('cheatToggle').onclick=()=>{cheats.toggle();showPause(true);};$('jumpStationButton').onclick=showStationJump;}}
-function showStationJump(){if(!cheats.enabled)return;const stations=run.scoreTimetable.filter(st=>st.s>=route().stations[run.startIndex].s&&st.s<=route().stations[run.endIndex].s);showModal('<h2>駅を選んで移動</h2><div class="station-jump-list">'+stations.map((st,i)=>'<button data-jump="'+i+'">'+st.name+'　'+(st.stop?'停車':'通過')+'</button>').join('')+'</div><button id="jumpBack">ひと休みに戻る</button>');$('jumpBack').onclick=()=>showPause(true);$('modalContent').querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>{const target=stations[Number(button.dataset.jump)];token++;sound.stop();jumpToStation(run,target,route().stations,routeLimitAt(route(),target.s),recipe().playableSpecs.maxSpeedKmh);run.soundCursor=(route().soundEvents??[]).findIndex(event=>event.s>=run.s);if(run.soundCursor<0)run.soundCursor=(route().soundEvents??[]).length;world.suspension.reset?.();const points=score.engine.points,chain=score.engine.chain;score.reset(run);score.engine.points=points;score.engine.chain=chain;closeModal();toast(target.name+'へ移動しました。',5);});}
+function showStationJump(){if(!cheats.enabled)return;const stations=run.scoreTimetable.filter(st=>st.s>=route().stations[run.startIndex].s&&st.s<=route().stations[run.endIndex].s);showModal('<h2>駅を選んで移動</h2><div class="station-jump-list">'+stations.map((st,i)=>'<button data-jump="'+i+'">'+st.name+'　'+(st.stop?'停車':'通過')+'</button>').join('')+'</div><button id="jumpBack">ひと休みに戻る</button>');$('jumpBack').onclick=()=>showPause(true);$('modalContent').querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>{const target=stations[Number(button.dataset.jump)];token++;sound.cancelDepartureCue();run.departureCue=null;sound.stop();jumpToStation(run,target,route().stations,routeLimitAt(route(),target.s),recipe().playableSpecs.maxSpeedKmh);run.soundCursor=(route().soundEvents??[]).findIndex(event=>event.s>=run.s);if(run.soundCursor<0)run.soundCursor=(route().soundEvents??[]).length;world.suspension.reset?.();const points=score.engine.points,chain=score.engine.chain;score.reset(run);score.engine.points=points;score.engine.chain=chain;closeModal();toast(target.name+'へ移動しました。',5);});}
 
 function settlePoints(){if(!run||replaySession)return 0;return wallet.settle(run.rewardId,score.engine.points,!run.cheatUsed&&!cheats.enabled);}
 function refreshScenarioAccess(){if(!recipes)return;const unlocked=wallet.isUnlocked(currentDutyKey());const button=$('startDrive');if(button&&!loading)button.textContent=unlocked?'▶ 運転をはじめる':'🔒 1000pointsで解放';let badge=$('walletBalance');if(!badge&&$('trainSelection')){badge=document.createElement('div');badge.id='walletBalance';badge.style.cssText='position:absolute;right:55px;top:80px;color:#ffe167;font-size:24px;z-index:10';$('trainSelection').append(badge);}const options=$('trainChoice')?.options;if(options){for(const [index,option]of Array.from(options).entries()){const key=serviceKey(META[selected].id,serviceChoices[META[selected].id][index]);if(wallet.isUnlocked(key)){option.dataset.service=option.dataset.service?.replace('🔒 1000points · ','')??'';option.dataset.locked='false';}}$('trainChoice').wheel?.sync();}if(badge)badge.textContent='所持 '+wallet.balance+' points'+(cheats.admin?' · 全解放':'');}

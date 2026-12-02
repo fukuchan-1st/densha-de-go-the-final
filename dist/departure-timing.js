@@ -1,10 +1,10 @@
 import {hasLibertyDepartureCue} from './onboard-broadcast.js?v=124';
-import {scheduledBoardingDelay} from './published-schedules.js?v=135';
+import {scheduledBoardingDelay} from './published-schedules.js?v=136';
 import {stationDepartureCue} from './station-broadcast.js?v=126';
 import {yaganBoardingDelay} from './yagan-timetable.js?v=132';
 
-export function doorClosingDelay(run, route) {
- return Math.max(0, 15 - run.dwell, yaganBoardingDelay(run, route),
+export function doorClosingDelay(run, route, remainingBoarding=15-run.dwell) {
+ return Math.max(0, remainingBoarding, yaganBoardingDelay(run, route),
   scheduledBoardingDelay(run, route, run.doorClosingSeconds));
 }
 
@@ -16,8 +16,23 @@ export function departureCueFor(route, vehicle, service, stationIndex, starting)
  return {
   stationIndex, departureKey, liberty, stationCue: Boolean(stationCue),
   whistle: !liberty && !stationCue?.suppressWhistle,
-  lead: departureKey || liberty || stationCue || vehicle === '20400' ? 15 : 2,
  };
+}
+
+export async function departureCueDuration(audio, cue) {
+ const route=audio.driverRoute, station=route.stations[cue.stationIndex], durations=[];
+ if(cue.departureKey)durations.push(audio.routeAnnouncementDuration?.(station.announcementRouteId??route.id,cue.departureKey));
+ if(cue.liberty)durations.push(audio.effectDuration('libertyDeparture'));
+ if(cue.stationCue)durations.push(audio.stationDepartureDuration(station));
+ if(cue.whistle)durations.push(audio.effectDuration('whistle'));
+ const measured=await Promise.allSettled(durations);
+ return measured.reduce((total,item)=>total+(item.status==='fulfilled'&&Number.isFinite(item.value)?item.value:0),0);
+}
+
+export const DEPARTURE_CUE_MARGIN=.2;
+
+export function departureCueReady(cueState,closingDelay) {
+ return !cueState.started&&Number.isFinite(cueState.seconds)&&closingDelay<=cueState.seconds+DEPARTURE_CUE_MARGIN;
 }
 
 export function stopDepartureCue(audio) {

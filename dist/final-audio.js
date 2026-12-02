@@ -44,7 +44,7 @@ export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  return y+(speed-b)*Math.max(0,(y-x)/(b-a));
 }
 
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=135';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=136';
 
 export class LocalTrainAudio {
  constructor(recipe,pack,{context,volume=.65,mix={}}={}){const AC=globalThis.AudioContext??globalThis.webkitAudioContext;this.context=context??new AC();this.ownsContext=!context;this.recipe=recipe;this.pack=pack;this.buffers=new Map();this.loops=new Map();this.sources=new Set();this.master=this.context.createGain();this.master.gain.value=volume;this.master.connect(this.context.destination);this.mix=createMixGains(this.context,this.master,mix);this.passby=new TrainPassbyAudio(this.context,this.mix.gains.running,this.mix.gains.se);this.volume=volume;this.paused=false;this.stopped=false;this.generation=0;}
@@ -106,6 +106,12 @@ export class LocalTrainAudio {
  playDepartureCue(cue){return playDepartureCue(this,cue);}
  cancelDepartureCue(){stopDepartureCue(this);}
  async effectDuration(name){return (await this.buffer(this.effectRef(name)))?.duration;}
+ async stationDepartureDuration(station){
+  const refs=stationDepartureCue(this.driverRoute,station)?.refs??[];
+  const buffers=await Promise.allSettled(refs.map(ref=>this.buffer(ref)));
+  return buffers.reduce((total,result)=>total+(result.status==='fulfilled'?(result.value?.duration??0):0),0);
+ }
+ async routeAnnouncementDuration(id,key){return (await this.buffer(this.routeAnnouncementRef(id,key)))?.duration;}
  async playStationDeparture(station,isCurrent=()=>true,signal){
   const cue=stationDepartureCue(this.driverRoute,station);if(!cue)return false;
   for(const ref of cue.refs){if(!isCurrent())return false;if(!await this.playRef(ref,null,signal))return false;}
