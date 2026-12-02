@@ -17,7 +17,7 @@ export function yaganBoardingReady(state,route){
  return yaganBoardingDelay(state,route)<=0;
 }
 export function yaganBoardingDelay(state,route){
- if(route.id!=='yagan'||state.startingDeparture||state.cheatUsed)return 0;
+ if(route.id!=='yagan'||route.publishedSchedule?.departureAnchors||state.startingDeparture||state.cheatUsed)return 0;
  const s=route.stations[state.next]?.s,station=state.scoreTimetable?.find(st=>Math.abs(st.s-s)<.5);
  return Number.isFinite(station?.time)?Math.max(0,station.time+18-((state.clockStart??0)+state.elapsed)):0;
 }

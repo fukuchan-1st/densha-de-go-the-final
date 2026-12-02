@@ -1,6 +1,7 @@
 // Scenario facts and published minute anchors. Missing clocks are deliberately
 // absent: the simulator plans these legs and must label them as estimates.
 export const TOBU_SOURCES={
+ yagan2026:{date:'2026-03-14',url:'https://www.yagan.co.jp/assets/pdf/ensen/pamphlet-yagan_tabi.pdf',title:'野岩鉄道の旅・2026年3月14日改正時刻表'},
  current:{date:'2026-03-14',url:'https://www.tobu.co.jp/pdf/railway/timetable_nikko_down.pdf',title:'東武鉄道 日光線特急接続時刻表・下り'},
  liberty156:{date:'2022-03-12',url:'https://www.tobu.co.jp/cms-pdf/releases/20211210120436z2ZpUL2macF_-vcgP5S43w.pdf',title:'東武鉄道 2022年3月ダイヤ改正・特急運転時刻'},
  historic2021:{date:'2021-03-13',url:'https://web.archive.org/web/20210921021924/http://www.aizutetsudo.jp/wp/wp-content/uploads/2021/03/timetable_20210313_asakusa.pdf',title:'会津鉄道 2021年3月13日改正時刻表',note:'150号（1150列車）の掲載時刻を採用。野岩・東武鬼怒川線は主要駅のみ掲載。'},
@@ -13,7 +14,21 @@ export const TOBU_SOURCES={
 };
 const row=(name,arrival=null,departure=null)=>({name,arrival,departure});
 const schedule=(trainNumber,source,rows)=>({trainNumber,source,rows});
+// The leaflet prints departures at most intermediate stops, and both clocks at major stops.
+const yaganSchedule=(name,rows)=>schedule(name,TOBU_SOURCES.yagan2026,rows.map(([station,departure,arrival])=>row(station,arrival,departure)));
 export const TOBU_TIMETABLES={
+ yaganLocalDown:yaganSchedule('新藤原18:44発 普通',[
+  ['新藤原','18:44'],['龍王峡','18:46'],['川治温泉','18:50'],['川治湯元','18:52'],['湯西川温泉','18:57'],['中三依温泉','19:04'],['上三依塩原温泉口','19:09'],['男鹿高原','19:13'],['会津高原尾瀬口',null,'19:19']
+ ]),
+ yaganLocalUp:yaganSchedule('会津高原尾瀬口07:09発 普通',[
+  ['会津高原尾瀬口','07:09'],['男鹿高原','07:15'],['上三依塩原温泉口','07:19'],['中三依温泉','07:24'],['湯西川温泉','07:31'],['川治湯元','07:35'],['川治温泉','07:37'],['龍王峡','07:41'],['新藤原',null,'07:43']
+ ]),
+ yaganSectionRapidDown:yaganSchedule('鬼怒川温泉14:35発 区間快速',[
+  ['鬼怒川温泉','14:35'],['鬼怒川公園','14:39'],['新藤原','14:44'],['龍王峡','14:47'],['川治温泉','14:51'],['川治湯元','14:53'],['湯西川温泉','14:58'],['中三依温泉','15:04'],['上三依塩原温泉口','15:09'],['男鹿高原','15:14'],['会津高原尾瀬口','15:20','15:19'],['会津田島',null,'15:36']
+ ]),
+ yaganSectionRapidUp:yaganSchedule('会津田島09:08発 区間快速',[
+  ['会津田島','09:08'],['会津高原尾瀬口','09:28','09:25'],['男鹿高原','09:34'],['上三依塩原温泉口','09:38'],['中三依温泉','09:43'],['湯西川温泉','09:50'],['川治湯元','09:54'],['川治温泉','09:56'],['龍王峡','10:00'],['新藤原','10:08','10:02'],['鬼怒川公園','10:12'],['鬼怒川温泉',null,'10:16']
+ ]),
  liberty150Historic:schedule('リバティ会津150号（1150列車）',TOBU_SOURCES.historic2021,[row('会津田島',null,'17:49'),row('中荒井',null,'17:53'),row('会津荒海',null,'17:57'),row('会津山村道場',null,'17:59'),row('七ヶ岳登山口',null,'18:03'),row('会津高原尾瀬口','18:09','18:09'),row('上三依塩原温泉口','18:19'),row('湯西川温泉','18:31'),row('川治湯元','18:35'),row('新藤原','18:44','18:46'),row('鬼怒川温泉','18:54','18:55'),row('下今市','19:18')]),
  liberty101:schedule('リバティ会津101号',TOBU_SOURCES.current,[row('浅草',null,'06:30'),row('とうきょうスカイツリー',null,'06:33'),row('北千住','06:42','06:43'),row('春日部',null,'07:04'),row('板倉東洋大前',null,'07:26'),row('栃木','07:39','07:42'),row('新鹿沼','07:56'),row('下今市','08:13','08:17'),row('新高徳','08:29'),row('東武ワールドスクウェア','08:34'),row('鬼怒川温泉','08:37','08:38'),row('鬼怒川公園','08:42'),row('新藤原','08:46','08:48'),row('龍王峡','08:50'),row('川治湯元','08:56'),row('湯西川温泉','09:01'),row('中三依温泉','09:08'),row('上三依塩原温泉口','09:13'),row('会津高原尾瀬口','09:23'),row('会津田島','09:42')]),
  // The official 2022 release verifies the endpoints, not every intermediate clock.
@@ -48,13 +63,13 @@ export const TOBU_SCENARIOS=[
  make(12,'tobu-nikko-express','南栗橋','東武日光','20400','急行',{routeId:'tobu-nikko',stopRule:'nikko-express',schedule:'nikkoExpress',timetableStatus:'published-anchors'}),
  make(13,'tobu-kinugawa-local-down','下今市','新藤原','20400','普通',{stopRule:'all'}),
  make(14,'tobu-kinugawa-local-up','新藤原','下今市','20400','普通',{stopRule:'all'}),
- make(15,'tobu-yagan-local-down','新藤原','会津高原尾瀬口','6050','普通',{routeId:'yagan',stopRule:'all',preserveExistingSchedule:true}),
- make(16,'tobu-yagan-local-up','会津高原尾瀬口','新藤原','6050','普通',{routeId:'yagan',stopRule:'all',preserveExistingSchedule:true}),
+ make(15,'tobu-yagan-local-down','新藤原','会津高原尾瀬口','6050','普通',{routeId:'yagan',stopRule:'all',schedule:'yaganLocalDown',timetableStatus:'published-anchors'}),
+ make(16,'tobu-yagan-local-up','会津高原尾瀬口','新藤原','6050','普通',{routeId:'yagan',stopRule:'all',schedule:'yaganLocalUp',timetableStatus:'published-anchors'}),
  make(17,'tobu-aizu-local-down','下今市','会津田島','6050','普通',{stopRule:'all'}),
  make(18,'tobu-aizu-local-up','会津田島','下今市','6050','普通',{stopRule:'all'}),
  make(19,'tobu-section-express-aizu','会津田島','浅草','6050','区間急行',{stopRule:'section-express-2006',schedule:'sectionExpress350',timetableStatus:'published-anchors',era:'2006年3月18日改正'}),
- make(20,'tobu-section-rapid-aizu-down','鬼怒川温泉','会津田島','6050','区間快速',{stopRule:'all',era:'2021年3月13日改正',note:'北部区間の区間快速は各駅停車。時刻は推定。'}),
- make(21,'tobu-section-rapid-aizu-up','会津田島','鬼怒川温泉','6050','区間快速',{stopRule:'all',era:'2021年3月13日改正',note:'北部区間の区間快速は各駅停車。時刻は推定。'})
+ make(20,'tobu-section-rapid-aizu-down','鬼怒川温泉','会津田島','6050','区間快速',{stopRule:'section-rapid-aizu',schedule:'yaganSectionRapidDown',timetableStatus:'published-anchors',era:'2026年3月14日改正'}),
+ make(21,'tobu-section-rapid-aizu-up','会津田島','鬼怒川温泉','6050','区間快速',{stopRule:'section-rapid-aizu',schedule:'yaganSectionRapidUp',timetableStatus:'published-anchors',era:'2026年3月14日改正'})
 ];
 const seconds=t=>t==null?null:t.split(':').reduce((n,v)=>n*60+Number(v),0)*60;
 export function tobuScenarioById(id){return TOBU_SCENARIOS.find(x=>x.id===id||x.number===id);}
@@ -68,6 +83,7 @@ export function tobuStopNames(scenario,all){
   if(rule==='nikko-express')return TOBU_TIMETABLES.nikkoExpress.rows.some(r=>r.name===name);
   if(rule==='section-express'||rule==='section-express-2006')return (rule==='section-express'?expressSouthCurrent:expressSouth).includes(name)||between(name,'東武動物公園',scenario.end==='浅草'?scenario.start:scenario.end);
   if(rule==='rapid')return rapidSouth.includes(name)||between(name,'下今市','会津田島');
+  if(rule==='section-rapid-aizu')return TOBU_TIMETABLES[scenario.schedule].rows.some(r=>r.name===name);
   if(rule==='section-rapid-2016')return rapidSouth.includes(name)||between(name,'新大平下','会津田島');
   return false;
  });
@@ -80,18 +96,21 @@ export function applyTobuScenario(route,id){
  if(!all?.length)return route;
  if(all[0].name!==scenario.start||all.at(-1).name!==scenario.end)throw new Error('Tobu scenario endpoints must match the sliced route');
  const book=TOBU_TIMETABLES[scenario.schedule],byName=new Map(book?.rows.map(r=>[r.name,r])??[]),names=new Set(tobuStopNames(scenario,all));
- // 参考時刻表(公開時刻・駅探)からは始発駅の発車時刻と、1分以上の停車時分だけを使う。
- // 駅間の時間は planning-profile.js の区間別運転速度(tobuCruiseKmh)で計画し、余裕のあるダイヤにする。
+ const timetableAnchors=book?.source===TOBU_SOURCES.yagan2026;
+ // ほかの参考時刻表からは始発時刻と主要駅の停車時分を使う。
  const tobuDwells={};
  const scenery=all.map(st=>{
   const next={...st};if(!scenario.preserveExistingSchedule)for(const k of ['time','arrival','departure','startTime','passTime'])delete next[k];
   const r=byName.get(st.name);
   if(r&&!scenario.preserveExistingSchedule){
    if(st.name===scenario.start&&r.departure!=null){next.departure=seconds(r.departure);next.startTime=next.departure-30;}
-   else if(r.arrival!=null&&r.departure!=null){const d=seconds(r.departure)-seconds(r.arrival);if(d>=60)tobuDwells[st.s]=d>=120?d:40;}
+   else if(timetableAnchors){
+    if(r.departure!=null)next.departure=seconds(r.departure);
+    next.arrival=seconds(r.arrival)??next.departure-25;
+   }else if(r.arrival!=null&&r.departure!=null){const d=seconds(r.departure)-seconds(r.arrival);if(d>=60)tobuDwells[st.s]=d>=120?d:40;}
   }
   return next;
  });
  const stations=scenery.filter(s=>names.has(s.name));
- return {...route,stations,sceneryStations:scenery,tobuDwells,service:scenario.service,scenarioId:scenario.id,tobuScenario:scenario,originPlatform:scenario.originPlatform??null,publishedSchedule:book?{id:scenario.schedule,title:book.trainNumber,url:book.source.url,date:book.source.date,estimated:true,coverage:scenario.timetableStatus,note:'始発時刻と停車時分は掲載時刻を参考にし、駅間は区間別の運転速度で計画した推定ダイヤ。'}:scenario.preserveExistingSchedule?route.publishedSchedule:{id:scenario.id,title:scenario.service,url:null,estimated:true,coverage:'estimated',note:scenario.note??'実在列車の運転時刻は未確認。運転時刻はシミュレーター推定。'}};
+ return {...route,stations,sceneryStations:scenery,tobuDwells,service:scenario.service,scenarioId:scenario.id,tobuScenario:scenario,originPlatform:scenario.originPlatform??null,publishedSchedule:book?{id:scenario.schedule,title:book.trainNumber,url:book.source.url,date:book.source.date,estimated:true,coverage:scenario.timetableStatus,departureAnchors:timetableAnchors,note:timetableAnchors?'野岩鉄道の掲載時刻を使用。発車時刻のみの駅は到着を25秒前に設定。':'始発時刻と停車時分は掲載時刻を参考にし、駅間は区間別の運転速度で計画した推定ダイヤ。'}:scenario.preserveExistingSchedule?route.publishedSchedule:{id:scenario.id,title:scenario.service,url:null,estimated:true,coverage:'estimated',note:scenario.note??'実在列車の運転時刻は未確認。運転時刻はシミュレーター推定。'}};
 }

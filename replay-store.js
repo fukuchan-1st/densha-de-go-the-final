@@ -18,8 +18,8 @@ export function replayStateAt(samples,time){
 
 export function recordReplayAudio(sound,getRecorder,getState){
  let depth=0;
- for(const method of ['playEffect','playRouteAnnouncement','callDriver','callStation','callStationTiming','callRestriction','callSlowRestriction','callRouteCue','setHorn']){
+ for(const method of ['playEffect','playRouteAnnouncement','playDepartureCue','cancelDepartureCue','callDriver','callStation','callStationTiming','callRestriction','callSlowRestriction','callRouteCue','setHorn']){
   if(typeof sound[method]!=='function')continue;const original=sound[method].bind(sound);
-  sound[method]=(...args)=>{const recorder=getRecorder(),state=getState();if(recorder&&state&&depth===0)recorder.event(method,args,state.elapsed);depth++;try{return original(...args);}finally{depth--;}};
+  sound[method]=(...args)=>{const recorder=getRecorder(),state=getState();if(recorder&&state&&depth===0&&!(args.at(-1) instanceof AbortSignal))recorder.event(method,args,state.elapsed);depth++;try{return original(...args);}finally{depth--;}};
  }
 }
