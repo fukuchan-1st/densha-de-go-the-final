@@ -1,5 +1,5 @@
-import {interpolateKnots} from './track-layout.js?v=118';
-import {samplePoint} from './service-routes.js?v=129';
+import {interpolateKnots} from './track-layout.js?v=147';
+import {samplePoint} from './service-routes.js?v=147';
 
 export const BRANCH_JOIN_M = 175;
 const BRANCH_LENGTH_M = 2600;

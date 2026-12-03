@@ -1,6 +1,6 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=118';
-import {drawCabSheen} from './cab-sheen.js?v=118';
-import {loadPanelImage} from './panel-image.js?v=118';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=147';
+import {drawCabSheen} from './cab-sheen.js?v=147';
+import {loadPanelImage} from './panel-image.js?v=147';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // PNG alpha/tRNS already carries transparency. Black is also real dashboard ink.
 export function panelTransparentColor(element,panel){return element.transparentcolor??panel.this.transparentcolor??null;}

@@ -1,13 +1,13 @@
-import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=118';
-import {AmbientAudio} from './ambient-audio.js?v=118';
-import {stationDepartureCue} from './station-broadcast.js?v=126';
-import {TrainPassbyAudio} from './train-passby-audio.js?v=118';
-import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=118';
-import {stationCueRefs,stationVoiceBank,tobuDepartureRefs} from './station-voice.js?v=118';
-import {createMixGains,voiceCategory} from './audio-mix.js?v=118';
-import {interpolateColumn} from './final-vehicle.js?v=126';
-import {runPitch} from './assets/audio/run-pitch.js?v=118';
-import {HeldHorn} from './assets/audio/held-horn.js?v=118';
+import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=147';
+import {AmbientAudio} from './ambient-audio.js?v=147';
+import {stationDepartureCue} from './station-broadcast.js?v=147';
+import {TrainPassbyAudio} from './train-passby-audio.js?v=147';
+import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=147';
+import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=147';
+import {createMixGains,voiceCategory} from './audio-mix.js?v=147';
+import {interpolateColumn} from './final-vehicle.js?v=147';
+import {runPitch} from './assets/audio/run-pitch.js?v=147';
+import {HeldHorn} from './assets/audio/held-horn.js?v=147';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const whistle={entryIndex:'departure-whistle'};
 const libertyDeparture={entryIndex:'liberty-departure',driverVoiceFile:'./assets/onboard/liberty/joukou.mp3',mixCategory:'se'};
@@ -44,7 +44,7 @@ export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  return y+(speed-b)*Math.max(0,(y-x)/(b-a));
 }
 
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=136';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=147';
 
 export class LocalTrainAudio {
  constructor(recipe,pack,{context,volume=.65,mix={}}={}){const AC=globalThis.AudioContext??globalThis.webkitAudioContext;this.context=context??new AC();this.ownsContext=!context;this.recipe=recipe;this.pack=pack;this.buffers=new Map();this.loops=new Map();this.sources=new Set();this.master=this.context.createGain();this.master.gain.value=volume;this.master.connect(this.context.destination);this.mix=createMixGains(this.context,this.master,mix);this.passby=new TrainPassbyAudio(this.context,this.mix.gains.running,this.mix.gains.se);this.volume=volume;this.paused=false;this.stopped=false;this.generation=0;}
@@ -83,7 +83,7 @@ export class LocalTrainAudio {
  configureDriverRoute(route,line){this.driverRoute=route;this.driverRouteLine=stationVoiceBank(line)?line:null;}
  stationRefs(kind,station){return stationCueRefs(this.driverRouteLine,station,kind,this.currentCarCount??this.recipe.playableSpecs?.carCount);}
  callStation(kind,station){return this.queueDriverCalls(this.stationRefs(kind,station));}
- callSlowRestriction(kmh){const bank=stationVoiceBank(this.driverRouteLine)?.[0]??'kanko1',ref={entryIndex:'weather-slow:'+bank,driverVoiceFile:`./assets/audio/ambient/${bank}-slow40.ogg`},call=this.queueDriverCalls([ref]);if(!this.weatherWarningPlayed){this.weatherWarningPlayed=true;const generation=this.generation;call.then(()=>{if(!this.stopped&&this.generation===generation)this.playRef({entryIndex:'weather-warning',driverVoiceFile:'./assets/audio/ambient/slow-warning.ogg',mixCategory:'se'}).catch(()=>false);});}return call;}
+ callSlowRestriction(kmh){if(usesDedicatedDriverVoice(this.driverRouteLine))return this.queueDriverCalls([dedicatedDriverRef(this.driverRouteLine,'slow'),...restrictionVoiceRefs(this.driverRouteLine,kmh)]);const bank=stationVoiceBank(this.driverRouteLine)?.[0]??'kanko1',ref={entryIndex:'weather-slow:'+bank,driverVoiceFile:`./assets/audio/ambient/${bank}-slow40.ogg`},call=this.queueDriverCalls([ref]);if(!this.weatherWarningPlayed){this.weatherWarningPlayed=true;const generation=this.generation;call.then(()=>{if(!this.stopped&&this.generation===generation)this.playRef({entryIndex:'weather-warning',driverVoiceFile:'./assets/audio/ambient/slow-warning.ogg',mixCategory:'se'}).catch(()=>false);});}return call;}
  callRestriction(kmh){return this.queueDriverCalls(restrictionVoiceRefs(this.driverRouteLine,kmh));}
  callStationTiming(kind,station,error){return this.queueDriverCalls(timingVoiceRefs(this.driverRouteLine,station,kind,error));}
  async prepare(){
@@ -92,6 +92,7 @@ export class LocalTrainAudio {
   await Promise.all([...new Map(stationRefs.map(ref=>[ref.entryIndex,ref])).values()].map(ref=>this.buffer(ref)));
  }
  driverCallRef(name){
+  if(usesDedicatedDriverVoice(this.driverRouteLine))return dedicatedDriverRef(this.driverRouteLine,name);
   const bank=stationVoiceBank(this.driverRouteLine)??voiceBanks[this.recipe.id],number=driverCallNumbers[name];
   if(!bank||!number)return null;
   const [directory,prefix]=bank;
@@ -121,6 +122,7 @@ export class LocalTrainAudio {
   return this.callRouteCue('departure',stationIndex);
  }
  callRouteCue(kind,index){
+  if(usesDedicatedDriverVoice(this.driverRouteLine))return this.queueDriverCalls([dedicatedDriverRef(this.driverRouteLine,kind,index)]);
   const bank=(stationVoiceBank(this.driverRouteLine)??voiceBanks[this.recipe.id])?.[0];
   if(!bank)return Promise.resolve();
   if(kind==='signal'&&(bank!=='kanko2'||index<1||index>4))return Promise.resolve();

@@ -1,6 +1,6 @@
-import {timeSeconds} from './score-engine.js?v=118';
-import {stationVoiceData} from './station-voice-data.js?v=118';
-import {timingVoiceData} from './timing-voice-data.js?v=118';
+import {timeSeconds} from './score-engine.js?v=147';
+import {stationVoiceData} from './station-voice-data.js?v=147';
+import {timingVoiceData} from './timing-voice-data.js?v=147';
 export const TIMING_VOICE_WINDOW=5;
 export function timingReport(kind,error){
  if(!['pass','arrival'].includes(kind)||!Number.isFinite(error))return null;
@@ -33,7 +33,7 @@ const ref=file=>({entryIndex:'station-voice:'+file,driverVoiceFile:'./assets/fin
 export function timingVoiceRefs(line,station,kind,error){
  const report=timingReport(kind,error),names=stationVoiceData[line],clips=timingVoiceData[names?.bank];
  const name=typeof station==='string'?station:station?.name,file=names?.stations[name];
- if(!report||!file||!clips)return [];
+ if(!report||!clips||(!file&&!names.sourceOnly))return [];
  const result=[file,kind==='pass'?clips.pass:names.stop];
  if(report.onTime)result.push(kind==='pass'?clips.onTimePass:clips.onTimeArrival);
  else{

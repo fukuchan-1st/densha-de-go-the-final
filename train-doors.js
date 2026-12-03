@@ -1,6 +1,6 @@
-import {semiDoorAmount} from './door-policy.js?v=118';
-import * as T from './assets/vendor/three.module.js?v=118';
-import {interpolateKnots} from './track-layout.js?v=118';
+import {semiDoorAmount} from './door-policy.js?v=147';
+import * as T from './assets/vendor/three.module.js?v=147';
+import {interpolateKnots} from './track-layout.js?v=147';
 // Local car coordinates, measured from the centre of the body. Passenger doors
 // only: cab access doors and gangways remain fixed.
 export const DOOR_LAYOUTS={
@@ -72,5 +72,5 @@ export function prepareCarDoors(body,id,owner,role='head'){
 export function applyCarDoors(car,side,fraction,policy={}){
  const body=car.children[0],flip=Math.cos(body?.rotation.y??0)<0?-1:1;
  const centres=[];car.traverse(m=>{const leaf=m.userData.doorLeaf;if(leaf&&!centres.includes(leaf.center))centres.push(leaf.center);});centres.sort((a,b)=>a-b);const leading=centres.reduce((a,b)=>b*flip>a*flip?b:a,centres[0]);
- car.traverse(mesh=>{const leaf=mesh.userData.doorLeaf;if(!leaf)return;let amount=-leaf.side*flip===side?clamp(fraction):0;if(policy.mode==='front-only'&&((policy.carIndex??0)!==0||leaf.center!==leading))amount=0;else if(policy.mode==='semi')amount*=semiDoorAmount((policy.seed??0)+(policy.carIndex??0)*131,centres.indexOf(leaf.center),centres.length,policy.time??0);mesh.position.z=leaf.direction*leaf.travel*amount;mesh.position.x=-leaf.side*.035*amount;});
+ car.traverse(mesh=>{const leaf=mesh.userData.doorLeaf;if(!leaf)return;let amount=-leaf.side*flip===side?clamp(fraction):0;if(policy.mode==='front-only'&&((policy.carIndex??0)!==0||leaf.center!==leading))amount=0;else if(policy.mode==='semi')amount*=semiDoorAmount((policy.seed??0)+(policy.carIndex??0)*131,centres.indexOf(leaf.center),centres.length,policy.time??0);mesh.position.z=leaf.direction*leaf.travel*amount;mesh.position.x=leaf.nativeRtm?0:-leaf.side*.035*amount;});
 }

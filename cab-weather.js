@@ -1,7 +1,7 @@
-import {WEATHER,weatherType} from './weather.js?v=118';
+import {WEATHER,weatherType} from './weather.js?v=147';
 
 const SWEEP_SECONDS=1.4, MAX_PARTICLES=560;
-const QUARTER_TURN_TRAINS=new Set(['e233','e235','e353','e257-5000','719-5000']);
+const QUARTER_TURN_TRAINS=new Set(['e233','e233-3000','e235','e353','e257-5000','719-5000']);
 
 export function wiperMotion(trainId){
  return QUARTER_TURN_TRAINS.has(trainId)?'quarter-turn':'side-to-side';

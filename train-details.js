@@ -1,5 +1,5 @@
-import {applyProgressFrame} from './scenario-progress.js?v=118';
-import {vehiclePhoto} from './vehicle-photos.js?v=118';
+import {applyProgressFrame} from './scenario-progress.js?v=147';
+import {vehiclePhoto} from './vehicle-photos.js?v=147';
 const svgNS='http://www.w3.org/2000/svg';
 export function normalizeRange(count,start,end){start=Math.max(0,Math.min(count-2,start));end=Math.max(start+1,Math.min(count-1,end));return {start,end};}
 export function mountTrainDetails(parent,{onBack,onRange,onSound=()=>{}}){
@@ -11,8 +11,8 @@ export function mountTrainDetails(parent,{onBack,onRange,onSound=()=>{}}){
  return {root,show(value){data=value;start=value.start??0;end=value.end??value.route.stations.length-1;root.hidden=false;root.querySelector('h3').textContent=value.train.name;root.querySelector('.detail-specs p').textContent=(value.train.playableSpecs?.carCount??2)+'両編成 · 最高 '+(value.train.playableSpecs?.maxSpeedKmh??110)+' km/h';const photo=root.querySelector('img');photo.src=vehiclePhoto(value.train.id,value.line);photo.alt=value.train.name+'の車両写真';photo.style.transform='none';const ranges=root.querySelector('.detail-ranges');ranges.replaceChildren(...value.ranges.map(range=>{const button=document.createElement('button');button.textContent=(range.cleared?'★ CLEAR　':range.progress>0?Math.floor(range.progress*100)+'% 乗務済み　':'')+range.label;applyProgressFrame(button,range.progress??0);button.classList.toggle('scenario-cleared',Boolean(range.cleared));button.dataset.start=range.start;button.dataset.end=range.end;button.onclick=()=>{onSound('cursor');start=range.start;end=range.end;draw();};return button;}));draw();root.querySelector('#startDrive')?.focus({preventScroll:true});},hide(){root.hidden=true;}};
 }
 function drawMap(svg,route,start,end){
- const stations=route.stations,raw=route.points?.length?route.points:stations.map((st,i)=>[st.s,st.x??i,st.z??Math.sin(i)*10]),every=Math.max(1,Math.floor(raw.length/240)),points=raw.filter((_,i)=>i%every===0||i===raw.length-1),xs=points.map(p=>p[1]),ys=points.map(p=>p[2]),minX=Math.min(...xs),minY=Math.min(...ys),scale=Math.min(480/Math.max(1,Math.max(...xs)-minX),260/Math.max(1,Math.max(...ys)-minY));
- const xy=p=>[60+(p[1]-minX)*scale,50+(p[2]-minY)*scale],pointAt=s=>{let i=raw.findIndex(p=>p[0]>=s);if(i<0)i=raw.length-1;if(i===0)return raw[0];const a=raw[i-1],b=raw[i],t=(s-a[0])/Math.max(.001,b[0]-a[0]);return [s,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];};
+ const stations=route.stations,raw=route.points?.length?route.points:stations.map((st,i)=>[st.s,st.x??i,st.z??Math.sin(i)*10]),every=Math.max(1,Math.floor(raw.length/240)),points=raw.filter((_,i)=>i%every===0||i===raw.length-1),xs=points.map(p=>p[1]),ys=points.map(p=>p[2]),minX=Math.min(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min(480/Math.max(1,Math.max(...xs)-minX),260/Math.max(1,Math.max(...ys)-minY));
+ const xy=p=>[60+(p[1]-minX)*scale,50+(maxY-p[2])*scale]/* +z is north: draw north up */,pointAt=s=>{let i=raw.findIndex(p=>p[0]>=s);if(i<0)i=raw.length-1;if(i===0)return raw[0];const a=raw[i-1],b=raw[i],t=(s-a[0])/Math.max(.001,b[0]-a[0]);return [s,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];};
  const element=(tag,attrs)=>{const el=document.createElementNS(svgNS,tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);svg.append(el);return el;};svg.replaceChildren();
  element('polyline',{points:points.map(p=>xy(p).join(',')).join(' '),fill:'none',stroke:'#52615a','stroke-width':6,'stroke-linejoin':'round'});
  const selected=[pointAt(stations[start].s),...points.filter(p=>p[0]>stations[start].s&&p[0]<stations[end].s),pointAt(stations[end].s)];element('polyline',{points:selected.map(p=>xy(p).join(',')).join(' '),fill:'none',stroke:'#ff9b27','stroke-width':7,'stroke-linejoin':'round'});

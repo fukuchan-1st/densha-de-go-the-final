@@ -1,4 +1,4 @@
-import {gunzipSync} from './assets/vendor/fflate.module.js?v=118';
+import {gunzipSync} from './assets/vendor/fflate.module.js?v=147';
 
 export async function readStaticJson(response){
  const bytes=new Uint8Array(await response.arrayBuffer());
