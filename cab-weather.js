@@ -1,6 +1,11 @@
 import {WEATHER,weatherType} from './weather.js?v=118';
 
 const SWEEP_SECONDS=1.4, MAX_PARTICLES=560;
+const QUARTER_TURN_TRAINS=new Set(['e233','e235','e353','e257-5000','719-5000']);
+
+export function wiperMotion(trainId){
+ return QUARTER_TURN_TRAINS.has(trainId)?'quarter-turn':'side-to-side';
+}
 
 export function findWindshield(pixels,width,height,origin){
  const open=new Uint8Array(width*height);
@@ -31,8 +36,9 @@ export function findWindshield(pixels,width,height,origin){
  return result;
 }
 
-export function wiperAngle(phase,range){
- return -range*Math.cos(2*Math.PI*phase);
+export function wiperAngle(phase,range,motion){
+ const oscillation=Math.cos(2*Math.PI*phase);
+ return motion==='quarter-turn'?(1-oscillation)*Math.PI/4:-range*oscillation;
 }
 
 export function bladePosition({pivot,armLength},angle){
@@ -40,16 +46,24 @@ export function bladePosition({pivot,armLength},angle){
 }
 
 export function wipedBySweep(drop,geometry,previous,current){
- const {pivot,armLength,bladeHalf}=geometry;
+ const {pivot,armLength,bladeHalf,motion}=geometry;
+ const margin=drop.size+3;
+ if(motion==='quarter-turn'){
+  const left=pivot.x-drop.x,up=pivot.y-drop.y;
+  const radius=Math.hypot(left,up);
+  if(radius<armLength*.36-margin||radius>armLength+margin)return false;
+  const angle=Math.atan2(up,left),fringe=margin/radius;
+  return angle>=Math.min(previous,current)-fringe&&angle<=Math.max(previous,current)+fringe;
+ }
  const from=bladePosition(geometry,previous).x,to=bladePosition(geometry,current).x;
  const x=Math.max(Math.min(from,to),Math.min(Math.max(from,to),drop.x));
  const y=pivot.y-Math.sqrt(Math.max(0,armLength**2-(x-pivot.x)**2));
- const margin=drop.size+3;
  return Math.abs(drop.x-x)<=margin&&Math.abs(drop.y-y)<=bladeHalf+margin;
 }
 
 export class CabWeather{
- constructor(){
+ constructor(trainId){
+  this.motion=wiperMotion(trainId);
   this.particles=[];this.phase=0;this.carry=0;this.bounds=undefined;
  }
  measure(ctx,origin){
@@ -62,7 +76,12 @@ export class CabWeather{
   const glass=findWindshield(rgba,probe.width,probe.height,{x:(origin?.x??width/2)/sx,y:(origin?.y??height*.3)/sy});
   if(!glass)return null;
   const left=glass.left*sx,top=glass.top*sy,right=glass.right*sx,bottom=glass.bottom*sy;
-  const span=right-left,rise=bottom-top,pivot={x:left+span*.5,y:bottom+Math.min(24,rise*.06)};
+  const span=right-left,rise=bottom-top;
+  if(this.motion==='quarter-turn'){
+   const pivot={x:right-span*.06,y:bottom-Math.min(10,rise*.04)};
+   return {left,top,right,bottom,pivot,motion:this.motion,armLength:Math.min(span*.9,rise*.9)};
+  }
+  const pivot={x:left+span*.5,y:bottom+Math.min(24,rise*.06)};
   const reach=span*.41, edgeHeight=rise*.31;
   return {left,top,right,bottom,pivot,armLength:Math.hypot(reach,edgeHeight),
    range:Math.atan2(reach,edgeHeight),bladeHalf:rise*.28};
@@ -84,13 +103,13 @@ export class CabWeather{
      snow,size,age:0,life:snow?3+Math.random()*8:2+Math.random()*7,drift:Math.random()-.5});
    }
   }
-  const previous=wiperAngle(this.phase,range);
+  const previous=wiperAngle(this.phase,range,this.motion);
   const wiping=Boolean(state.wiper||this.phase);
   if(wiping&&dt>0){
    const next=this.phase+dt/SWEEP_SECONDS;
    this.phase=next>=1&&!state.wiper?0:next%1;
   }
-  const angle=wiperAngle(this.phase,range);
+  const angle=wiperAngle(this.phase,range,this.motion);
   this.particles=this.particles.filter(drop=>{
    drop.age+=dt;
    drop.x+=drop.drift*dt*(drop.snow?5:12);
@@ -106,12 +125,20 @@ export class CabWeather{
   ctx.restore();
  }
  drawWiper(ctx,geometry,angle){
-  const {pivot,bladeHalf}=geometry;
-  const {x,y}=bladePosition(geometry,angle);
+  const {pivot,bladeHalf,motion,armLength}=geometry;
   ctx.save();ctx.lineCap='round';
   const stroke=(x1,y1,x2,y2,width,color)=>{
    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   };
+  if(motion==='quarter-turn'){
+   const dx=-armLength*Math.cos(angle),dy=-armLength*Math.sin(angle);
+   stroke(pivot.x,pivot.y,pivot.x+dx*.68,pivot.y+dy*.68,5,'#30383d');
+   stroke(pivot.x+dx*.36,pivot.y+dy*.36,pivot.x+dx,pivot.y+dy,7,'#151b1e');
+   stroke(pivot.x+dx*.38,pivot.y+dy*.38,pivot.x+dx*.98,pivot.y+dy*.98,1.2,'#626e74');
+   ctx.restore();
+   return;
+  }
+  const {x,y}=bladePosition(geometry,angle);
   stroke(pivot.x-3,pivot.y,x-3,y,5,'#20282c');
   stroke(pivot.x+3,pivot.y,x+3,y,3,'#414a4e');
   stroke(x,y-bladeHalf,x,y+bladeHalf,6,'#151b1e');
