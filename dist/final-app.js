@@ -6,7 +6,7 @@ import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=118';
 import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=118';
 import {TohokuAudio} from './tohoku-audio.js?v=136';
 import {CabPanel} from './cab-panel.js?v=118';
-import {CabWeather} from './cab-weather.js?v=138';
+import {CabWeather} from './cab-weather.js?v=139';
 import {fitStationName} from './station-name-layout.js?v=118';
 import {weatherRoute,weatherLimits,weatherLimitAt,reportTyphoon} from './weather-operations.js?v=118';
 import {mountRoutePages} from './route-pages.js?v=118';
@@ -152,8 +152,8 @@ function toggleWiper(){
  toast(label,2);
 }
 $('wiperButton').onclick=toggleWiper;
-function resetCabWeather(){
- cabWeather=new CabWeather();
+function resetCabWeather(trainId){
+ cabWeather=new CabWeather(trainId);
  const button=$('wiperButton');
  button.setAttribute('aria-pressed','false');
  button.textContent='ワイパー OFF · Z';
@@ -309,7 +309,7 @@ async function start(startIndex){
   recordReplayAudio(sound,()=>recorder,()=>run);
   const [loadedPanel]=await Promise.all([generatedCab&&['e235','e233','323','207','6050','701'].includes(train.id)?GeneratedCab.load($('cab'),train.id):train.id==='701'?CabPanel.load($('cab')):LocalCabPanel.load($('cab'),train,pack),sound.prepare(),audioEnabled]);
   panel=loadedPanel;
-  resetCabWeather();
+  resetCabWeather(train.id);
   crossingAudio=new CrossingAudio(sound,r);await crossingAudio.ready;
   run=createJourney(r,train,startIndex,trip.endIndex);run.carCount=formationCount(r,run,train.playableSpecs.carCount);r.carLengthM=train.playableSpecs.carLengthM??r.carLengthM??20;onboard=null;OnboardBroadcast.create(sound,r,train.id,chosenService).then(o=>{if(!o||activeRoute!==r)return;onboard=o;o.preload(r,run.startIndex,run.endIndex);}).catch(()=>{});run.rewardId=globalThis.crypto?.randomUUID?.()??Date.now()+':'+Math.random();run.weather=weatherType(settings.weather);run.dutyKey=currentDutyKey();run.requiredStops=trip.endIndex-startIndex;run.obasuteCarLength=train.playableSpecs.carCount*20;cheats.reset();score.reset(run);score.bindHorn(sound,()=>run,()=>scoreHazards(route()));
   if(r.soundEvents?.length){
@@ -552,7 +552,7 @@ async function playSavedReplay(data){
   activeRoute=structuredClone(data.route);const train=data.train,pack=train.id==='701'?{}:packs.get(train.id);if(!pack)throw Error('リプレイの車両素材がありません');
   sound=new (train.id==='701'?TohokuAudio:LocalTrainAudio)(train,pack,{volume:1,mix:audioMix,context:menuEffects?.context});sound.configureDriverRoute(activeRoute,data.lineId);
   [panel]=await Promise.all([train.id==='701'?CabPanel.load($('cab')):LocalCabPanel.load($('cab'),train,pack),sound.prepare(),sound.resume()]);
-  resetCabWeather();
+  resetCabWeather(train.id);
   world=new FinalWorld($('world'),activeRoute,{quality:settings.quality,drawDistance:settings.drawDistance});world.setCabView(panel.viewOrigin);world.setPlayerTrain(train.id,run?.carCount??train.playableSpecs.carCount);viewMode=0;crossingAudio=new CrossingAudio(sound,activeRoute);await Promise.all([crossingAudio.ready,world.obasute.ready,world.playerTrain.ready]);
   run=replayStateAt(data.samples,data.samples[0].elapsed);run.scoreTimetable=data.timetable??resolveScoreSchedule(activeRoute,run.s,osakaPlanningSpec(activeRoute,train.playableSpecs)).timetable;score.reset(run);
   replaySession={data,time:run.elapsed,speed:1,eventCursor:0,viewOverride:null};paused=false;panorama=false;setMode('drive');document.body.classList.add('replaying');setViewMode(replayViewMode(run));
