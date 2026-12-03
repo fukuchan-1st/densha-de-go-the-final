@@ -78,8 +78,8 @@ export class CabWeather{
   const left=glass.left*sx,top=glass.top*sy,right=glass.right*sx,bottom=glass.bottom*sy;
   const span=right-left,rise=bottom-top;
   if(this.motion==='quarter-turn'){
-   const pivot={x:right-span*.06,y:bottom-Math.min(10,rise*.04)};
-   return {left,top,right,bottom,pivot,motion:this.motion,armLength:Math.min(span*.9,rise*.9)};
+   const pivot={x:right-span*.05,y:bottom-Math.min(10,rise*.04)};
+   return {left,top,right,bottom,pivot,motion:this.motion,armLength:Math.min(span*.42,rise*.9)};
   }
   const pivot={x:left+span*.5,y:bottom+Math.min(24,rise*.06)};
   const reach=span*.41, edgeHeight=rise*.31;
