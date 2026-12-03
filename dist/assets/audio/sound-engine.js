@@ -1,14 +1,14 @@
-import {extrapolatedPitch,SlipPitchController} from '../../motor-pitch.js?v=118';
-import {AmbientAudio} from '../../ambient-audio.js?v=118';
-import {TrainPassbyAudio} from '../../train-passby-audio.js?v=118';
-import {stationCueRefs,driverWordRefs,stationVoiceBank} from '../../station-voice.js?v=118';
-import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from '../../station-timing.js?v=118';
-import {STATIONS} from '../../route-data.js?v=118';
-import {createMixGains} from '../../audio-mix.js?v=118';
-import {sharedEffects} from '../../buffered-effects.js?v=118';
-import {departureFilesFor,STATION_DEPARTURE_AUDIO} from '../../train-operations.js?v=118';
-import {runPitch} from './run-pitch.js?v=118';
-import {HeldHorn} from './held-horn.js?v=118';
+import {extrapolatedPitch,SlipPitchController} from '../../motor-pitch.js?v=147';
+import {AmbientAudio} from '../../ambient-audio.js?v=147';
+import {TrainPassbyAudio} from '../../train-passby-audio.js?v=147';
+import {stationCueRefs,driverWordRefs,stationVoiceBank} from '../../station-voice.js?v=147';
+import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from '../../station-timing.js?v=147';
+import {STATIONS} from '../../route-data.js?v=147';
+import {createMixGains} from '../../audio-mix.js?v=147';
+import {sharedEffects} from '../../buffered-effects.js?v=147';
+import {departureFilesFor,STATION_DEPARTURE_AUDIO} from '../../train-operations.js?v=147';
+import {runPitch} from './run-pitch.js?v=147';
+import {HeldHorn} from './held-horn.js?v=147';
 // Browser port of the supplied RTM RSM2 sound_701.js. Speed input is km/h.
 export function interpolate(points, speed) {
   if (points.length === 1) return 0;
@@ -49,7 +49,7 @@ export class SoundEngine {
     this.master.connect(this.compressor).connect(this.ctx.destination);
     this.mix=createMixGains(this.ctx,this.master,this.mixValues);this.passby=new TrainPassbyAudio(this.ctx,this.mix.gains.running,this.mix.gains.se);
     this.loading=(async()=>{
-      const response=await fetch(new URL('./sound-config.json?v=111',import.meta.url));
+      const response=await fetch(new URL('./sound-config.json?v=147',import.meta.url));
       if (!response.ok) throw Error('音源設定を読み込めません');
       this.config=await response.json();
       const cache=new Map();
@@ -63,7 +63,7 @@ export class SoundEngine {
       };
       this.nodes=await Promise.all(this.config.tracks.filter(track=>/motor/i.test(track.fileName)).map(async track=>({track,buffer:await load(track.url),gain:null,source:null})));
       this.effects={};
-      const bveResponse=await fetch(new URL('./bve/config.json?v=118',import.meta.url));if(!bveResponse.ok)throw Error('BVE音源設定を読み込めません');
+      const bveResponse=await fetch(new URL('./bve/config.json?v=147',import.meta.url));if(!bveResponse.ok)throw Error('BVE音源設定を読み込めません');
       this.bveConfig=await bveResponse.json();
       await Promise.all(Object.entries(this.bveConfig.files).map(async([key,path])=>{this.effects[key]=await load('bve/'+path);}));
       this.departureBuffers=new Map();

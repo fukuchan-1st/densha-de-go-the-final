@@ -1,50 +1,51 @@
-import {obasuteServing,updateObasuteOperation,obasuteDirection,obasuteActive,obasuteShunting,obasuteDoorReady,advanceObasute,obasuteCaption,obasuteTarget,obasuteSpeedLimit} from './obasute-operations.js?v=118';
+import {obasuteServing,updateObasuteOperation,obasuteDirection,obasuteActive,obasuteShunting,obasuteDoorReady,advanceObasute,obasuteCaption,obasuteTarget,obasuteSpeedLimit} from './obasute-operations.js?v=147';
 import {readStaticJson} from './static-json.js';
-import {DriveIntro} from './drive-intro.js?v=118';
-import {stationDepartureCue} from './station-broadcast.js?v=126';
-import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=118';
-import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=118';
-import {TohokuAudio} from './tohoku-audio.js?v=118';
-import {CabPanel} from './cab-panel.js?v=118';
-import {fitStationName} from './station-name-layout.js?v=118';
-import {weatherRoute,weatherLimits,weatherLimitAt,reportTyphoon} from './weather-operations.js?v=118';
-import {mountRoutePages} from './route-pages.js?v=118';
-import {WEATHER,weatherType,updateWeatherStatus} from './weather.js?v=118';
-import {gradeLabel} from './tunnel-effects.js?v=118';
-import {updateDoorVisual} from './train-doors.js?v=118';
-import {scheduledBoardingDelay} from './published-schedules.js?v=118';
-import {loadRoadAsset} from './road-assets.js?v=118';import {OnboardBroadcast,hasLibertyDepartureCue} from './onboard-broadcast.js?v=124';
-import {CrossingAudio} from './crossings.js?v=119';
-import {VIEW_LABELS,normalizedView,replayViewMode} from './view-modes.js?v=118';
-import {yaganPlanningSpec,yaganBoardingReady,yaganBoardingDelay} from './yagan-timetable.js?v=118';
-import {progress,serviceKey} from './scenario-progress.js?v=118';
-import {scenarioRanges} from './scenario-ranges.js?v=118';
-import {installCheats,jumpToStation} from './game-cheats.js?v=118';
-import {mountGameShell} from './game-shell.js?v=118';
-import {DutyRecorder,replayStateAt,recordReplayAudio} from './replay-store.js?v=118';
-import {osakaPlanningSpec} from './osaka-timetable.js?v=118';
-import {collectStationReports,collectRestrictionReports,pauseWhenSpeechEnds} from './station-timing.js?v=118';
-import {buildConnectingRoutes} from './service-catalog.js?v=118';
-import {loadAudioMix,audioMixMarkup,bindAudioMix} from './audio-mix.js?v=118';
-import {bindRouteKeys,bindScreenKeys} from './screen-keys.js?v=118';
-import {sharedEffects} from './buffered-effects.js?v=118';
-import {bindTrainSelectionKeys} from './selection-keys.js?v=118';
-import {beginTerminalOpening,advanceTerminalOpening} from './terminal-arrival.js?v=118';
-import {vehiclePhoto} from './vehicle-photos.js?v=118';
-import {mountTrainDetails} from './train-details.js?v=118';
-import {mountWheelPicker} from './wheel-picker.js?v=118';
-import {routePlanningSpec,mountScoring,checkpointMarks,scoringStations,buildScoreTimetable,resolveScoreSchedule,scoreHazards,hornMarks,currentScoreRestriction,signalRestriction} from './scoring.js?v=119';
-import {mountDrivingOverlay} from './driving-overlay.js?v=118';import {mountLookahead,changesFromSections,stationMarks} from './lookahead.js?v=118';
-import {serviceChoices,makeServiceRoute} from './train-selection.js?v=129';
-import {GeneratedCab,generatedCab} from './generated-cab.js?v=118';
-import {FinalWorld} from './final-world.js?v=129';
-import {setMenuPhoto,mountMenuMusic} from './photo-menu.js?v=118';
-import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=126';
-import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=118';
-import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=118';
-import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=118';
-import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall} from './train-operations.js?v=130';
-import {bindHornButton} from './assets/audio/held-horn.js?v=118';
+import {DriveIntro} from './drive-intro.js?v=147';
+import {departureCueFor,departureCueDuration,departureCueReady,DEPARTURE_CUE_MARGIN,doorClosingDelay} from './departure-timing.js?v=147';
+import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=147';
+import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=147';
+import {TohokuAudio} from './tohoku-audio.js?v=147';
+import {CabPanel} from './cab-panel.js?v=147';
+import {CabWeather} from './cab-weather.js?v=147';
+import {fitStationName} from './station-name-layout.js?v=147';
+import {weatherRoute,weatherLimits,weatherLimitAt,reportTyphoon} from './weather-operations.js?v=147';
+import {mountRoutePages} from './route-pages.js?v=147';
+import {animateMenuIn} from './menu-transition.js?v=147';
+import {WEATHER,weatherType,updateWeatherStatus} from './weather.js?v=147';
+import {gradeLabel} from './tunnel-effects.js?v=147';
+import {updateDoorVisual} from './train-doors.js?v=147';
+import {loadRoadAsset} from './road-assets.js?v=147';import {OnboardBroadcast} from './onboard-broadcast.js?v=147';
+import {CrossingAudio} from './crossings.js?v=147';
+import {VIEW_LABELS,normalizedView,replayViewMode} from './view-modes.js?v=147';
+import {yaganPlanningSpec} from './yagan-timetable.js?v=147';
+import {progress,serviceKey} from './scenario-progress.js?v=147';
+import {scenarioRanges} from './scenario-ranges.js?v=147';
+import {installCheats,jumpToStation} from './game-cheats.js?v=147';
+import {mountGameShell} from './game-shell.js?v=147';
+import {DutyRecorder,replayStateAt,recordReplayAudio} from './replay-store.js?v=147';
+import {osakaPlanningSpec} from './osaka-timetable.js?v=147';
+import {collectStationReports,collectRestrictionReports,pauseWhenSpeechEnds} from './station-timing.js?v=147';
+import {buildConnectingRoutes} from './service-catalog.js?v=147';
+import {loadAudioMix,audioMixMarkup,bindAudioMix} from './audio-mix.js?v=147';
+import {bindRouteKeys,bindScreenKeys} from './screen-keys.js?v=147';
+import {sharedEffects} from './buffered-effects.js?v=147';
+import {bindTrainSelectionKeys} from './selection-keys.js?v=147';
+import {beginTerminalOpening,advanceTerminalOpening} from './terminal-arrival.js?v=147';
+import {vehiclePhoto} from './vehicle-photos.js?v=147';
+import {mountTrainDetails} from './train-details.js?v=147';
+import {mountWheelPicker} from './wheel-picker.js?v=147';
+import {routePlanningSpec,mountScoring,checkpointMarks,scoringStations,buildScoreTimetable,resolveScoreSchedule,scoreHazards,hornMarks,currentScoreRestriction,signalRestriction} from './scoring.js?v=147';
+import {mountDrivingOverlay} from './driving-overlay.js?v=147';import {mountLookahead,changesFromSections,stationMarks} from './lookahead.js?v=147';
+import {serviceChoices,makeServiceRoute} from './train-selection.js?v=147';
+import {GeneratedCab,generatedCab} from './generated-cab.js?v=147';
+import {FinalWorld} from './final-world.js?v=147';
+import {setMenuPhoto,mountMenuMusic} from './photo-menu.js?v=147';
+import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=147';
+import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=147';
+import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=147';
+import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=147';
+import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall} from './train-operations.js?v=147';
+import {bindHornButton} from './assets/audio/held-horn.js?v=147';
 
 
 const $=id=>document.getElementById(id),META=[
@@ -55,7 +56,10 @@ const $=id=>document.getElementById(id),META=[
  {id:'tohoku',name:'東北本線',english:'TOHOKU MAIN LINE',vehicle:'701',color:'#78b888',summary:'黒磯 → 福島 · 各駅停車',train:'701系1500番台',short:'701'},
  {id:'yagan',name:'東武スカイツリーライン・日光線系統',english:'TOBU SKYTREE / NIKKO LINES',vehicle:'6050',color:'#d7b991',trainColor:'#a53037',bodyColor:'#f2e4c7',summary:'浅草〜東武日光・会津田島',train:'500・10030・70000・20400・6050系',short:'6050',series:'型',card:'yagan-route-button.svg'},
  {id:'toho',name:'東方鉄道線',english:'TOHO RAILWAY',vehicle:'6050',color:'#cda86f',summary:'東方本線・人里線・センター支線',train:'6050型 / 211系',short:'6050',series:'型',card:'toho-route-button.svg'},
- {id:'yamagata',name:'奥羽本線（山形線）',english:'YAMAGATA LINE',vehicle:'719-5000',color:'#e9a34b',summary:'福島〜米沢 / 米沢〜新庄 · 各駅停車',train:'719系5000番台',short:'719',card:'../vehicle-photos/719-5000.webp'}
+ {id:'yamagata',name:'奥羽本線（山形線）',english:'YAMAGATA LINE',vehicle:'719-5000',color:'#e9a34b',summary:'福島〜米沢 / 米沢〜新庄 · 各駅停車',train:'719系5000番台',short:'719',card:'../vehicle-photos/719-5000.webp'},
+ {id:'shonan',name:'湘南新宿ライン',english:'SHONAN SHINJUKU LINE',vehicle:'e233-3000',color:'#d7523c',trainColor:'#e99d39',summary:'大宮〜横浜',train:'E233系3000番台',short:'E233'},
+ {id:'tsurumi',name:'鶴見線',english:'TSURUMI LINE',vehicle:'e131-1000',color:'#e1bb31',summary:'鶴見〜海芝浦',train:'E131系1000番台',short:'E131'},
+ {id:'odakyu',name:'小田急線',english:'ODAKYU LINE',vehicle:'oer1000',color:'#2f8fd8',trainColor:'#1c62b8',summary:'新宿〜小田原・江ノ島線・多摩線',train:'1000形・3000形・4000形・8000形',short:'1000',series:'形'}
 ];
 const preferredRoute=new URLSearchParams(location.search).get('route');
 const driveIntro=new DriveIntro();
@@ -63,9 +67,9 @@ let selected=Math.max(0,META.findIndex(meta=>meta.id===preferredRoute)),recipes,
 let chosenOption,routePages;
 let packs=new Map(),activeRoute,chosenVehicle=null,chosenRoute=null,chosenService='普通',trainSelectionOpen=false;
 let trainDetails,detailEndIndex=null;
-import {integrateTobuVehicles} from './tobu-vehicles.js?v=118';
-import {loadTobuRouteParts,assembleTobuRoutes} from './tobu-routes.js?v=129';
-import {formationCount} from './formation-operations.js?v=118';
+import {integrateTobuVehicles} from './tobu-vehicles.js?v=147';
+import {loadTobuRouteParts,assembleTobuRoutes} from './tobu-routes.js?v=147';
+import {formationCount} from './formation-operations.js?v=147';
 const extraRoutes=new Map();
 let recorder=null,replaySession=null,crossingAudio=null;
 const settings={weather:'clear',volume:.65,shake:1,drawDistance:1500,quality:matchMedia('(pointer:coarse)').matches?'light':'standard'};
@@ -86,7 +90,7 @@ function playMenuSound(name,{waitForEnd=false}={}){
 }
 const menuMusic=mountMenuMusic(()=>audioMix.bgm,{active:false});
 let shellActive=true;
-const gameShell=mountGameShell({stage:$('stage'),settings,mix:audioMix,onSound:playMenuSound,onPage:page=>menuMusic.setMenu(page!=='title'),onTitleStart:()=>{menuEffects?.playSequence([new URL('./assets/title-start.wav',location.href).href],audioMix.se);},onActive:active=>{shellActive=active;if(!active&&mode==='drive')menuMusic.setMenu(false);$('menuScreen').inert=active;$('menuControls').inert=active;},onDrive:()=>{setMode('menu');document.querySelector('#routeCards [data-route="'+selected+'"]')?.focus();},onReplay:playSavedReplay,onSettings:kind=>{updateMenuWeather();if(kind==='scenery')world?.refreshScenery?.();saveSettings();sound?.setMix(audioMix);menuMusic.setVolume();world?.setDrawDistance?.(settings.drawDistance);world?.setQuality?.(settings.quality);if(kind==='close'&&mode==='drive'){paused=false;pauseAudio(false);}}});
+const gameShell=mountGameShell({stage:$('stage'),settings,mix:audioMix,onSound:playMenuSound,onPage:page=>menuMusic.setMenu(page!=='title'),onTitleStart:()=>{menuEffects?.playSequence([new URL('./assets/title-start.wav',location.href).href],audioMix.se);},onActive:active=>{shellActive=active;if(!active&&mode==='drive')menuMusic.setMenu(false);$('menuScreen').inert=active;$('menuControls').inert=active;},onDrive:()=>{setMode('menu');document.querySelector('#routeCards [data-route="'+selected+'"]')?.focus();animateMenuIn($('menuScreen'));},onReplay:playSavedReplay,onSettings:kind=>{updateMenuWeather();if(kind==='scenery')world?.refreshScenery?.();saveSettings();sound?.setMix(audioMix);menuMusic.setVolume();world?.setDrawDistance?.(settings.drawDistance);world?.setQuality?.(settings.quality);if(kind==='close'&&mode==='drive'){paused=false;pauseAudio(false);}}});
 if(new URLSearchParams(location.search).get('menu')==='main')gameShell.showMain();
 const routeMain=document.createElement('button');routeMain.id='routeMainMenu';routeMain.textContent='Esc　メインメニューへ';$('menuScreen').append(routeMain);routeMain.onclick=()=>gameShell.showMain();
 
@@ -135,12 +139,29 @@ function closeModal(){if(mode==='menu')playMenuSound('cancel');$('modal').close(
 $('closeModal').onclick=closeModal;$('modal').addEventListener('cancel',e=>{e.preventDefault();closeModal();});
 function settingsDialog(){if(mode==='drive'){paused=true;pauseAudio(true);}gameShell.showOptions(mode==='drive'?'drive':'main');}
 function helpDialog(){showModal(`<p class="eyebrow">DRIVING GUIDE</p><h2>一駅ずつ、確実に。</h2><p><kbd>S / ↓</kbd> P側へ　<kbd>W / ↑</kbd> EB側へ<br><kbd>←</kbd> 惰行　<kbd>Space</kbd> 非常ブレーキ<br><kbd>Enter 長押し</kbd> 警笛　<kbd>Esc</kbd> 一時停止</p><p>扉は自動です。停止位置±3m以内で3秒停止すると戸開、15秒乗降後に合図音→戸閉音の順に再生し、最後まで鳴ってから戸閉灯が点きます。最初の駅は戸開で開始します。</p><p>停止位置±10mで右端のひし形が上から下へ動きます。残り5m以内はcm表示。5m以上行き過ぎて停止すると、停止位置の0cmに補正します。</p><p>運転士音声は駅の手前300mで「駅名、停車。停止位置と両数」、戸閉灯の点灯後に「戸閉、点」「出発進行」が順に鳴り、発車すると「出発駅名、定発」が続きます。出発の喚呼はこの試作での発車扱いに合わせています。</p><small>停車アシストはブレーキを補助します。通常のドア開閉ではノッチは変わりません。207系はP6、323系は抑速を備えます。</small>`);}
-function dataDialog(){showModal(`<p class="eyebrow">ROUTE & VEHICLE</p><h2>8路線の運転乗務。</h2><p>奥羽本線（山形線）福島〜新庄：福島〜米沢は提供BVE、米沢〜新庄はOpenStreetMap。719系5000番台の提供運転台・走行音・性能表を使用。外観は提供0番台の構造を流用しています。</p><p>山手線 / E235系 · 中央線 / E233系0番台<br>大阪環状線 / 323系 · 東海道線 / 207系2000番台<br>東北本線 / 701系1500番台 · 野岩鉄道 / 6050型<br>東方鉄道線 / 6050型・211系（提供地図と駅間距離から作成した架空路線）</p><p>東方鉄道線は提供地図と駅間距離から作成した架空路線です。東方本線・人里線・センター支線で6050型と211系を選べます。</p><p>野岩鉄道は提供BVEデータの新藤原〜会津高原尾瀬口を再現。線形、勾配、ホーム、トンネル・橋、明示された速度制限、車内放送を読み込みます。山や林は景観用の近似です。</p><p>線路の曲がり方はOpenStreetMap、駅間距離は公開駅一覧を使用。4路線のホーム・並走線は地図やJRの構内図を参照し、電車でGO！FINALの映像で見え方を照合しました。建物・停止目標は試作上の概略です。シナリオの運転区間はFINALの公開プレイ記録を参照し、現在の車両で各駅に停まります。</p><p>中央線・大阪環状線は位置を確認できた信号機を描画します。FINALを参考にした4路線の速度上限は車両性能の設定です。ゲームの実データとは区別しています。</p><p>E235系は提供データの15両設定を参考に、山手線用の11両・起動加速度3.0km/h/sを試作設定。E233系は提供12両、323系8両、207系7両です。力行は提供の速度別引張力表を補間し、常用制動・抵抗は簡易モデルです。</p><p>E235系は提供データの起動時モーター音、E233系は三菱IGBTの力行・制動モーター音を使用します。発車合図には東北本線と共通のホイッスルを使います。4路線の運転士喚呼にはFINALの路線別音声を使います。</p><small class="credits-note"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors / ODbL</a> · <a href="./assets/final/route-data-notes.md" target="_blank">路線の出典・検証</a> · <a href="./assets/final/scenario-notes.md" target="_blank">シナリオの出典</a> · <a href="./assets/final/expansion-v82-notes.md" target="_blank">追加路線・ダイヤの出典</a></small>`);}
+function dataDialog(){showModal(`<p class="eyebrow">ROUTE & VEHICLE</p><h2>11路線の運転乗務。</h2><p>小田急線 新宿〜小田原・江ノ島線・多摩線：新宿〜向ヶ丘遊園は umikyuT 氏の提供BVE、それ以外はOpenStreetMap。1000形・3000形1次車・4000形・8000形は oer-meel 氏の提供車両データ(運転台・性能・音)、外観は提供路線の列車モデルを使用。</p><p>湘南新宿ライン 大宮〜横浜はOSMの上下線、鶴見線 鶴見〜海芝浦は浅野学園鉄道研究部の提供BVEデータを使用。E233系3000番台、E131系1000番台で運転できます。</p><p>奥羽本線（山形線）福島〜新庄：福島〜米沢は提供BVE、米沢〜新庄はOpenStreetMap。719系5000番台の提供運転台・走行音・性能表を使用。外観は提供0番台の構造を流用しています。</p><p>山手線 / E235系 · 中央線 / E233系0番台<br>大阪環状線 / 323系 · 東海道線 / 207系2000番台<br>東北本線 / 701系1500番台 · 野岩鉄道 / 6050型<br>東方鉄道線 / 6050型・211系（提供地図と駅間距離から作成した架空路線）</p><p>東方鉄道線は提供地図と駅間距離から作成した架空路線です。東方本線・人里線・センター支線で6050型と211系を選べます。</p><p>野岩鉄道は提供BVEデータの新藤原〜会津高原尾瀬口を再現。線形、勾配、ホーム、トンネル・橋、明示された速度制限、車内放送を読み込みます。山や林は景観用の近似です。</p><p>線路の曲がり方はOpenStreetMap、駅間距離は公開駅一覧を使用。4路線のホーム・並走線は地図やJRの構内図を参照し、電車でGO！FINALの映像で見え方を照合しました。建物・停止目標は試作上の概略です。シナリオの運転区間はFINALの公開プレイ記録を参照し、現在の車両で各駅に停まります。</p><p>中央線・大阪環状線は位置を確認できた信号機を描画します。FINALを参考にした4路線の速度上限は車両性能の設定です。ゲームの実データとは区別しています。</p><p>E235系は提供データの15両設定を参考に、山手線用の11両・起動加速度3.0km/h/sを試作設定。E233系は提供12両、323系8両、207系7両です。力行は提供の速度別引張力表を補間し、常用制動・抵抗は簡易モデルです。</p><p>E235系は提供データの起動時モーター音、E233系は三菱IGBTの力行・制動モーター音を使用します。発車合図には東北本線と共通のホイッスルを使います。4路線の運転士喚呼にはFINALの路線別音声を使います。</p><small class="credits-note"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors / ODbL</a> · <a href="./assets/final/route-data-notes.md" target="_blank">路線の出典・検証</a> · <a href="./assets/final/scenario-notes.md" target="_blank">シナリオの出典</a> · <a href="./assets/final/expansion-v82-notes.md" target="_blank">追加路線・ダイヤの出典</a></small>`);}
 $('driveSettings').onclick=settingsDialog;
 function setNotch(n){if(replaySession)return;if(mode!=='drive'||paused||run.finished)return;const c=controlsFor(recipe());run.notch=clamp(n,c.min,c.max);}
 $('brakeButton').onclick=()=>setNotch(run.notch-1);$('powerButton').onclick=()=>setNotch(run.notch+1);$('neutralButton').onclick=()=>setNotch(0);$('ebButton').onclick=()=>setNotch(controlsFor(recipe()).min);bindHornButton($('hornButton'),pressed=>sound?.setHorn(pressed&&!paused&&!run?.finished));
 function toggleExtras(show){$('extras').hidden=!show;$('moreButton').setAttribute('aria-expanded',String(show));}
 $('moreButton').onclick=()=>toggleExtras($('extras').hidden);$('closeExtras').onclick=()=>toggleExtras(false);
+let cabWeather=null;
+function toggleWiper(){
+ if(mode!=='drive'||loading||!run||replaySession)return;
+ run.wiper=!run.wiper;
+ const label='ワイパー '+(run.wiper?'ON':'OFF');
+ const button=$('wiperButton');
+ button.setAttribute('aria-pressed',String(run.wiper));
+ button.textContent=label+' · Z';
+ toast(label,2);
+}
+$('wiperButton').onclick=toggleWiper;
+function resetCabWeather(trainId){
+ cabWeather=new CabWeather(trainId);
+ const button=$('wiperButton');
+ button.setAttribute('aria-pressed','false');
+ button.textContent='ワイパー OFF · Z';
+}
 function setViewMode(value,manual=false){if(manual&&loading)return;viewMode=normalizedView(value);panorama=viewMode!==0;$('cab').hidden=panorama;$('viewButton').textContent='視点：'+VIEW_LABELS[viewMode];if(manual&&replaySession)replaySession.viewOverride=viewMode;}
 $('viewButton').onclick=()=>{setViewMode((viewMode+1)%4,true);toggleExtras(false);};
 function cycleReplayView(){if(!replaySession)return;const current=replaySession.viewOverride;replaySession.viewOverride=current===null?0:current===3?null:current+1;setViewMode(replayViewMode(run,replaySession.viewOverride));const button=document.querySelector('[data-replay-view]');if(button)button.textContent='視点：'+(replaySession.viewOverride===null?'記録視点':VIEW_LABELS[viewMode]);}
@@ -148,7 +169,7 @@ function cycleReplayView(){if(!replaySession)return;const current=replaySession.
 $('assistButton').onclick=()=>{assist=!assist;$('assistButton').textContent='停車アシスト '+(assist?'ON':'OFF');if(run)run.assistBraking=false;toast(assist?'停車アシストを有効にしました。':'停車アシストを解除しました。');toggleExtras(false);};
 $('pauseButton').onclick=()=>showPause();
 
-async function cleanup(){onboard?.stop();onboard=null;await recorder?.flush();recorder=null;replaySession=null;document.body.classList.remove('replaying');document.querySelector('.replay-controls')?.remove();score.dispose();
+async function cleanup(){sound?.cancelDepartureCue();onboard?.stop();onboard=null;await recorder?.flush();recorder=null;replaySession=null;document.body.classList.remove('replaying');document.querySelector('.replay-controls')?.remove();score.dispose();
  token++;
  crossingAudio?.dispose();crossingAudio=null;
  sound?.stop();
@@ -169,21 +190,14 @@ async function closeSequence(generation){
  if(!attempt)return;
  const current=()=>run===activeRun&&generation===token&&isDoorClosing(activeRun,attempt);
  try{
-  const departureKey=activeRun.startingDeparture&&r.stations[activeRun.startIndex].departureSound;
-  if(departureKey){await sound.playRouteAnnouncement(r.stations[activeRun.startIndex].announcementRouteId??r.id,departureKey);if(!current())return;}
-  if(stationIndex<activeRun.endIndex&&hasLibertyDepartureCue(r,sound.recipe?.id,chosenService,stationIndex)){
-   await effect('libertyDeparture');
-  }else{
-   const station=r.stations[stationIndex];
-   const cue=sound.recipe?.id==='20400'?null:stationDepartureCue(r,station);
-   if(cue){await sound.playStationDeparture(station,current);if(!current())return;}
-   if(!cue?.suppressWhistle)await effect('whistle');
-  }
+  activeRun.departureCue=null;
+  activeRun.doorPhase='closing';
+  const completed=await effect('close');
   if(!current())return;
-  activeRun.doorPhase='closing';const completed=await effect('close');
-  if(!current()||!completed)return;
+  if(!completed)throw Error('戸閉音を再生できませんでした');
   if(!finishStop(activeRun,r,attempt.stationIndex)){activeRun.doorPhase='audio-error';toast('停車位置を確認できません。戸開状態を維持します。',10);return;}
   syncFormation(r);
+  if(!activeRun.finished&&activeRun.next<activeRun.endIndex)prepareDepartureCue(activeRun,r,activeRun.next);
   sound.playEffect('relayOn').catch(()=>{});
   toast(activeRun.finished?'全区間の運転を完了しました。':`戸閉よし。次は${r.stations[activeRun.next].name}。`,5);
   if(activeRun.finished){paused=true;pauseAfterArrivalVoice();showResults();}else{sound.departureStationName=r.stations[attempt.stationIndex]?.name??null;sound.callDriver('doorsClosed','departure');}
@@ -219,7 +233,49 @@ function updateDriverCalls(){
  if(block!==null)sound.callRouteCue('signal',block);
 }
 $('audioRetry').onclick=()=>{$('audioRetry').hidden=true;closeSequence(token);};
-function updateDoors(dt){if(!obasuteDoorReady(run))return;if(advanceTerminalOpening(run,route().stations[run.endIndex].s,dt)){paused=true;pauseAfterArrivalVoice();showResults();return;}if(run.doorPhase==='opening-terminal')return;if(run.finished||run.doorPhase==='audio-error')return;const st=route().stations[run.next];if(!run.doors){if(run.v<=.01&&Math.abs(st.s-run.s)<=3){run.stopWait+=dt;run.doorPhase='waiting-open';if(run.stopWait>=3){run.v=0;run.doors=true;if(!replaySession)progress.recordStop(run.dutyKey,route().stations[run.startIndex].s,st.s,run);run.doorPhase='boarding';run.dwell=0;const opening=effect('open');if(run.next===run.endIndex)beginTerminalOpening(run,opening);else opening.catch(()=>{});effect('relayOff').catch(()=>{});}}else{run.stopWait=0;run.doorPhase=null;}}else if(run.doorPhase==='boarding'){run.dwell+=dt;if(run.dwell>=15&&yaganBoardingReady(run,route())&&scheduledBoardingDelay(run,route())<=0)closeSequence(token);}}
+function prepareDepartureCue(state,r,index){
+ const cue=departureCueFor(r,sound.recipe?.id,chosenService,index,state.startingDeparture);
+ const pending={cue,seconds:null,started:false,finished:false};
+ state.departureCue=pending;
+ pending.ready=departureCueDuration(sound,cue).then(seconds=>{pending.seconds=seconds;});
+ return pending;
+}
+function updateDepartureCue(state,r,index,delay){
+ const pending=state.departureCue?.cue.stationIndex===index?state.departureCue:prepareDepartureCue(state,r,index);
+ if(departureCueReady(pending,delay)){
+  pending.started=true;
+  sound.playDepartureCue(pending.cue).catch(error=>console.warn('発車合図:',error))
+   .finally(()=>{pending.finished=true;});
+ }
+ return pending.finished;
+}
+function updateDoors(dt){
+ if(!obasuteDoorReady(run))return;
+ const r=route();
+ if(advanceTerminalOpening(run,r.stations[run.endIndex].s,dt)){paused=true;pauseAfterArrivalVoice();showResults();return;}
+ if(['opening-terminal','audio-error'].includes(run.doorPhase)||run.finished)return;
+ if(!run.doors){
+  const st=r.stations[run.next];
+  if(run.v>.01||Math.abs(st.s-run.s)>3){
+   if(run.departureCue?.started){sound.cancelDepartureCue();run.departureCue=null;}
+   run.stopWait=0;run.doorPhase=null;return;
+  }
+  run.stopWait+=dt;run.doorPhase='waiting-open';
+  // Long cues may need the stop confirmation seconds as well as boarding time.
+  if(run.next<run.endIndex)updateDepartureCue(run,r,run.next,doorClosingDelay(run,r,15+Math.max(0,3-run.stopWait)));
+  if(run.stopWait<3)return;
+  run.v=0;run.doors=true;
+  if(!replaySession)progress.recordStop(run.dutyKey,r.stations[run.startIndex].s,st.s,run);
+  run.doorPhase='boarding';run.dwell=0;
+  const opening=effect('open');
+  if(run.next===run.endIndex)beginTerminalOpening(run,opening);else opening.catch(()=>{});
+  effect('relayOff').catch(()=>{});
+ }else if(run.doorPhase==='boarding'){
+  run.dwell+=dt;
+  const delay=doorClosingDelay(run,r),station=run.startingDeparture?run.startIndex:run.next;
+  if(updateDepartureCue(run,r,station,delay)&&delay<=0)closeSequence(token);
+ }
+}
 // Roads, mapped buildings, station wiring and parallel tracks are only needed
 // once a run starts. Loading them for every route made the menu slow to open.
 let onboard=null;
@@ -245,7 +301,7 @@ async function start(startIndex){
   if(mode==='menu')playMenuSound('confirm');
   const trip=scenarioJourney(makeServiceRoute(selectedRoute(),recipe().id,chosenService,chosenOption),scenario);
   if(!trip)throw Error('運転できるシナリオ区間を確認できません');if(!scenario&&detailEndIndex!==null)trip.endIndex=detailEndIndex;
-  const r=trip.route,train=recipe(),pack=train.id==='701'?{}:packs.get(train.id);
+  const r=trip.route,train=recipe(),pack=train.id==='701'?{}:packs.get(train.packId??train.id);
   startIndex??=scenario?trip.startIndex:freeStart;
   if(!pack)throw Error('車両の運転台と収録音が見つかりません');
   nextSound=new (train.id==='701'?TohokuAudio:LocalTrainAudio)(train,pack,{volume:1,mix:audioMix,context:menuEffects?.context});
@@ -257,6 +313,7 @@ async function start(startIndex){
   recordReplayAudio(sound,()=>recorder,()=>run);
   const [loadedPanel]=await Promise.all([generatedCab&&['e235','e233','323','207','6050','701'].includes(train.id)?GeneratedCab.load($('cab'),train.id):train.id==='701'?CabPanel.load($('cab')):LocalCabPanel.load($('cab'),train,pack),sound.prepare(),audioEnabled]);
   panel=loadedPanel;
+  resetCabWeather(train.id);
   crossingAudio=new CrossingAudio(sound,r);await crossingAudio.ready;
   run=createJourney(r,train,startIndex,trip.endIndex);run.carCount=formationCount(r,run,train.playableSpecs.carCount);r.carLengthM=train.playableSpecs.carLengthM??r.carLengthM??20;onboard=null;OnboardBroadcast.create(sound,r,train.id,chosenService).then(o=>{if(!o||activeRoute!==r)return;onboard=o;o.preload(r,run.startIndex,run.endIndex);}).catch(()=>{});run.rewardId=globalThis.crypto?.randomUUID?.()??Date.now()+':'+Math.random();run.weather=weatherType(settings.weather);run.dutyKey=currentDutyKey();run.requiredStops=trip.endIndex-startIndex;run.obasuteCarLength=train.playableSpecs.carCount*20;cheats.reset();score.reset(run);score.bindHorn(sound,()=>run,()=>scoreHazards(route()));
   if(r.soundEvents?.length){
@@ -266,7 +323,15 @@ async function start(startIndex){
   run.scoreVehicleSpec=routePlanningSpec(r,yaganPlanningSpec(r,osakaPlanningSpec(r,{...train.playableSpecs,maxSpeedKmh:Math.min(train.playableSpecs.maxSpeedKmh,r.serviceSpeedKmh??Infinity),powerNotches:controlsFor(train).max,powerForceRows:train.performance?.power?.force?.rows})));
   const schedule=resolveScoreSchedule(r,run.s,run.scoreVehicleSpec);
   run.clockStart=schedule.clockStart;
+  run.doorClosingSeconds=(await sound.effectDuration('close'))??5;
   run.scoreVehicleSpec=schedule.planningSpec;
+  const initialCue=prepareDepartureCue(run,r,startIndex);
+  await initialCue.ready;
+  const departure=run.scoreVehicleSpec?.departureTimes?.[r.stations[startIndex].s];
+  if(Number.isFinite(departure)){
+   const lead=Math.max(15,initialCue.seconds+DEPARTURE_CUE_MARGIN);
+   run.clockStart=Math.min(run.clockStart,departure-run.doorClosingSeconds-lead);
+  }
   run.scoreTimetable=schedule.timetable.filter(st=>st.s<=r.stations[run.endIndex].s+.5);
   r.color=meta.color;
   r.carCount=run.carCount;
@@ -289,12 +354,11 @@ async function start(startIndex){
   $('viewButton').textContent='視点：沿線撮影';
   $('audioRetry').hidden=true;
   $('hornButton').hidden=!sound.effectRef('hornPrimary');
-  toast(`${r.stations[startIndex].name}で戸開中。合図音の後に自動で戸閉します。`,8);
+  toast(`${r.stations[startIndex].name}で戸開中。戸閉時刻に合わせて発車合図を流します。`,8);
   recorder=new DutyRecorder({lineId:meta.id,lineName:meta.name,trainId:train.id,trainName:train.name,from:r.stations[startIndex].name,to:r.stations[run.endIndex].name,route:structuredClone(r),train:structuredClone(train),timetable:structuredClone(run.scoreTimetable)});recorder.capture(run);
   await Promise.all([world.playerTrain.ready,world.obasute.ready]);
   await driveIntro.reveal(meta.english);
   setViewMode(0);driveIntro.finish();paused=false;
-  if(r.publishedSchedule){run.doorPhase='boarding';run.dwell=0;}else closeSequence(token);
  }catch(error){
   if(nextSound&&nextSound!==sound)await nextSound.dispose().catch(()=>{});
   await cleanup();
@@ -310,7 +374,7 @@ async function start(startIndex){
 }
 $('startDrive').onclick=()=>start();$('retryButton').onclick=()=>{const index=Math.max(run.startIndex,run.next-1);toggleExtras(false);start(index);};
 function showResults(){const credit=settlePoints();if(!replaySession){progress.complete(run.dutyKey,route().stations[run.startIndex].s,route().stations[run.endIndex].s,run);refreshClears();}recorder?.capture(run,score.engine.points,score.engine.chain);recorder?.flush();const errors=run.errors.map(x=>Math.abs(x)),mean=errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:0;showModal(`<p class="eyebrow">DRIVER'S WORK COMPLETE</p><h2>乗務、おつかれさま。</h2><p>${score.engine.points} points · ${score.engine.chain} chain<br>獲得 +${credit} points · 所持 ${wallet.balance} points<br>${META[selected].name} · ${recipe().name}<br>停車 ${run.served}駅 / 通過 ${run.missed}駅<br>平均停止誤差 ${distanceLabel(mean)}</p><div class="dialog-buttons"><button id="resultMenu" class="start-button">路線選択へ</button></div>`,{pause:false});$('resultMenu').onclick=returnMenu;}
-function hud(){updateWeatherStatus($('driveScreen'),run);{const lr=route(),end=lr.stations[run.endIndex]?.s??Infinity;lookahead.update(run.s,changesFromSections(lr.limits),lr.signals??[],[...stationMarks(lr.stations,lr.sceneryStations),...checkpointMarks(run.scoreCheckpoints,run),...hornMarks(scoreHazards(lr),score.engine.done)].filter(x=>x.s<=end+1&&(!x.stop||x.s>=(lr.stations[Math.min(run.next,run.endIndex)]?.s??0)-2)));}const r=route(),next=r.stations[Math.min(run.next,run.endIndex)],d=next.s-run.s,notch=notchLabel(recipe(),run.notch),speed=Math.round(run.v*3.6),door=run.doorPhase==='closing'?'戸閉中':run.doors?'戸開':'戸閉';fitStationName($('hudNext'),next.name);if(recipe().id==='e131')$('hudNextKind').textContent=`次の停車駅 · ${recipe().playableSpecs.carCount===6?6:3}両停止位置`;$('hudDistance').textContent=run.finished?'運転完了':`${d<0?'超過 ':'あと '}${distanceLabel(d)}`;$('hudSpeed').textContent=speed;$('nativeSpeed').textContent=speed;$('hudNotch').textContent=notch;$('hudNotch').parentElement.dataset.kind=notch==='EB'?'eb':run.notch<0?'brake':run.notch>0?'power':'neutral';$('nativeNotch').textContent=notch;$('hudDoors').textContent=door;$('hudGrade').textContent=gradeLabel(world.grade(run.s));$('nativeDoor').textContent=door;$('nativeNext').textContent=next.name;$('nativeDistance').textContent=(d<0?'超過 ':'')+distanceLabel(d);$('closedLamp').classList.toggle('lit',!run.doors);const t=run.clockStart+Math.floor(run.elapsed);$('hudTime').textContent=[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':');$('hudScore').textContent=`停車 ${run.served} / ${run.endIndex-run.startIndex}`;$('speedBar').style.setProperty('--speed',speed/recipe().playableSpecs.maxSpeedKmh*100);const marker=stopPosition(d);$('stopDiamond').hidden=!marker.visible;$('stopGauge').classList.toggle('far',Math.abs(d)>150);$('stopDiamond').style.top=marker.percent+'%';$('stopGauge').setAttribute('aria-label',`停止位置±10メートルマーカー ${marker.text}`);$('notchStrip').querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.notch)===run.notch));
+function hud(){updateWeatherStatus($('driveScreen'),run);{const lr=route(),end=lr.stations[run.endIndex]?.s??Infinity;lookahead.update(run.s,changesFromSections(lr.limits),lr.signals??[],[...stationMarks(lr.stations,lr.sceneryStations),...checkpointMarks(run.scoreCheckpoints,run),...hornMarks(scoreHazards(lr),score.engine.done)].filter(x=>x.s<=end+1&&(!x.stop||x.s>=(lr.stations[Math.min(run.next,run.endIndex)]?.s??0)-2)));}const r=route(),next=r.stations[Math.min(run.next,run.endIndex)],d=next.s-run.s,notch=notchLabel(recipe(),run.notch),speed=Math.round(run.v*3.6),door=run.doorPhase==='closing'?'戸閉中':run.doors?'戸開':'戸閉';fitStationName($('hudNext'),next.name);if(['e131','e131-1000'].includes(recipe().id))$('hudNextKind').textContent=`次の停車駅 · ${recipe().playableSpecs.carCount===6?6:3}両停止位置`;$('hudDistance').textContent=run.finished?'運転完了':`${d<0?'超過 ':'あと '}${distanceLabel(d)}`;$('hudSpeed').textContent=speed;$('nativeSpeed').textContent=speed;$('hudNotch').textContent=notch;$('hudNotch').parentElement.dataset.kind=notch==='EB'?'eb':run.notch<0?'brake':run.notch>0?'power':'neutral';$('nativeNotch').textContent=notch;$('hudDoors').textContent=door;$('hudGrade').textContent=gradeLabel(world.grade(run.s));$('nativeDoor').textContent=door;$('nativeNext').textContent=next.name;$('nativeDistance').textContent=(d<0?'超過 ':'')+distanceLabel(d);$('closedLamp').classList.toggle('lit',!run.doors);const t=run.clockStart+Math.floor(run.elapsed);$('hudTime').textContent=[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':');$('hudScore').textContent=`停車 ${run.served} / ${run.endIndex-run.startIndex}`;$('speedBar').style.setProperty('--speed',speed/recipe().playableSpecs.maxSpeedKmh*100);const marker=stopPosition(d);$('stopDiamond').hidden=!marker.visible;$('stopGauge').classList.toggle('far',Math.abs(d)>150);$('stopDiamond').style.top=marker.percent+'%';$('stopGauge').setAttribute('aria-label',`停止位置±10メートルマーカー ${marker.text}`);$('notchStrip').querySelectorAll('button').forEach(b=>b.classList.toggle('active',Number(b.dataset.notch)===run.notch));
  const upcoming=Math.abs(d)<=3?next:(r.sceneryStations??r.stations).find(station=>station.s>run.s+2);
  if(upcoming&&!run.finished){
   const stops=r.stations.some(station=>Math.abs(station.s-upcoming.s)<.5);
@@ -323,7 +387,7 @@ function hud(){updateWeatherStatus($('driveScreen'),run);{const lr=route(),end=l
  const limit=routeLimitAt(r,run.s);
  $('vehicleLimit').textContent=limit===null?'区間制限 解除':r.limits.some(x=>x.weather&&run.s>=x.sStart&&run.s<x.sEnd)&&limit===40?'徐行40 km/h':`区間制限 ${limit} km/h`;
  $('vehicleLimit').classList.toggle('overspeed',limit!==null&&speed>limit);
- $('eventText').textContent=run.correctedStopError!=null&&run.doorPhase==='waiting-open'?`オーバーラン ＋${distanceLabel(run.correctedStopError)}（判定済み）→ 0 cm に補正`:run.doorPhase==='waiting-open'?`停車確認 ${Math.min(3,Math.floor(run.stopWait))} / 3秒`:run.doorPhase==='boarding'?`乗降中　戸閉合図まで ${Math.max(0,Math.ceil(Math.max(15-run.dwell,yaganBoardingDelay(run,r),scheduledBoardingDelay(run,r))))}秒`:run.doorPhase==='announcement'?'合図音を再生中':run.doorPhase==='closing'?'戸閉中 · 音の終了後に戸閉灯が点灯':run.elapsed<toastUntil?toastText:`次の停車駅は ${next.name} です。`;
+ $('eventText').textContent=run.correctedStopError!=null&&run.doorPhase==='waiting-open'?`オーバーラン ＋${distanceLabel(run.correctedStopError)}（判定済み）→ 0 cm に補正`:run.doorPhase==='waiting-open'?`停車確認 ${Math.min(3,Math.floor(run.stopWait))} / 3秒`:run.doorPhase==='boarding'?`乗降中　戸閉まで ${Math.ceil(doorClosingDelay(run,r))}秒`:run.doorPhase==='announcement'?'合図音を再生中':run.doorPhase==='closing'?'戸閉中 · 音の終了後に戸閉灯が点灯':run.elapsed<toastUntil?toastText:`次の停車駅は ${next.name} です。`;
  updateObasuteControls();
  const controller=controlsFor(recipe());overlayControls.update({value:run.notch,min:controller.min,max:controller.max,labels:controller.labels,disabled:paused||run.finished});
 }
@@ -353,7 +417,7 @@ function advance(dt){
 bindRouteKeys(document,{active:()=>!shellActive&&!!recipes&&mode==='menu'&&!trainSelectionOpen&&!$('modal').open&&!loading,choose,current:()=>selected,focusRoute:()=>document.querySelector('#routeCards [data-route="'+selected+'"]').focus({preventScroll:true}),open:openTrainSelection});
 bindScreenKeys(document,{root:()=>trainDetails?.root,active:()=>trainSelectionOpen&&$('trainSelection').dataset.view==='details'&&!$('modal').open&&!loading,onBack:showTrainList,onSound:playMenuSound});
 bindScreenKeys(document,{root:()=>$('modal'),active:()=>$('modal').open,onBack:closeModal,onSound:playMenuSound});
-document.addEventListener('keydown',e=>{if(shellActive||loading)return;if(replaySession){if(e.code==='KeyV'){e.preventDefault();cycleReplayView();}if(e.code==='Escape'){e.preventDefault();$('pauseButton').click();}return;}if(mode==='menu'&&!trainSelectionOpen&&e.code==='Escape'){e.preventDefault();gameShell.showMain();return;}if((e.target.matches('input,select,textarea')&&e.target.id!=='notchSlider')||$('modal').open)return;if(mode==='menu'){if(trainSelectionOpen&&['ArrowUp','ArrowDown'].includes(e.code))return;if(e.code==='Escape'&&trainSelectionOpen){e.preventDefault();closeTrainSelection();return;}if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();if(recipes)choose(selected+(e.code==='ArrowDown'?1:-1));}else if(e.code==='Enter'){if(e.target.closest('button,a')&&!e.target.closest('.route-card'))return;e.preventDefault();if(trainSelectionOpen){if($('trainSelection').dataset.view==='details')start();else showTrainDetails();}else openTrainSelection();}return;}if(e.code==='KeyV'){e.preventDefault();$('viewButton').click();return;}if(e.code==='Escape'){e.preventDefault();$('pauseButton').click();return;}if(e.code==='Enter'){e.preventDefault();if(!paused&&!e.repeat&&!run.finished)sound.setHorn(true);return;}if(paused||e.repeat)return;if(['KeyB','KeyF'].includes(e.code)){const message=obasuteDirection(run,e.code);if(message){e.preventDefault();toast(message,6);return;}}if(['KeyW','ArrowUp','KeyS','ArrowDown','ArrowLeft','Space'].includes(e.code))e.preventDefault();if(['KeyW','ArrowUp'].includes(e.code))setNotch(run.notch-1);else if(['KeyS','ArrowDown'].includes(e.code))setNotch(run.notch+1);else if(e.code==='ArrowLeft')setNotch(0);else if(e.code==='Space')setNotch(controlsFor(recipe()).min);else if(e.code==='KeyJ')effect('hornSecondary').catch(()=>{});});
+document.addEventListener('keydown',e=>{if(shellActive||loading)return;if(replaySession){if(e.code==='KeyV'){e.preventDefault();cycleReplayView();}if(e.code==='Escape'){e.preventDefault();$('pauseButton').click();}return;}if(mode==='menu'&&!trainSelectionOpen&&e.code==='Escape'){e.preventDefault();gameShell.showMain();return;}if((e.target.matches('input,select,textarea')&&e.target.id!=='notchSlider')||$('modal').open)return;if(mode==='menu'){if(trainSelectionOpen&&['ArrowUp','ArrowDown'].includes(e.code))return;if(e.code==='Escape'&&trainSelectionOpen){e.preventDefault();closeTrainSelection();return;}if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();if(recipes)choose(selected+(e.code==='ArrowDown'?1:-1));}else if(e.code==='Enter'){if(e.target.closest('button,a')&&!e.target.closest('.route-card'))return;e.preventDefault();if(trainSelectionOpen){if($('trainSelection').dataset.view==='details')start();else showTrainDetails();}else openTrainSelection();}return;}if(e.code==='KeyZ'){e.preventDefault();if(!e.repeat)toggleWiper();return;}if(e.code==='KeyV'){e.preventDefault();$('viewButton').click();return;}if(e.code==='Escape'){e.preventDefault();$('pauseButton').click();return;}if(e.code==='Enter'){e.preventDefault();if(!paused&&!e.repeat&&!run.finished)sound.setHorn(true);return;}if(paused||e.repeat)return;if(['KeyB','KeyF'].includes(e.code)){const message=obasuteDirection(run,e.code);if(message){e.preventDefault();toast(message,6);return;}}if(['KeyW','ArrowUp','KeyS','ArrowDown','ArrowLeft','Space'].includes(e.code))e.preventDefault();if(['KeyW','ArrowUp'].includes(e.code))setNotch(run.notch-1);else if(['KeyS','ArrowDown'].includes(e.code))setNotch(run.notch+1);else if(e.code==='ArrowLeft')setNotch(0);else if(e.code==='Space')setNotch(controlsFor(recipe()).min);else if(e.code==='KeyJ')effect('hornSecondary').catch(()=>{});});
 document.addEventListener('keyup',e=>{if(e.code==='Enter'&&mode==='drive'&&!replaySession)sound?.setHorn(false);});
 window.addEventListener('blur',()=>sound?.setHorn(false));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='drive'&&!paused&&!run.finished)$('pauseButton').click();});
@@ -386,7 +450,11 @@ function frame(now){
   hud();
   if(replaySession)replayHud();
   world.weather=weatherType(run.weather);world.render(run.s,run.v,paused?0:dt,{acceleration:run.acceleration,shake:settings.shake,panorama,outer:viewMode>=2,railfan:viewMode===3&&!reversing,windowView:reversing,clock:run.clockStart+run.elapsed});sound?.updatePassby(world,run.s,run.v,viewMode,paused);crossingAudio?.update(world,run.s,run.v,viewMode,paused,(world.playerTrain?.count??2)*20);
-  if(!panorama&&!reversing)panel?.render(run,paused?0:dt,Boolean(world.structureAt(run.s,'tunnel'))||Boolean(r.night));
+  if(!panorama&&!reversing&&panel){
+   const inTunnel=Boolean(world.structureAt(run.s,'tunnel')),cabDt=paused?0:dt;
+   panel.render(run,cabDt,inTunnel||Boolean(r.night));
+   cabWeather?.render(panel.ctx,panel.viewOrigin,run,cabDt,inTunnel);
+  }
  }
  requestAnimationFrame(frame);
 }
@@ -394,7 +462,7 @@ requestAnimationFrame(frame);
 try {
  const routeLoads=META.map(async meta=>{
   if(meta.id==='tohoku')return loadTohokuRoute();
-  const response=await fetch(`./assets/final/${meta.id}-route.json?v=123`);
+  const response=await fetch(`./assets/final/${meta.id}-route.json?v=147`);
   if(!response.ok)throw Error('路線データを読み込めません');
   return readStaticJson(response);
  });
@@ -405,8 +473,8 @@ try {
  routePages=mountRoutePages($('routeCards'),{choose,current:()=>selected,active:()=>!shellActive&&mode==='menu'&&!trainSelectionOpen&&!$('modal').open&&!loading});
  $('compactRoute').innerHTML=META.map((m,i)=>`<option value="${i}">${m.name} · ${m.train}</option>`).join('');
  $('compactRoute').onchange=event=>{choose(Number(event.target.value));openTrainSelection();};
- const additions=await Promise.all(['chuo-extended','shinonoi-extended','chuo-kofu','chuo-shinshu','shinonoi','oito','ome','ome-okutama','itsukaichi','tatsuno','toho-village','toho-center'].map(async id=>{
- const response=await fetch('./assets/final/'+id+'-route.json?v=123');
+ const additions=await Promise.all(['chuo-extended','shinonoi-extended','chuo-kofu','chuo-shinshu','shinonoi','oito','ome','ome-okutama','itsukaichi','tatsuno','toho-village','toho-center','shonan-north','odakyu-express','odakyu-enoshima','odakyu-tama'].map(async id=>{
+ const response=await fetch('./assets/final/'+id+'-route.json?v=147');
  if(response.ok)extraRoutes.set(id,await readStaticJson(response));
 }));
  for(const [id,r] of buildConnectingRoutes(extraRoutes))extraRoutes.set(id,r);
@@ -453,7 +521,7 @@ function applyTrainChoice(){
  $('selectionNotes').textContent=vehicle==='681'?'681系の性能表・警笛は提供フォルダ内に揃っていないため、加速度は仮設定です。':vehicle==='223-1000'?'外部参照の操作音10件は提供フォルダ内にありません。':rNote(chosenRoute);
  $('selectionTitle').textContent=META[selected].english;document.querySelector('.selection-page-heading>p:last-child').textContent=META[selected].name+' · 列車・ダイヤを選択';
 }
-function openTrainSelection(){
+function openTrainSelection(direction=1){
  if(loading||!recipes)return;
  playMenuSound('confirm');
  const choices=serviceChoices[META[selected].id];
@@ -464,19 +532,22 @@ function openTrainSelection(){
   const element=new Option((train?.name??vehicle)+' · '+service+' · '+r.name+' · '+r.stations[0].name+' → '+r.stations.at(-1).name,String(index));Object.assign(element.dataset,{train:train?.name??vehicle,service:(!wallet.isUnlocked(serviceKey(META[selected].id,choices[index]))?'🔒 1000points · ':'')+service+(option.carCount?` · ${option.carCount}両`:'')+((option.reverse||r.reverseDirection)?' / 逆方向':' / 順方向')+(option.night?'・夜':''),range:r.stations[0].name+' → '+r.stations.at(-1).name,photo:vehiclePhoto(vehicle,META[selected].id),index:String(index+1),locked:String(!wallet.isUnlocked(serviceKey(META[selected].id,choices[index]))),progress:String(progress.fraction(serviceKey(META[selected].id,choices[index]),r.stations[0].s,r.stations.at(-1).s)),cleared:String(progress.cleared(serviceKey(META[selected].id,choices[index]),r.stations[0].s,r.stations.at(-1).s))});return element;
  }));
  showTrainList();trainSelectionOpen=true;$('menuScreen').hidden=true;$('menuControls').hidden=true;$('menuScreen').inert=true;$('menuControls').inert=true;document.body.dataset.mode='selection';applyTrainChoice();$('trainSelection').hidden=false;fit();$('trainChoice').wheel.sync();$('trainChoice').wheel.focus();
+ animateMenuIn($('trainSelection'),direction);
 }
 function closeTrainSelection(){
  if(loading)return;
  playMenuSound('cancel');document.body.dataset.mode='menu';$('menuScreen').hidden=false;$('menuControls').hidden=false;trainSelectionOpen=false;$('menuScreen').inert=false;$('menuControls').inert=false;$('trainSelection').hidden=true;chosenVehicle=null;chosenRoute=null;displayMenu();fit();
+ animateMenuIn($('menuScreen'),-1);
 }
 
-function rNote(r){if(obasuteServing(r))return '姨捨：普通列車はスイッチバック。停止中に B 後進 / F 前進で切替。後進中は車窓視点。';if(r.id==='yamagata')return '福島〜米沢：提供BVE / 米沢〜新庄：OSM。719系5000番台の運転台・音・性能は提供データ、外観は0番台モデルによる近似です。';return r.geometrySections?'BVE収録区間を地図の線路で接続した運転コースです。':r.id.startsWith('shinonoi')?'姨捨：普通列車はスイッチバック。停止中に B 後進 / F 前進で切替。後進中は車窓視点。':'';}
+function rNote(r){if(r.id.startsWith('odakyu'))return '新宿〜向ヶ丘遊園は提供BVE、以西と江ノ島線・多摩線はOSM。藤沢はスイッチバックを前進で表現。ダイヤは区間別の計画速度で作成。';if(r.id.startsWith('shonan'))return 'OSMの上下線を使用。高低差・ホーム寸法・ダイヤは運転用の推定です。';if(r.id==='tsurumi')return '鶴見〜海芝浦は浅野学園鉄道研究部のBVEデータを使用。上りの時刻は試作です。';if(obasuteServing(r))return '姨捨：普通列車はスイッチバック。停止中に B 後進 / F 前進で切替。後進中は車窓視点。';if(r.id==='yamagata')return '福島〜米沢：提供BVE / 米沢〜新庄：OSM。719系5000番台の運転台・音・性能は提供データ、外観は0番台モデルによる近似です。';return r.geometrySections?'BVE収録区間を地図の線路で接続した運転コースです。':r.id.startsWith('shinonoi')?'姨捨：普通列車はスイッチバック。停止中に B 後進 / F 前進で切替。後進中は車窓視点。':'';}
 
-function switchSelectionLine(delta){choose((selected+delta+META.length)%META.length);openTrainSelection();}
-function showTrainList(){if(!trainDetails)return;trainDetails.hide();$('trainSelection').dataset.view='list';detailEndIndex=null;$('trainChoice')?.wheel?.focus();}
+function switchSelectionLine(delta){choose((selected+delta+META.length)%META.length);openTrainSelection(delta);}
+function showTrainList(){if(!trainDetails)return;const selection=$('trainSelection'),returning=selection.dataset.view==='details';trainDetails.hide();selection.dataset.view='list';detailEndIndex=null;$('trainChoice')?.wheel?.focus();if(returning)animateMenuIn(selection,-1);}
 function showTrainDetails(){
  if(loading||!recipes)return;playMenuSound('confirm');const base=makeServiceRoute(selectedRoute(),recipe().id,chosenService,chosenOption),ranges=scenarioRanges(META[selected].id,base,chosenOption?.reverse).map(range=>({...range,progress:progress.fraction(currentDutyKey(),base.stations[range.start].s,base.stations[range.end].s),cleared:progress.cleared(currentDutyKey(),base.stations[range.start].s,base.stations[range.end].s)}));
  $('trainSelection').dataset.view='details';trainDetails.show({route:base,train:recipe(),service:chosenService,line:META[selected].id,ranges,fraction:(a,b)=>progress.fraction(currentDutyKey(),base.stations[a].s,base.stations[b].s),isCleared:(a,b)=>progress.cleared(currentDutyKey(),base.stations[a].s,base.stations[b].s),start:Number($('startStation').value),end:detailEndIndex??base.stations.length-1});refreshScenarioAccess();
+ animateMenuIn($('trainSelection'));
 }
 
 addEventListener('pagehide',()=>recorder?.flush());
@@ -485,9 +556,10 @@ async function playSavedReplay(data){
  if(data.legacy){const base=routes.find(r=>r.id==='tohoku'),option=serviceChoices.tohoku.find(x=>!!x[3]?.reverse===(data.direction==='reverse'))?.[3];const r=makeServiceRoute(base,'701','普通',option);data={...data,legacy:false,route:r,train:TOHOKU_TRAIN,timetable:data.timetable,samples:data.samples.map(x=>({...x,startIndex:x.startIndex??data.startIndex,endIndex:x.endIndex??data.endIndex,clockStart:x.clockStart??28800,errors:[]}))};}
  try{
   await cleanup();selected=Math.max(0,META.findIndex(x=>x.id===data.lineId));chosenVehicle=data.trainId;chosenOption=null;
-  activeRoute=structuredClone(data.route);const train=data.train,pack=train.id==='701'?{}:packs.get(train.id);if(!pack)throw Error('リプレイの車両素材がありません');
+  activeRoute=structuredClone(data.route);const train=data.train,pack=train.id==='701'?{}:packs.get(train.packId??train.id);if(!pack)throw Error('リプレイの車両素材がありません');
   sound=new (train.id==='701'?TohokuAudio:LocalTrainAudio)(train,pack,{volume:1,mix:audioMix,context:menuEffects?.context});sound.configureDriverRoute(activeRoute,data.lineId);
   [panel]=await Promise.all([train.id==='701'?CabPanel.load($('cab')):LocalCabPanel.load($('cab'),train,pack),sound.prepare(),sound.resume()]);
+  resetCabWeather(train.id);
   world=new FinalWorld($('world'),activeRoute,{quality:settings.quality,drawDistance:settings.drawDistance});world.setCabView(panel.viewOrigin);world.setPlayerTrain(train.id,run?.carCount??train.playableSpecs.carCount);viewMode=0;crossingAudio=new CrossingAudio(sound,activeRoute);await Promise.all([crossingAudio.ready,world.obasute.ready,world.playerTrain.ready]);
   run=replayStateAt(data.samples,data.samples[0].elapsed);run.scoreTimetable=data.timetable??resolveScoreSchedule(activeRoute,run.s,osakaPlanningSpec(activeRoute,train.playableSpecs)).timetable;score.reset(run);
   replaySession={data,time:run.elapsed,speed:1,eventCursor:0,viewOverride:null};paused=false;panorama=false;setMode('drive');document.body.classList.add('replaying');setViewMode(replayViewMode(run));
@@ -503,7 +575,7 @@ function currentDutyKey(){return serviceKey(META[selected].id,serviceChoices[MET
 function registerProgressCatalog(){const entries=[];for(const [line,choices]of Object.entries(serviceChoices))for(const choice of choices){const raw=extraRoutes.get(choice[0])??routes[META.findIndex(x=>x.id===choice[0])];if(!raw)continue;const r=makeServiceRoute(raw,...choice.slice(1));for(const range of scenarioRanges(line,r,choice[3]?.reverse))entries.push({key:serviceKey(line,choice),from:r.stations[range.start].s,to:r.stations[range.end].s,line,label:choice[2]+' '+range.label});}progress.register(entries);wallet.register(Object.entries(serviceChoices).map(([line,choices])=>serviceKey(line,choices[0])),entries.map(e=>e.key));if(cheats.admin)wallet.unlockAll();}
 function refreshClears(){if(!recipes)return;document.querySelectorAll('#routeCards button').forEach((button,i)=>{const entries=progress.catalog.filter(e=>e.line===META[i].id);button.classList.toggle('scenario-cleared',entries.length>0&&entries.every(e=>progress.cleared(e.key,e.from,e.to)));});}
 function showPause(force=false){if(paused&&!force)return;const available=cheats.available&&!replaySession;showModal('<p class="eyebrow">PAUSED</p><h2>ひと休み。</h2><p>運転と音声を一時停止しています。</p><div class="dialog-buttons"><button id="resumeButton" class="start-button">運転を再開</button><button id="pauseMenuButton">路線選択へ</button>'+(available?'<button id="cheatToggle">チート '+(cheats.enabled?'ON':'OFF')+'</button><button id="jumpStationButton" '+(!cheats.enabled?'disabled':'')+'>駅を選んで移動</button>':'')+'</div>'+(available?'<p>W：速度アップ　S：速度ダウン<br>T：時刻停止　R：時刻を遅くする<br>チートを使った乗務はクリア記録の対象外です。</p>':'<small>シナリオクリア '+progress.count+' / '+progress.catalog.length+'</small>'));$('resumeButton').onclick=closeModal;$('pauseMenuButton').onclick=returnMenu;if(available){$('cheatToggle').onclick=()=>{cheats.toggle();showPause(true);};$('jumpStationButton').onclick=showStationJump;}}
-function showStationJump(){if(!cheats.enabled)return;const stations=run.scoreTimetable.filter(st=>st.s>=route().stations[run.startIndex].s&&st.s<=route().stations[run.endIndex].s);showModal('<h2>駅を選んで移動</h2><div class="station-jump-list">'+stations.map((st,i)=>'<button data-jump="'+i+'">'+st.name+'　'+(st.stop?'停車':'通過')+'</button>').join('')+'</div><button id="jumpBack">ひと休みに戻る</button>');$('jumpBack').onclick=()=>showPause(true);$('modalContent').querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>{const target=stations[Number(button.dataset.jump)];token++;sound.stop();jumpToStation(run,target,route().stations,routeLimitAt(route(),target.s),recipe().playableSpecs.maxSpeedKmh);run.soundCursor=(route().soundEvents??[]).findIndex(event=>event.s>=run.s);if(run.soundCursor<0)run.soundCursor=(route().soundEvents??[]).length;world.suspension.reset?.();const points=score.engine.points,chain=score.engine.chain;score.reset(run);score.engine.points=points;score.engine.chain=chain;closeModal();toast(target.name+'へ移動しました。',5);});}
+function showStationJump(){if(!cheats.enabled)return;const stations=run.scoreTimetable.filter(st=>st.s>=route().stations[run.startIndex].s&&st.s<=route().stations[run.endIndex].s);showModal('<h2>駅を選んで移動</h2><div class="station-jump-list">'+stations.map((st,i)=>'<button data-jump="'+i+'">'+st.name+'　'+(st.stop?'停車':'通過')+'</button>').join('')+'</div><button id="jumpBack">ひと休みに戻る</button>');$('jumpBack').onclick=()=>showPause(true);$('modalContent').querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>{const target=stations[Number(button.dataset.jump)];token++;sound.cancelDepartureCue();run.departureCue=null;sound.stop();jumpToStation(run,target,route().stations,routeLimitAt(route(),target.s),recipe().playableSpecs.maxSpeedKmh);run.soundCursor=(route().soundEvents??[]).findIndex(event=>event.s>=run.s);if(run.soundCursor<0)run.soundCursor=(route().soundEvents??[]).length;world.suspension.reset?.();const points=score.engine.points,chain=score.engine.chain;score.reset(run);score.engine.points=points;score.engine.chain=chain;closeModal();toast(target.name+'へ移動しました。',5);});}
 
 function settlePoints(){if(!run||replaySession)return 0;return wallet.settle(run.rewardId,score.engine.points,!run.cheatUsed&&!cheats.enabled);}
 function refreshScenarioAccess(){if(!recipes)return;const unlocked=wallet.isUnlocked(currentDutyKey());const button=$('startDrive');if(button&&!loading)button.textContent=unlocked?'▶ 運転をはじめる':'🔒 1000pointsで解放';let badge=$('walletBalance');if(!badge&&$('trainSelection')){badge=document.createElement('div');badge.id='walletBalance';badge.style.cssText='position:absolute;right:55px;top:80px;color:#ffe167;font-size:24px;z-index:10';$('trainSelection').append(badge);}const options=$('trainChoice')?.options;if(options){for(const [index,option]of Array.from(options).entries()){const key=serviceKey(META[selected].id,serviceChoices[META[selected].id][index]);if(wallet.isUnlocked(key)){option.dataset.service=option.dataset.service?.replace('🔒 1000points · ','')??'';option.dataset.locked='false';}}$('trainChoice').wheel?.sync();}if(badge)badge.textContent='所持 '+wallet.balance+' points'+(cheats.admin?' · 全解放':'');}

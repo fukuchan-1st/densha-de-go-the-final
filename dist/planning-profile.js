@@ -1,4 +1,4 @@
-import {sampleRouteCurve} from './route-curve.js?v=118';
+import {sampleRouteCurve} from './route-curve.js?v=147';
 // Operating targets shape timetables; route speed-limit signs remain unchanged.
 const tokyo=new Set('東京 神田 御茶ノ水 四ツ谷 新宿 中野 高円寺 阿佐ケ谷 荻窪 西荻窪 吉祥寺 三鷹 武蔵境 東小金井 武蔵小金井 国分寺 西国分寺 国立 立川 日野 豊田 八王子 西八王子 高尾'.split(' '));
 const north=new Set('長野 安茂里 川中島 今井 篠ノ井'.split(' '));
@@ -19,6 +19,23 @@ export function tobuCruiseKmh(a,b,service=''){
  if(both(tobuAizu))return 80;
  return service.includes('特急')?120:service==='普通'?90:110;
 }
+// 小田急: 駅間で出す計画速度(区間別)。各駅停車・準急は控えめ、快速急行は通過区間で伸ばす。
+const odakyuInner=new Set('新宿 南新宿 参宮橋 代々木八幡 代々木上原'.split(' '));
+const odakyuQuad=new Set('代々木上原 東北沢 下北沢 世田谷代田 梅ヶ丘 豪徳寺 経堂 千歳船橋 祖師ヶ谷大蔵 成城学園前 喜多見 狛江 和泉多摩川 登戸'.split(' '));
+const odakyuHills=new Set('渋沢 新松田'.split(' '));
+const odakyuWest=new Set('新松田 開成 栢山 富水 螢田 足柄 小田原'.split(' '));
+const odakyuShonan=new Set('藤沢本町 藤沢 本鵠沼 鵠沼海岸 片瀬江ノ島'.split(' '));
+export function odakyuCruiseKmh(a,b,service='',routeId=''){
+ const both=set=>set.has(a)&&set.has(b),fast=service.includes('快速急行');
+ if(both(odakyuInner))return fast?70:60;
+ if(both(odakyuQuad))return fast?95:service==='準急'?90:85;
+ if(both(odakyuHills))return 80;
+ if(both(odakyuWest))return 85;
+ if(both(odakyuShonan))return 65;
+ if(routeId==='odakyu-tama')return 85;
+ if(routeId==='odakyu-enoshima')return 85;
+ return fast?95:90;
+}
 export function routePlanningSpec(route,spec={}){
  if(spec.operatingBands)return spec;
  if(!route.id)return spec;
@@ -30,6 +47,7 @@ export function routePlanningSpec(route,spec={}){
  for(let i=1;i<stations.length;i++){
   const a=stations[i-1],b=stations[i],both=set=>set.has(a.name)&&set.has(b.name);let min=60,max=100;
   if(route.id?.startsWith('tobu-')){min=max=Math.min(tobuCruiseKmh(a.name,b.name,route.service??''),route.vehicle==='6050'?100:Infinity);} // 6050系は加速が穏やかなため計画速度は100km/hまで
+  else if(route.id?.startsWith('odakyu')){min=max=Math.min(odakyuCruiseKmh(a.name,b.name,route.service??'',route.id),route.serviceSpeedKmh??Infinity);}
   else if(route.id?.startsWith('toho')){min=40;max=route.id==='toho'?75:55;}
   else if(route.id==='tatsuno'){min=55;max=85;}
   else if(route.id==='yamanote'){min=60;max=90;}
@@ -46,7 +64,7 @@ export function routePlanningSpec(route,spec={}){
   else {min=max=express?120:100;}
   bands.push({sStart:a.s,sEnd:b.s,min,max,preferred:min===max?max:Math.round((min+max)/2)});
  }
- return {...spec,recoverySeconds:route.id==='osaka'?7:route.id==='yagan'?3:0,operatingBands:bands,departureDwells:route.id==='yagan'?{[stations[0]?.s]:route.stations[0]?.departureSound?35.2:20}:route.tobuDwells?{...spec.departureDwells,...route.tobuDwells}:spec.departureDwells,gradeProfile,stationDwellSeconds:spec.stationDwellSeconds??25};
+ return {...spec,recoverySeconds:route.id==='osaka'?7:route.id==='yagan'?3:route.id?.startsWith('odakyu')?8:0,operatingBands:bands,departureDwells:route.id==='yagan'?{[stations[0]?.s]:route.stations[0]?.departureSound?35.2:20}:route.tobuDwells?{...spec.departureDwells,...route.tobuDwells}:spec.departureDwells,gradeProfile,stationDwellSeconds:spec.stationDwellSeconds??25};
 }
 export function operatingBand(spec,s){return spec.operatingBands?.find(x=>s>=x.sStart-.001&&s<x.sEnd-.001)??spec.operatingBands?.at(-1);}
 export function operatingCap(spec,s){return Math.min(spec.maxSpeedKmh??110,operatingBand(spec,s)?.max??Infinity);}

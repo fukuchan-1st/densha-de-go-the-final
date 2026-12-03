@@ -7,8 +7,9 @@ test('all selectable directions keep their running rail on the left and opposing
    const section=trafficSectionAt(r,s),own=world.driveOffset(s),rails=r.neighborTracks.filter(t=>t.trafficMain&&s>=t.knots[0][0]&&s<=t.knots.at(-1)[0]),opposing=adjacentTracks(world,s);
    assert.ok(opposing.every(t=>t.x>own+2.8),choice.slice(0,3)+' '+s);
    for(const t of rails.filter(t=>t.direction==='same')){const x=interpolateKnots(t.knots,s);assert.ok(!opposing.some(o=>Math.abs(o.x-x)<.1));}
-   // Test the interior, away from turnout transitions at section boundaries.
-   if(s-section.sStart<180||section.sEnd-s<180)continue;
+   // Test the interior, away from turnout transitions at section boundaries
+   // (junction turnouts sit up to ~330 m beyond the platform, e.g. Shimo-imaichi).
+   if(s-section.sStart<400||section.sEnd-s<400)continue;
    if(section.tracks===4){assert.equal(opposing.length,2,choice.slice(0,3)+' '+s);const all=[own,...rails.map(t=>interpolateKnots(t.knots,s))].sort((a,b)=>a-b);assert.ok(all.indexOf(own)<2);assert.deepEqual(opposing.map(t=>t.x).sort((a,b)=>a-b),all.slice(-2));}
    if(section.tracks===2){assert.equal(opposing.length,1);assert.ok(opposing[0].x>own);}
    if(section.tracks===1&&!rails.some(t=>t.passingLoop))assert.equal(opposing.length,0);

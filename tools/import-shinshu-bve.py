@@ -8,6 +8,7 @@ from importlib.machinery import SourceFileLoader
 import json
 import math
 import operator
+from os.path import relpath
 from pathlib import Path
 import re
 import subprocess
@@ -100,7 +101,7 @@ class BveMap:
         return evaluate(text, self.values) if text.strip() else None
 
     def load(self, path):
-        self.files.append(str(path.relative_to(self.root)))
+        self.files.append(relpath(path, self.root))
         content = read(path).split("\n", 1)[1]
         content = COMMENT.sub(lambda m: m[0] if m[0].startswith("'") else "", content)
         for statement in content.split(";"):
@@ -108,7 +109,7 @@ class BveMap:
             if not statement:
                 continue
             try:
-                include = re.fullmatch(r"include\s+(.+)", statement, re.I | re.S)
+                include = re.fullmatch(r"include\s*(.+)", statement, re.I | re.S)
                 if include:
                     self.load(self.path(self.value(include[1])))
                     continue
@@ -511,7 +512,7 @@ def make_route(master, route_id, name):
             station["platformGeometryQuality"] = "fallback; source station platform mesh not decoded"
     structures = [dict(kind=kind, sStart=a, sEnd=b) for kind, intervals in (("tunnel", tunnels), ("bridge", bridges))
                   for a, b in merge(intervals)]
-    sources = [master.name, *bve.files, str(bve.lists["station"].relative_to(bve.root)),
+    sources = [master.name, *bve.files, relpath(bve.lists["station"], bve.root),
                "https://bvets.net/jp/edit/formats/route/map.html"]
     route = dict(id=route_id, name=name, direction=stations[0]["name"] + " → " + stations[-1]["name"],
                  loop=False, length=length, stations=stations, signalBoxes=signal_boxes, points=points,

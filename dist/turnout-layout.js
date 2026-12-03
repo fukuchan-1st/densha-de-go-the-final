@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=118';
+import {interpolateKnots} from './track-layout.js?v=147';
 
 const MAX_GAP = 70;
 const MAX_OFFSET = 12;
@@ -249,8 +249,8 @@ export function prepareTurnoutLayout(inputTracks, {length = Infinity, stations =
     usedIds.add(id);
     return {...track, id, knots: track.knots.map(([s, x, y = 0]) => [s, x, y])};
   });
-  // User diagram crossings must not acquire guessed connections.
-  const inferable = tracks.filter(track => !track.diagramTrack);
+  // Mapped tracks and user diagrams have explicit geometry.
+  const inferable = tracks.filter(track => !track.diagramTrack && !track.mappedTrack);
   const nearby = trackIndex(inferable);
   const endpoints = freeEndpoints(inferable, nearby, length);
   const platforms = platformsFrom(stations);

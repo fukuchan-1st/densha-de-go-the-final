@@ -41,7 +41,9 @@ class Bundle:
     def __init__(self, base, config):
         self.source = (base / config["root"]).resolve()
         self.config = config
-        self.files = {p.relative_to(self.source).as_posix().lower(): p for p in self.source.rglob("*") if p.is_file()}
+        directories = [self.source / relative for relative in config.get("assetRoots", ["."])]
+        self.files = {p.relative_to(self.source).as_posix().lower(): p
+                      for directory in directories for p in directory.rglob("*") if p.is_file()}
         self.target = ASSETS / "vehicles" / config["id"]
         self.target.mkdir(parents=True, exist_ok=True)
         self.refs, self.entries, self.missing = {}, {}, []
@@ -141,7 +143,7 @@ def panel_for(bundle, path):
                 element[key] = float(data[key])
         for key in ("origin", "tilt"):
             if key in data:
-                element[key] = pair(data[key])
+                element[key] = [float(value.split("#", 1)[0].strip()) for value in data[key].split(",")]
         if "color" in data:
             element["color"] = data["color"]
         elements.append(element)
@@ -227,7 +229,7 @@ def compress_stages(performance, notches):
 def normalize_motor_labels(vehicle_id, motor_noise):
     # These sources put tuning frequencies on '#' comment rows, not explicit
     # sample IDs. Numeric columns still refer to motor slots in positional order.
-    if vehicle_id in ("223", "e127"):
+    if vehicle_id in ("223", "e127", "e233-3000-original"):
         for phase in motor_noise.values():
             for table in phase.values():
                 if table.get("labels"):
@@ -243,7 +245,7 @@ def import_one(base, config):
     cab, dynamics = parameters.get("onelevercab", parameters.get("cab")), parameters["dynamics"]
     panel = panel_for(bundle, bundle.resolve(vehicle_path, vehicle["panel"], required=True))
     sounds = audio_for(bundle, bundle.resolve(vehicle_path, vehicle["sound"], required=True))
-    motor = bundle.source / config["motor"] if config.get("motor") else bundle.resolve(vehicle_path, vehicle.get("motornoise", ""))
+    motor = bundle.source / config["motor"] if config.get("motor") else (bundle.resolve(vehicle_path, vehicle["motornoise"]) if vehicle.get("motornoise") else None)
     motor_noise = {}
     if motor and motor.is_file():
         for phase, values in read_config(motor):

@@ -1,7 +1,7 @@
 {
-  "scenarios": 134,
-  "sections": 3191,
-  "partialStarts": 1996,
+  "scenarios": 154,
+  "sections": 3615,
+  "partialStarts": 2278,
   "failures": [],
   "summary": [
     {
@@ -995,6 +995,206 @@
       "adjusted": 0
     },
     {
+      "line": "shonan",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 11,
+      "sections": 11,
+      "checkpoints": 22,
+      "adjusted": 7
+    },
+    {
+      "line": "shonan",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 11,
+      "sections": 11,
+      "checkpoints": 22,
+      "adjusted": 8
+    },
+    {
+      "line": "shonan",
+      "vehicle": "e233-3000",
+      "service": "快速",
+      "reverse": false,
+      "partialStarts": 9,
+      "sections": 11,
+      "checkpoints": 22,
+      "adjusted": 7
+    },
+    {
+      "line": "shonan",
+      "vehicle": "e233-3000",
+      "service": "快速",
+      "reverse": false,
+      "partialStarts": 9,
+      "sections": 11,
+      "checkpoints": 22,
+      "adjusted": 7
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer1000",
+      "service": "各駅停車",
+      "reverse": false,
+      "partialStarts": 33,
+      "sections": 33,
+      "checkpoints": 66,
+      "adjusted": 33
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer1000",
+      "service": "各駅停車",
+      "reverse": true,
+      "partialStarts": 33,
+      "sections": 33,
+      "checkpoints": 66,
+      "adjusted": 33
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer1000",
+      "service": "各駅停車",
+      "reverse": false,
+      "partialStarts": 13,
+      "sections": 13,
+      "checkpoints": 26,
+      "adjusted": 13
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer1000",
+      "service": "各駅停車",
+      "reverse": true,
+      "partialStarts": 13,
+      "sections": 13,
+      "checkpoints": 26,
+      "adjusted": 13
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer1000",
+      "service": "各駅停車",
+      "reverse": false,
+      "partialStarts": 16,
+      "sections": 16,
+      "checkpoints": 32,
+      "adjusted": 16
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer1000",
+      "service": "各駅停車",
+      "reverse": true,
+      "partialStarts": 16,
+      "sections": 16,
+      "checkpoints": 32,
+      "adjusted": 16
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer3000-1",
+      "service": "各駅停車（多摩線）",
+      "reverse": false,
+      "partialStarts": 7,
+      "sections": 7,
+      "checkpoints": 14,
+      "adjusted": 7
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer3000-1",
+      "service": "各駅停車（多摩線）",
+      "reverse": true,
+      "partialStarts": 7,
+      "sections": 7,
+      "checkpoints": 14,
+      "adjusted": 7
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer4000",
+      "service": "準急",
+      "reverse": false,
+      "partialStarts": 23,
+      "sections": 29,
+      "checkpoints": 58,
+      "adjusted": 29
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer4000",
+      "service": "準急",
+      "reverse": true,
+      "partialStarts": 23,
+      "sections": 29,
+      "checkpoints": 58,
+      "adjusted": 29
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer8000",
+      "service": "快速急行",
+      "reverse": false,
+      "partialStarts": 10,
+      "sections": 40,
+      "checkpoints": 80,
+      "adjusted": 40
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer8000",
+      "service": "快速急行",
+      "reverse": true,
+      "partialStarts": 10,
+      "sections": 40,
+      "checkpoints": 80,
+      "adjusted": 40
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer8000",
+      "service": "快速急行",
+      "reverse": false,
+      "partialStarts": 17,
+      "sections": 46,
+      "checkpoints": 92,
+      "adjusted": 46
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer8000",
+      "service": "快速急行",
+      "reverse": true,
+      "partialStarts": 17,
+      "sections": 46,
+      "checkpoints": 92,
+      "adjusted": 46
+    },
+    {
+      "line": "tsurumi",
+      "vehicle": "e131-1000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 6,
+      "sections": 6,
+      "checkpoints": 12,
+      "adjusted": 6
+    },
+    {
+      "line": "tsurumi",
+      "vehicle": "e131-1000",
+      "service": "普通",
+      "reverse": true,
+      "partialStarts": 6,
+      "sections": 6,
+      "checkpoints": 12,
+      "adjusted": 6
+    },
+    {
       "line": "tohoku",
       "vehicle": "701",
       "service": "普通",
@@ -1162,17 +1362,17 @@
       "partialStarts": 8,
       "sections": 8,
       "checkpoints": 16,
-      "adjusted": 8
+      "adjusted": 7
     },
     {
       "line": "yagan",
       "vehicle": "6050",
       "service": "普通",
-      "reverse": true,
+      "reverse": false,
       "partialStarts": 8,
       "sections": 8,
       "checkpoints": 16,
-      "adjusted": 8
+      "adjusted": 6
     },
     {
       "line": "yagan",
@@ -1209,20 +1409,20 @@
       "vehicle": "6050",
       "service": "区間快速",
       "reverse": false,
-      "partialStarts": 15,
+      "partialStarts": 11,
       "sections": 15,
       "checkpoints": 30,
-      "adjusted": 0
+      "adjusted": 5
     },
     {
       "line": "yagan",
       "vehicle": "6050",
       "service": "区間快速",
       "reverse": false,
-      "partialStarts": 15,
+      "partialStarts": 11,
       "sections": 15,
       "checkpoints": 30,
-      "adjusted": 0
+      "adjusted": 6
     },
     {
       "line": "toho",

@@ -8,7 +8,8 @@ test('21 bounded Tobu scenarios keep their requested train and endpoints',()=>{
  assert.equal(TOBU_SCENARIOS[4].carCount,7);
  assert.deepEqual(TOBU_SCENARIOS[7].formationChanges,[{station:'下今市',carCount:4},{station:'新藤原',carCount:2}]);
  assert.deepEqual(TOBU_SCENARIOS[8].formationChanges,[{station:'新藤原',carCount:4},{station:'下今市',carCount:6}]);
- assert.equal(TOBU_SCENARIOS[14].preserveExistingSchedule,true);
+ assert.equal(TOBU_SCENARIOS[14].schedule,'yaganLocalDown');
+ assert.equal(TOBU_SCENARIOS[15].schedule,'yaganLocalUp');
 });
 test('historical150 starts at its verified 2021 departure, keeps every stop and plans the rest from operating speeds',()=>{
  const s=TOBU_SCENARIOS[2];assert.equal(s.id,'tobu-liberty150-historic');assert.equal(s.stopRule,'all');assert.equal(s.schedule,'liberty150Historic');assert.equal(s.timetableStatus,'published-anchors');

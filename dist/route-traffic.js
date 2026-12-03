@@ -1,9 +1,9 @@
-import {applyStationWiring} from './station-wiring.js?v=118';
-import {prepareSpecialStations} from './special-station-layouts.js?v=118';
-import {prepareTobuStations} from './tobu-station-layouts.js?v=129';
-import {widenBoardingClearance,mergePlatformSurfaces} from './platform-details.js?v=118';
-import {yamanoteParallel} from './yamanote-parallel.js?v=118';
-import {interpolateKnots} from './track-layout.js?v=118';
+import {applyStationWiring} from './station-wiring.js?v=147';
+import {prepareSpecialStations} from './special-station-layouts.js?v=147';
+import {prepareTobuStations} from './tobu-station-layouts.js?v=147';
+import {widenBoardingClearance,mergePlatformSurfaces} from './platform-details.js?v=147';
+import {yamanoteParallel} from './yamanote-parallel.js?v=147';
+import {interpolateKnots} from './track-layout.js?v=147';
 
 // All offsets are measured to the driver's right. A direction belongs to a
 // rail, rather than being guessed from its distance to the player's train.
@@ -46,7 +46,7 @@ const ownLane=(tracks,reverse,outer)=>tracks===1?0:tracks===2?(reverse?-4.2:0):r
 
 export function prepareLeftTraffic(source){
  source=yamanoteParallel(source);if(source.leftTrafficVersion===5)return applyStationWiring(source);
- const sections=inferTrafficSections(source),reverse=!!source.reverseDirection,outer=(source.id==='tokaido'||source.id?.startsWith('tobu'))&&source.serviceTrack==='outer',L=source.length??source.stations.at(-1).s;
+ const sections=inferTrafficSections(source),reverse=!!source.reverseDirection,outer=(source.id==='tokaido'||source.id?.startsWith('tobu')||source.id==='odakyu')&&source.serviceTrack==='outer',L=source.length??source.stations.at(-1).s;
  const base=s=>ownLane(trafficSectionAt({...source,trafficSections:sections},s).tracks,reverse,outer);
  // Continuous driver path through a change from four tracks to two or one.
  const laneAt=s=>{let x=base(s);for(let i=1;i<sections.length;i++){const boundary=sections[i].sStart,from=ownLane(sections[i-1].tracks,reverse,outer),to=ownLane(sections[i].tracks,reverse,outer);if(from===to)continue;const begin=Math.abs(to)>Math.abs(from)?boundary-160:boundary,end=begin+160;if(s>=begin&&s<=end){const t=(s-begin)/160;x=from+(to-from)*(t*t*(3-2*t));}}return x;};

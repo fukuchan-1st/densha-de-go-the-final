@@ -1,5 +1,5 @@
-import * as T from './assets/vendor/three.module.js?v=118';
-import {ImportedTrafficModels} from './opposing-models.js?v=118';
+import * as T from './assets/vendor/three.module.js?v=147';
+import {ImportedTrafficModels} from './opposing-models.js?v=147';
 export class MuseumViewer{
  constructor(container,status){
   this.container=container;this.status=status;this.models=new ImportedTrafficModels();this.scene=new T.Scene();this.scene.background=new T.Color('#081423');this.camera=new T.PerspectiveCamera(43,1100/540,.1,300);this.renderer=new T.WebGLRenderer({antialias:true});this.renderer.setSize(1100,540);this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.95;container.append(this.renderer.domElement);this.scene.add(new T.HemisphereLight(0xd4edff,0x37414b,3));const light=new T.DirectionalLight(0xffffff,3);light.position.set(20,25,15);this.scene.add(light);this.grid=new T.GridHelper(80,40,0x327d9b,0x183241);this.scene.add(this.grid);this.angle=.7;this.pitch=.2;this.distance=32;this.target=new T.Vector3(0,1.6,0);this.pointers=new Map();this.generation=0;
@@ -15,7 +15,10 @@ export class MuseumViewer{
    if(id==='bridge'){box(0,-.3,0,4,.7,26,0x576d71);for(const x of [-1.8,1.8]){box(x,1.1,0,.16,.16,26,0x819a9d);for(let z=-12;z<=12;z+=2)box(x,.5,z,.15,1.4,.15,0x819a9d);}for(const z of [-9,9])box(0,-3,z,2,5,2,0x8d9396);}
    if(id==='tunnel'){const curve=new T.EllipseCurve(0,1.2,3.5,4,0,Math.PI,false,0),points=curve.getPoints(32).map(p=>new T.Vector2(p.x,p.y)),shape=new T.Shape(points);shape.lineTo(3.5,0);shape.lineTo(4,0);const outer=new T.EllipseCurve(0,1.2,4,4.5,0,Math.PI,false,0).getPoints(32).reverse();for(const p of outer)shape.lineTo(p.x,p.y);shape.lineTo(-4,0);shape.lineTo(-3.5,0);const g=new T.ExtrudeGeometry(shape,{depth:24,bevelEnabled:false,steps:1}),m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x858985,side:T.DoubleSide}));m.position.z=-12;object.add(m);}this.distance=38;
   }
-  if(this.disposed||generation!==this.generation)return;this.object=object;this.scene.add(object);this.status.textContent=this.procedural?'路線描画用の構造物を参考にした展示モデル':'収録済み車両ストラクチャ · 先頭車';
+  if(this.disposed||generation!==this.generation)return;
+  this.object=object;this.scene.add(object);
+  const source=this.models.models.get(id)?.rtm?'RTM車両モデル':'収録済み車両ストラクチャ';
+  this.status.textContent=this.procedural?'路線描画用の構造物を参考にした展示モデル':source+' · 先頭車';
  }catch(error){if(!this.disposed&&generation===this.generation)this.status.textContent='モデルを表示できませんでした：'+error.message;}}
  key(code){if(code==='ArrowUp')this.pitch=Math.min(1.2,this.pitch+.08);if(code==='ArrowDown')this.pitch=Math.max(-.1,this.pitch-.08);if(['Equal','NumpadAdd'].includes(code))this.distance=Math.max(5,this.distance-2);if(['Minus','NumpadSubtract'].includes(code))this.distance=Math.min(90,this.distance+2);}
  dispose(){this.disposed=true;this.generation++;cancelAnimationFrame(this.raf);this.clear();this.grid.geometry.dispose();this.grid.material.dispose();this.models.dispose();this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();}

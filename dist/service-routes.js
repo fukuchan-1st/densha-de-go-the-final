@@ -1,6 +1,6 @@
-import {prepareLeftTraffic,trafficSectionAt,inferTrafficSections} from './route-traffic.js?v=129';
-import {interpolateKnots} from './track-layout.js?v=118';
-import {mapNatural,sliceNatural,joinNatural} from './natural-data.js?v=118';
+import {prepareLeftTraffic,trafficSectionAt,inferTrafficSections} from './route-traffic.js?v=147';
+import {interpolateKnots} from './track-layout.js?v=147';
+import {mapNatural,sliceNatural,joinNatural} from './natural-data.js?v=147';
 const finite=Number.isFinite;
 export function samplePoint(points,s){if(!points?.length)return [0,0,0];let i=0,j=points.length-1;while(j-i>1){const m=(i+j)>>1;if(points[m][0]<=s)i=m;else j=m;}const a=points[i],b=points[j],t=(s-a[0])/Math.max(.001,b[0]-a[0]);return [1,2,3].map(c=>(a[c]??0)+((b[c]??0)-(a[c]??0))*t);}
 const clearTimes=st=>{const x={...st};for(const key of ['arrival','departure','startTime','passTime','time','arrivalSound','departureSound'])delete x[key];return x;};
@@ -41,5 +41,13 @@ export function joinRoutes(parts,id,name){
  out.sceneryStations=out.stations;out.geometryQuality='提供BVEとOpenStreetMapを接続した試作線形';out.sourceDirectionNote='接続部の線形・配線と未収録箇所は推定';return out;
 }
 
+// Turn a joined route about its start so the first→last station chord points
+// along the given real bearing (radians from +x towards +z, OSM projection).
+export function orientRoute(route,bearing){
+ const first=route.stations[0],last=route.stations.at(-1),a=samplePoint(route.points,first.s),b=samplePoint(route.points,last.s),turn=bearing-Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(turn),sn=Math.sin(turn);
+ const rotate=(x,z)=>[c*x-sn*z,sn*x+c*z];
+ const points=route.points.map(([s,x,z,...rest])=>[s,...rotate(x,z),...rest]);
+ return {...route,points,stations:route.stations.map(st=>{const p=samplePoint(points,st.s);return {...st,x:p[0],z:p[1]};}),sceneryStations:route.sceneryStations?.map(st=>{const p=samplePoint(points,st.s);return {...st,x:p[0],z:p[1]};})};
+}
 export function singleTrackAt(route,s){return trafficSectionAt(route,s).tracks===1;}
 export function reverseRunningTrack(source,rev){return source.points?.length?prepareLeftTraffic(rev):rev;}

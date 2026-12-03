@@ -16,7 +16,8 @@ if (isAbsolute(outputPath) || outputPath !== '.output' + sep + 'public') {
 }
 rmSync(output, {force: true, recursive: true});
 mkdirSync(output, {recursive: true});
-cpSync(source, output, {recursive: true});
+const localRtm = join(source, 'assets', 'opposing', 'local-rtm');
+cpSync(source, output, {recursive: true, filter: file => file !== localRtm});
 
 // Preserve the JSON byte for byte. The game accepts both plain and gzip assets.
 const data = join(output, 'assets', 'final');

@@ -1,13 +1,13 @@
-import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=118';
-import {AmbientAudio} from './ambient-audio.js?v=118';
-import {stationDepartureCue} from './station-broadcast.js?v=126';
-import {TrainPassbyAudio} from './train-passby-audio.js?v=118';
-import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=118';
-import {stationCueRefs,stationVoiceBank,tobuDepartureRefs} from './station-voice.js?v=118';
-import {createMixGains,voiceCategory} from './audio-mix.js?v=118';
-import {interpolateColumn} from './final-vehicle.js?v=126';
-import {runPitch} from './assets/audio/run-pitch.js?v=118';
-import {HeldHorn} from './assets/audio/held-horn.js?v=118';
+import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=147';
+import {AmbientAudio} from './ambient-audio.js?v=147';
+import {stationDepartureCue} from './station-broadcast.js?v=147';
+import {TrainPassbyAudio} from './train-passby-audio.js?v=147';
+import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=147';
+import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=147';
+import {createMixGains,voiceCategory} from './audio-mix.js?v=147';
+import {interpolateColumn} from './final-vehicle.js?v=147';
+import {runPitch} from './assets/audio/run-pitch.js?v=147';
+import {HeldHorn} from './assets/audio/held-horn.js?v=147';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const whistle={entryIndex:'departure-whistle'};
 const libertyDeparture={entryIndex:'liberty-departure',driverVoiceFile:'./assets/onboard/liberty/joukou.mp3',mixCategory:'se'};
@@ -43,6 +43,8 @@ export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  // that slope above the reference, while volume keeps its endpoint behavior.
  return y+(speed-b)*Math.max(0,(y-x)/(b-a));
 }
+
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=147';
 
 export class LocalTrainAudio {
  constructor(recipe,pack,{context,volume=.65,mix={}}={}){const AC=globalThis.AudioContext??globalThis.webkitAudioContext;this.context=context??new AC();this.ownsContext=!context;this.recipe=recipe;this.pack=pack;this.buffers=new Map();this.loops=new Map();this.sources=new Set();this.master=this.context.createGain();this.master.gain.value=volume;this.master.connect(this.context.destination);this.mix=createMixGains(this.context,this.master,mix);this.passby=new TrainPassbyAudio(this.context,this.mix.gains.running,this.mix.gains.se);this.volume=volume;this.paused=false;this.stopped=false;this.generation=0;}
@@ -81,7 +83,7 @@ export class LocalTrainAudio {
  configureDriverRoute(route,line){this.driverRoute=route;this.driverRouteLine=stationVoiceBank(line)?line:null;}
  stationRefs(kind,station){return stationCueRefs(this.driverRouteLine,station,kind,this.currentCarCount??this.recipe.playableSpecs?.carCount);}
  callStation(kind,station){return this.queueDriverCalls(this.stationRefs(kind,station));}
- callSlowRestriction(kmh){const bank=stationVoiceBank(this.driverRouteLine)?.[0]??'kanko1',ref={entryIndex:'weather-slow:'+bank,driverVoiceFile:`./assets/audio/ambient/${bank}-slow40.ogg`},call=this.queueDriverCalls([ref]);if(!this.weatherWarningPlayed){this.weatherWarningPlayed=true;const generation=this.generation;call.then(()=>{if(!this.stopped&&this.generation===generation)this.playRef({entryIndex:'weather-warning',driverVoiceFile:'./assets/audio/ambient/slow-warning.ogg',mixCategory:'se'}).catch(()=>false);});}return call;}
+ callSlowRestriction(kmh){if(usesDedicatedDriverVoice(this.driverRouteLine))return this.queueDriverCalls([dedicatedDriverRef(this.driverRouteLine,'slow'),...restrictionVoiceRefs(this.driverRouteLine,kmh)]);const bank=stationVoiceBank(this.driverRouteLine)?.[0]??'kanko1',ref={entryIndex:'weather-slow:'+bank,driverVoiceFile:`./assets/audio/ambient/${bank}-slow40.ogg`},call=this.queueDriverCalls([ref]);if(!this.weatherWarningPlayed){this.weatherWarningPlayed=true;const generation=this.generation;call.then(()=>{if(!this.stopped&&this.generation===generation)this.playRef({entryIndex:'weather-warning',driverVoiceFile:'./assets/audio/ambient/slow-warning.ogg',mixCategory:'se'}).catch(()=>false);});}return call;}
  callRestriction(kmh){return this.queueDriverCalls(restrictionVoiceRefs(this.driverRouteLine,kmh));}
  callStationTiming(kind,station,error){return this.queueDriverCalls(timingVoiceRefs(this.driverRouteLine,station,kind,error));}
  async prepare(){
@@ -90,6 +92,7 @@ export class LocalTrainAudio {
   await Promise.all([...new Map(stationRefs.map(ref=>[ref.entryIndex,ref])).values()].map(ref=>this.buffer(ref)));
  }
  driverCallRef(name){
+  if(usesDedicatedDriverVoice(this.driverRouteLine))return dedicatedDriverRef(this.driverRouteLine,name);
   const bank=stationVoiceBank(this.driverRouteLine)??voiceBanks[this.recipe.id],number=driverCallNumbers[name];
   if(!bank||!number)return null;
   const [directory,prefix]=bank;
@@ -101,15 +104,25 @@ export class LocalTrainAudio {
   if(tobu)return this.queueDriverCalls(tobu);
   return this.queueDriverCalls(names.map(name=>this.driverCallRef(name)));
  }
- async playStationDeparture(station,isCurrent=()=>true){
+ playDepartureCue(cue){return playDepartureCue(this,cue);}
+ cancelDepartureCue(){stopDepartureCue(this);}
+ async effectDuration(name){return (await this.buffer(this.effectRef(name)))?.duration;}
+ async stationDepartureDuration(station){
+  const refs=stationDepartureCue(this.driverRoute,station)?.refs??[];
+  const buffers=await Promise.allSettled(refs.map(ref=>this.buffer(ref)));
+  return buffers.reduce((total,result)=>total+(result.status==='fulfilled'?(result.value?.duration??0):0),0);
+ }
+ async routeAnnouncementDuration(id,key){return (await this.buffer(this.routeAnnouncementRef(id,key)))?.duration;}
+ async playStationDeparture(station,isCurrent=()=>true,signal){
   const cue=stationDepartureCue(this.driverRoute,station);if(!cue)return false;
-  for(const ref of cue.refs){if(!isCurrent())return false;if(!await this.playRef(ref))return false;}
+  for(const ref of cue.refs){if(!isCurrent())return false;if(!await this.playRef(ref,null,signal))return false;}
   return true;
  }
  callDepartureFrom(stationIndex){
   return this.callRouteCue('departure',stationIndex);
  }
  callRouteCue(kind,index){
+  if(usesDedicatedDriverVoice(this.driverRouteLine))return this.queueDriverCalls([dedicatedDriverRef(this.driverRouteLine,kind,index)]);
   const bank=(stationVoiceBank(this.driverRouteLine)??voiceBanks[this.recipe.id])?.[0];
   if(!bank)return Promise.resolve();
   if(kind==='signal'&&(bank!=='kanko2'||index<1||index>4))return Promise.resolve();
@@ -121,7 +134,7 @@ export class LocalTrainAudio {
   return {entryIndex:`${routeId}-announcement-${key}`,driverVoiceFile:`./assets/final/${routeId}-announcements/${key}.mp3`};
  }
  callRouteAnnouncement(routeId,key){return this.queueDriverCalls([this.routeAnnouncementRef(routeId,key)],'announcementQueue');}
- playRouteAnnouncement(routeId,key){return this.playRef(this.routeAnnouncementRef(routeId,key));}
+ playRouteAnnouncement(routeId,key,signal){return this.playRef(this.routeAnnouncementRef(routeId,key),null,signal);}
  queueDriverCalls(refs,queue='driverQueue'){
   const generation=this.generation;
   const previous=this[queue]??Promise.resolve();
@@ -166,8 +179,26 @@ export class LocalTrainAudio {
   if(next<0||previous<0&&next===0)return this.playEffect(next<previous?'brakeApply':'brakeRelease');
   return this.playEffect(next>previous?'powerUp':'powerDown');
  }
- playEffect(name){this.stopped=false;return this.playRef(this.effectRef(name),name.startsWith('horn')?'horn':null);}
- async playRef(ref,spatialKind=null){if(!ref)return false;const generation=this.generation,buffer=await this.buffer(ref);if(this.stopped||generation!==this.generation)return false;const source=this.context.createBufferSource();source.buffer=buffer;source.connect(spatialKind?this.passby[spatialKind].output:this.mix.gains[voiceCategory(ref)]);if(spatialKind)this.passby.track(source,1,spatialKind);this.sources.add(source);return new Promise(resolve=>{source.onended=()=>{this.sources.delete(source);this.passby.forget(source);source.disconnect();resolve(generation===this.generation);};source.start();});}
+ playEffect(name,signal){this.stopped=false;return this.playRef(this.effectRef(name),name.startsWith('horn')?'horn':null,signal);}
+ async playRef(ref,spatialKind=null,signal){
+  if(!ref||signal?.aborted)return false;
+  const generation=this.generation,buffer=await this.buffer(ref);
+  if(this.stopped||generation!==this.generation||signal?.aborted)return false;
+  const source=this.context.createBufferSource();
+  source.buffer=buffer;source.connect(spatialKind?this.passby[spatialKind].output:this.mix.gains[voiceCategory(ref)]);
+  if(spatialKind)this.passby.track(source,1,spatialKind);
+  this.sources.add(source);
+  return new Promise(resolve=>{
+   const stop=()=>source.stop();
+   source.onended=()=>{
+    signal?.removeEventListener('abort',stop);
+    this.sources.delete(source);this.passby.forget(source);source.disconnect();
+    resolve(generation===this.generation&&!signal?.aborted);
+   };
+   source.start();
+   signal?.addEventListener('abort',stop,{once:true});
+  });
+ }
  async loop(key,ref){
   if(!ref||this.loops.has(key))return;
   const loop={volume:0,pitch:1};
@@ -255,6 +286,6 @@ export class LocalTrainAudio {
  }
  pause(){return this.setPaused(true);}
  resume(){return this.setPaused(false);}
- stop(){this.slipPitch?.reset();this.ambient?.stop();this.horn?.end(true);this.passby.reset();this.stopped=true;this.lastNotch=undefined;this.generation++;this.driverQueue=null;this.announcementQueue=null;for(const source of this.sources){try{source.stop();}catch{}}this.sources.clear();this.loops.clear();}
+ stop(){stopDepartureCue(this);this.slipPitch?.reset();this.ambient?.stop();this.horn?.end(true);this.passby.reset();this.stopped=true;this.lastNotch=undefined;this.generation++;this.driverQueue=null;this.announcementQueue=null;for(const source of this.sources){try{source.stop();}catch{}}this.sources.clear();this.loops.clear();}
  async dispose(){this.stop();this.passby.dispose();this.buffers.clear();this.master.disconnect();for(const node of Object.values(this.mix.gains))node.disconnect();if(this.ownsContext)await this.context.close();}
 }
