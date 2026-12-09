@@ -36,6 +36,8 @@ OP = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.
 
 def read(path):
     raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
     try:
         return raw.decode("utf-8-sig")
     except UnicodeDecodeError:

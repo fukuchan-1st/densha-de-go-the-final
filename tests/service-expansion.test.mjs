@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {interpolateKnots} from '../dist/track-layout.js';
+import {safePlatformBounds} from '../dist/platform-details.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {serviceChoices,makeServiceRoute} from '../dist/train-selection.js';import {reverseRoute,reverseSteps,samplePoint} from '../dist/service-routes.js';import {loadServiceRoutes} from './service-fixture.mjs';import {resolveScoreSchedule} from '../dist/scoring.js';
 const routes=await loadServiceRoutes();
 test('all timetables have nonempty ranges; retained paired services run in both directions',()=>{
@@ -12,7 +13,7 @@ test('all timetables have nonempty ranges; retained paired services run in both 
   for(let n=1;n<r.points.length;n++)assert.ok(r.points[n][0]>r.points[n-1][0],id);
   assert.ok(r.points.every(p=>p.every(Number.isFinite)));
   if(oneWay.has(id+'/'+v+'/'+s)||o.tobuScenario||id.startsWith('tobu-'))continue;
-  const counterpart=choices.find(x=>x[1]===v&&x[2]===s&&(line==='shonan'
+  const counterpart=choices.find(x=>x[1]===v&&x[2]===s&&((line==='shonan'||id.startsWith('tsurumi-'))
    ?x[3].from===o.to&&x[3].to===o.from
    :x[0]===id&&x[3].from===o.from&&x[3].to===o.to&&!!x[3].reverse!==!!o.reverse));
   assert.ok(counterpart,line+' '+id+' '+s+' reverse service');
@@ -40,9 +41,39 @@ test('Shonan retains its mapped opposing track and Omiya yard after station wiri
   assert.ok(opposing.knots.at(-1)[0]>=route.length);
   assert.ok(opposing.knots.every(([s,x],i,rows)=>x>=3.2&&(!i||s-rows[i-1][0]<=20.01)));
   assert.ok(!route.structures.some(t=>t.kind==='tunnel'&&t.sStart<=omiya&&t.sEnd>=omiya));
-  const sample=omiya===0?50:omiya-50;
+  const stop=route.stations.find(st=>st.name==='大宮');
+  const sample=stop.osmOriginalS-raw.platformAnchorOffset;
   const nearby=route.neighborTracks.filter(t=>t.line?.startsWith('大宮駅')&&
     t.knots[0][0]<=sample&&t.knots.at(-1)[0]>=sample&&Math.abs(interpolateKnots(t.knots,sample))<40);
   assert.ok(nearby.length>=4,'Omiya platform tracks remain visible');
+ }
+});
+
+test('Shonan boarding platforms fit all 15 cars and stay clear of same-level rails',()=>{
+ for(const id of ['shonan','shonan-north']){
+  const route=routes.get(id);
+  const rails=[{knots:route.drivingTrack},...route.neighborTracks].map(rail=>({
+   start:rail.knots[0][0],end:rail.knots.at(-1)[0],offset:s=>interpolateKnots(rail.knots,s),
+   platformHeightAt:s=>rail.heightKnots?.length?interpolateKnots(rail.heightKnots,s):0
+  }));
+  for(const st of route.stations){
+   const p=route.stationLayouts[st.name].platforms.find(p=>p.boarding);
+   assert.ok(p.edges[0][0]<=-300&&p.edges.at(-1)[0]>=0,st.name);
+   for(let d=0;d<=288;d+=12){
+    const [left,right]=safePlatformBounds(st,p,st.s-d,rails);
+    assert.ok(right-left>=2,`${id} ${st.name} ${d} m`);
+   }
+  }
+ }
+});
+
+test('Tsurumi has separate Ogimachi and Okawa runs in both directions',()=>{
+ for(const suffix of ['', '-up']){
+  const main=routes.get('tsurumi-ogimachi'+suffix).stations.map(st=>st.name);
+  const okawa=routes.get('tsurumi-okawa'+suffix).stations.map(st=>st.name);
+  if(suffix){main.reverse();okawa.reverse();}
+  assert.deepEqual(main.slice(-5),['安善','武蔵白石','浜川崎','昭和','扇町']);
+  assert.deepEqual(okawa.slice(-2),['安善','大川']);
+  assert.ok(!okawa.includes('武蔵白石'));
  }
 });

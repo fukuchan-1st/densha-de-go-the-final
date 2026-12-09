@@ -1,13 +1,13 @@
-import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=147';
-import {AmbientAudio} from './ambient-audio.js?v=147';
-import {stationDepartureCue} from './station-broadcast.js?v=147';
-import {TrainPassbyAudio} from './train-passby-audio.js?v=147';
-import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=147';
-import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=147';
-import {createMixGains,voiceCategory} from './audio-mix.js?v=147';
-import {interpolateColumn} from './final-vehicle.js?v=147';
-import {runPitch} from './assets/audio/run-pitch.js?v=147';
-import {HeldHorn} from './assets/audio/held-horn.js?v=147';
+import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=168';
+import {AmbientAudio} from './ambient-audio.js?v=168';
+import {stationDepartureCue} from './station-broadcast.js?v=168';
+import {TrainPassbyAudio} from './train-passby-audio.js?v=168';
+import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=168';
+import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=168';
+import {createMixGains,voiceCategory} from './audio-mix.js?v=168';
+import {interpolateColumn} from './final-vehicle.js?v=168';
+import {runPitch} from './assets/audio/run-pitch.js?v=168';
+import {HeldHorn} from './assets/audio/held-horn.js?v=168';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const whistle={entryIndex:'departure-whistle'};
 const libertyDeparture={entryIndex:'liberty-departure',driverVoiceFile:'./assets/onboard/liberty/joukou.mp3',mixCategory:'se'};
@@ -16,6 +16,34 @@ const voiceBanks={e235:['kanko0','uta'],e233:['kanko1','utb'],323:['kanko2','utd
 const driverCallNumbers={doorsClosed:'001',departure:'003',stationStop:'065'};
 const surfaces=['long','bridge','tunnel'];
 const frequencyEndpoints=new WeakMap();
+
+// The 1000 series uses recorded loops, several with a quiet attack/release
+// and different waveform levels at the two ends. Join their sustained
+// portions before giving them to the speed-dependent BVE mixer.
+export function blendMotorLoop(context,source){
+ const window=Math.round(source.sampleRate*.032);
+ if(window<2||source.length<window*8)return source;
+ const channels=Array.from({length:source.numberOfChannels},(_,c)=>source.getChannelData(c));
+ const rms=at=>Math.sqrt(channels.reduce((sum,channel)=>{
+  for(let i=at;i<at+window;i++)sum+=channel[i]*channel[i];
+  return sum;
+ },0)/(channels.length*window));
+ const middle=rms(Math.floor((source.length-window)/2));
+ let from=0,to=source.length;
+ while(from<window*4&&rms(from)<middle*.6)from+=window;
+ while(to>source.length-window*4&&rms(to-window)<middle*.6)to-=window;
+ const buffer=context.createBuffer(channels.length,to-from-window,source.sampleRate);
+ for(const [c,input] of channels.entries()){
+  const output=buffer.getChannelData(c);
+  output.set(input.subarray(from+window,to));
+  for(let i=0;i<window;i++){
+   const weight=.5-.5*Math.cos(Math.PI*i/(window-1));
+   const at=output.length-window+i;
+   output[at]=output[at]*(1-weight)+input[from+i]*weight;
+  }
+ }
+ return buffer;
+}
 
 export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  const pitch=interpolateColumn(table,column,speed,1);
@@ -44,7 +72,7 @@ export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  return y+(speed-b)*Math.max(0,(y-x)/(b-a));
 }
 
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=147';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=168';
 
 export class LocalTrainAudio {
  constructor(recipe,pack,{context,volume=.65,mix={}}={}){const AC=globalThis.AudioContext??globalThis.webkitAudioContext;this.context=context??new AC();this.ownsContext=!context;this.recipe=recipe;this.pack=pack;this.buffers=new Map();this.loops=new Map();this.sources=new Set();this.master=this.context.createGain();this.master.gain.value=volume;this.master.connect(this.context.destination);this.mix=createMixGains(this.context,this.master,mix);this.passby=new TrainPassbyAudio(this.context,this.mix.gains.running,this.mix.gains.se);this.volume=volume;this.paused=false;this.stopped=false;this.generation=0;}
@@ -60,7 +88,9 @@ export class LocalTrainAudio {
       return new Uint8Array(await response.arrayBuffer());
      })
     :this.pack.bytes(ref);
-   this.buffers.set(key,bytes.then(data=>this.context.decodeAudioData(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength))));
+   const decoded=bytes.then(data=>this.context.decodeAudioData(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)));
+   const motor=this.recipe.id==='oer1000'&&Object.values(this.recipe.sounds.motor??{}).includes(ref);
+   this.buffers.set(key,motor?decoded.then(buffer=>blendMotorLoop(this.context,buffer)):decoded);
   }
   return this.buffers.get(key);
  }
@@ -88,7 +118,12 @@ export class LocalTrainAudio {
  callStationTiming(kind,station,error){return this.queueDriverCalls(timingVoiceRefs(this.driverRouteLine,station,kind,error));}
  async prepare(){
   await Promise.all([...this.assetRefs(),this.effectRef('whistle')].map(ref=>this.buffer(ref)));
-  const stationRefs=[...timingPreloadRefs(this.driverRouteLine,this.driverRoute?.stations),...(this.driverRoute?.stations??[]).flatMap(st=>['approach','departure'].flatMap(kind=>this.stationRefs(kind,st))),...Object.keys(driverCallNumbers).map(name=>this.driverCallRef(name)).filter(Boolean)];
+  const stationRefs=[...timingPreloadRefs(this.driverRouteLine,this.driverRoute?.stations),
+   ...(this.driverRoute?.stations??[]).flatMap(st=>[
+    ...this.stationRefs('approach',st),...this.stationRefs('departure',st),
+    ...(tobuDepartureRefs(this.driverRouteLine,Math.random,st.name)??[])
+   ]),
+   ...Object.keys(driverCallNumbers).map(name=>this.driverCallRef(name)).filter(Boolean)];
   await Promise.all([...new Map(stationRefs.map(ref=>[ref.entryIndex,ref])).values()].map(ref=>this.buffer(ref)));
  }
  driverCallRef(name){
@@ -130,10 +165,15 @@ export class LocalTrainAudio {
   const driverVoiceFile=`./assets/final/driver-voice/${bank}/${kind}/${index}.wav`;
   return this.queueDriverCalls([{entryIndex,driverVoiceFile}]);
  }
- routeAnnouncementRef(routeId,key){
-  return {entryIndex:`${routeId}-announcement-${key}`,driverVoiceFile:`./assets/final/${routeId}-announcements/${key}.mp3`};
+ updateHourChime(clock){
+  const chimes=this.recipe.hourChimes;if(!chimes||!Number.isFinite(clock))return;
+  const hour=Math.floor(clock/3600),previous=this.chimeHour;this.chimeHour=hour;
+  if(previous!==undefined&&hour===previous+1)this.playRef(chimes[hour%12||12]).catch(()=>false);
  }
- callRouteAnnouncement(routeId,key){return this.queueDriverCalls([this.routeAnnouncementRef(routeId,key)],'announcementQueue');}
+ routeAnnouncementRef(routeId,key,file){
+  return {entryIndex:`${routeId}-announcement-${key}`,driverVoiceFile:`./assets/final/${routeId}-announcements/${file??(key+'.mp3')}`};
+ }
+ callRouteAnnouncement(routeId,key,file){return this.queueDriverCalls([this.routeAnnouncementRef(routeId,key,file)],'announcementQueue');}
  playRouteAnnouncement(routeId,key,signal){return this.playRef(this.routeAnnouncementRef(routeId,key),null,signal);}
  queueDriverCalls(refs,queue='driverQueue'){
   const generation=this.generation;

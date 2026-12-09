@@ -6,7 +6,8 @@ import {driverWordRefs} from '../dist/station-voice.js';
 import {timingPreloadRefs} from '../dist/station-timing.js';
 
 test('Shonan and Tsurumi driver calls only use the four supplied se_wav folders',()=>{
- for(const [id,line,count] of [['shonan','shonan',15],['shonan-north','shonan',15],['tsurumi','tsurumi',3]]){
+ for(const [id,line,count] of [['shonan','shonan',15],['shonan-north','shonan',15],['tsurumi','tsurumi',3],
+  ...['ogimachi','ogimachi-up','okawa','okawa-up'].map(branch=>['tsurumi-'+branch,'tsurumi',3])]){
   const route=JSON.parse(readFileSync(new URL('../dist/assets/final/'+id+'-route.json',import.meta.url)));
   const audio=Object.create(LocalTrainAudio.prototype);
   audio.recipe={id:'e233'};
@@ -21,6 +22,17 @@ test('Shonan and Tsurumi driver calls only use the four supplied se_wav folders'
   assert.equal(audio.callRouteCue('signal',99).length,0);
   for(const station of route.stations){
    refs.push(...audio.callStation('approach',station),...audio.callStation('departure',station));
+   if(line==='shonan'||line==='tsurumi'){
+    audio.departureStationName=station.name;
+    const departure=audio.callDriver('doorsClosed','departure');
+    assert.deepEqual(departure.map(ref=>ref.driverVoiceFile.split('/').at(-1)),[
+     'dv1_tojime1.wav','dv1_signalBs.wav',
+     audio.stationRefs('approach',station)[0].driverVoiceFile.split('/').at(-1),
+     'dv1_dept.wav'
+    ]);
+    assert.equal(audio.callStation('departure',station).length,0);
+    refs.push(...departure);
+   }
    for(const kind of ['pass','arrival'])for(const seconds of [0,45,-75,360]){
     const timing=audio.callStationTiming(kind,station,seconds);
     assert(timing.length>=2);

@@ -2,6 +2,11 @@ export const stationVoiceData={"yamanote":{"bank":"kanko0","prefix":"uta","count
 
 
 const commonDv1='se-wav/kanko_com0';
+const dv1DepartureCall={
+ doors:commonDv1+'/com/dv1_tojime1.wav',
+ go:commonDv1+'/signal/dv1_signalBs.wav',
+ depart:commonDv1+'/com/dv1_dept.wav'
+};
 const localDv1={
  bank:'se-wav-dv1',prefix:'dv1',sourceOnly:true,genericFallback:true,fallbacks:{},
  stop:commonDv1+'/com/dv1_stop.wav',
@@ -16,18 +21,18 @@ const localDv1={
 const numberedStations=(folder,prefix,names)=>Object.fromEntries(names.map((name,i)=>
  [name,'se-wav/'+folder+'/'+prefix+String(i+1).padStart(2,'0')+'.wav']));
 
-stationVoiceData.shonan={...localDv1,counts:[15],position:{15:commonDv1+'/stop/dv1_stop15.wav'},stations:{
+stationVoiceData.shonan={...localDv1,departureCall:dv1DepartureCall,counts:[15],position:{15:commonDv1+'/stop/dv1_stop15.wav'},stations:{
  ...numberedStations('kanko_syo','dv1_sn_st',['大宮','赤羽','池袋','新宿','渋谷','恵比寿','西大井','新川崎','横浜']),
  浦和:'se-wav/kanko_syo/urawa.mp3',
  大崎:'se-wav/kanko_syo/osaki.wav',
  武蔵小杉:'se-wav/kanko_syo/musashi-kosugi.wav'
 }};
-stationVoiceData.tsurumi={...localDv1,counts:[3],position:{3:commonDv1+'/stop/dv1_stop03.wav'},stations:
+stationVoiceData.tsurumi={...localDv1,departureCall:dv1DepartureCall,counts:[3],position:{3:commonDv1+'/stop/dv1_stop03.wav'},stations:
  numberedStations('kanko_turu','dv1_tr_st',['鶴見','国道','鶴見小野','弁天橋','浅野','安善','武蔵白石','浜川崎','昭和','扇町','新芝浦','海芝浦','大川'])
 };
 // 小田急線: 提供の運転士喚呼(駅名、湘南新宿ラインと同じ dv1 の声)。新宿は湘南新宿ラインの収録を使う。
 // 駅名が未確定の駅(愛甲石田〜小田原)は「停車」「〇両」だけ。
-stationVoiceData.odakyu={...localDv1,departureCall:{doors:commonDv1+'/com/dv1_tojime1.wav',go:commonDv1+'/signal/dv1_signalBs.wav',depart:commonDv1+'/com/dv1_dept.wav'},counts:[6,10],position:{6:commonDv1+'/stop/dv1_stop06.wav',10:commonDv1+'/stop/dv1_stop10.wav'},stations:{
+stationVoiceData.odakyu={...localDv1,departureCall:dv1DepartureCall,counts:[6,10],position:{6:commonDv1+'/stop/dv1_stop06.wav',10:commonDv1+'/stop/dv1_stop10.wav'},stations:{
  新宿:'se-wav/kanko_syo/dv1_sn_st04.wav',
  ...{"南新宿":"odakyu/00.mp3","参宮橋":"odakyu/01.mp3","代々木八幡":"odakyu/02.mp3","代々木上原":"odakyu/03.mp3","東北沢":"odakyu/04.mp3","下北沢":"odakyu/05.mp3","世田谷代田":"odakyu/06.mp3","梅ヶ丘":"odakyu/07.mp3","豪徳寺":"odakyu/08.mp3","経堂":"odakyu/09.mp3","千歳船橋":"odakyu/10.mp3","祖師ヶ谷大蔵":"odakyu/11.mp3","成城学園前":"odakyu/12.mp3","喜多見":"odakyu/13.mp3","狛江":"odakyu/14.mp3","和泉多摩川":"odakyu/15.mp3","登戸":"odakyu/16.mp3","向ヶ丘遊園":"odakyu/17.mp3","生田":"odakyu/18.mp3","読売ランド前":"odakyu/19.mp3","百合ヶ丘":"odakyu/20.mp3","新百合ヶ丘":"odakyu/21.mp3","柿生":"odakyu/22.mp3","鶴川":"odakyu/23.mp3","玉川学園前":"odakyu/24.mp3","町田":"odakyu/25.mp3","相模大野":"odakyu/26.mp3","小田急相模原":"odakyu/27.mp3","相武台前":"odakyu/28.mp3","座間":"odakyu/29.mp3","海老名":"odakyu/30.mp3","厚木":"odakyu/31.mp3","本厚木":"odakyu/32.mp3","東林間":"odakyu/33.mp3","中央林間":"odakyu/34.mp3","南林間":"odakyu/35.mp3","鶴間":"odakyu/36.mp3","大和":"odakyu/37.mp3","桜ヶ丘":"odakyu/38.mp3","高座渋谷":"odakyu/39.mp3","長後":"odakyu/40.mp3","湘南台":"odakyu/41.mp3","六会日大前":"odakyu/42.mp3","善行":"odakyu/43.mp3","藤沢本町":"odakyu/44.mp3","藤沢":"odakyu/45.mp3","本鵠沼":"odakyu/46.mp3","鵠沼海岸":"odakyu/47.mp3","片瀬江ノ島":"odakyu/48.mp3","五月台":"odakyu/49.mp3","栗平":"odakyu/50.mp3","黒川":"odakyu/51.mp3","はるひ野":"odakyu/52.mp3","小田急永山":"odakyu/53.mp3","小田急多摩センター":"odakyu/54.mp3","唐木田":"odakyu/55.mp3"}
 }};

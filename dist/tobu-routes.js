@@ -1,13 +1,13 @@
-import {shimoImaichiBranchData} from './tobu-branch.js?v=147';
-import {applyTobuBve2} from './tobu-bve2.js?v=147';
-import {joinRoutes,sliceRoute} from './service-routes.js?v=147';
+import {shimoImaichiBranchData} from './tobu-branch.js?v=168';
+import {applyTobuBve2} from './tobu-bve2.js?v=168';
+import {joinRoutes,sliceRoute} from './service-routes.js?v=168';
 const cache=new Map();
 let enhanced;
-async function sceneryData(){enhanced??=Promise.all([json('./assets/final/tobu118-natural.json.gz?v=147'),json('./assets/final/tobu118-buildings.json.gz?v=147'),json('./assets/final/tobu118-bve2-profile.json?v=147')]);return enhanced;}
+async function sceneryData(){enhanced??=Promise.all([json('./assets/final/tobu118-natural.json.gz?v=168'),json('./assets/final/tobu118-buildings.json.gz?v=168'),json('./assets/final/tobu118-bve2-profile.json?v=168')]);return enhanced;}
 async function json(url){const response=await fetch(url);if(!response.ok)throw Error(`東武路線データを読み込めません: ${url}`);const bytes=new Uint8Array(await response.arrayBuffer());return bytes[0]===31&&bytes[1]===139?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(bytes));}
 export async function loadTobuRouteParts(){
  const [natural,buildings,bve]=await sceneryData();
- const entries=await Promise.all(['tobu-skytree','tobu-nikko','tobu-kinugawa','aizu'].map(async id=>{if(!cache.has(id))cache.set(id,(async()=>{const route=await json(`./assets/final/${id}-route.json?v=147`),geo=await json(`./assets/final/${id}-geography.json.gz?v=147`),mapped=buildings.routes[id];return applyTobuBve2({...route,roads:geo.roads,naturalFeatures:natural.routes[id],mappedBuildings:mapped.mappedBuildings,mappedBuildingSource:buildings.source,mappedBuildingBuffer:mapped.bufferM,roadAsset:undefined},bve);})());return [id,await cache.get(id)];}));return {...Object.fromEntries(entries),yaganNatural:natural.routes.yagan,bve2Profile:bve};
+ const entries=await Promise.all(['tobu-skytree','tobu-nikko','tobu-kinugawa','aizu'].map(async id=>{if(!cache.has(id))cache.set(id,(async()=>{const route=await json(`./assets/final/${id}-route.json?v=168`),geo=await json(`./assets/final/${id}-geography.json.gz?v=168`),mapped=buildings.routes[id];return applyTobuBve2({...route,roads:geo.roads,naturalFeatures:natural.routes[id],mappedBuildings:mapped.mappedBuildings,mappedBuildingSource:buildings.source,mappedBuildingBuffer:mapped.bufferM,roadAsset:undefined},bve);})());return [id,await cache.get(id)];}));return {...Object.fromEntries(entries),yaganNatural:natural.routes.yagan,bve2Profile:bve};
 }
 export function assembleTobuRoutes(parts,yagan){
  if(parts.yaganNatural)yagan.naturalFeatures=parts.yaganNatural;

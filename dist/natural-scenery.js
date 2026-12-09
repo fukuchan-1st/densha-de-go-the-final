@@ -1,10 +1,49 @@
-import * as T from './assets/vendor/three.module.js?v=147';
-import {naturalHeight,pointInArea,segmentDistance,terrainRowAt} from './natural-data.js?v=147';
-import {interpolateKnots} from './track-layout.js?v=147';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {naturalHeight,pointInArea,segmentDistance,terrainRowAt} from './natural-data.js?v=168';
+import {interpolateKnots} from './track-layout.js?v=168';
+import {terrainShade} from './terrain-materials.js?v=168';
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const rings=f=>Array.isArray(f.points?.[0]?.[0])?f.points:[f.points??[]];
 const covers=(f,x,z)=>{const r=rings(f);return r[0].length>=3&&pointInArea(x,z,r[0])&&!r.slice(1).some(h=>pointInArea(x,z,h));};
 const near=(f,a,b)=>f.sStart<=b+200&&f.sEnd>=a-200;
+
+export function odakyuTerrainHeight(world,s,offset,position,tracks){
+ const frameY=position.y;
+ const bridge=(world.route.structures??[]).some(r=>r.kind==='bridge'&&r.sEnd-r.sStart>=20&&s>=r.sStart&&s<=r.sEnd);
+ let height=world.roadScenery.separation.terrainCeiling(position.x,position.z,frameY-.34);
+ for(const rail of tracks){
+  if(s<rail.start||s>rail.end)continue;
+  const distance=Math.abs(offset-rail.offset(s));
+  if(distance>=16)continue;
+  const level=rail.heightKnots?.length?interpolateKnots(rail.heightKnots,s):rail.height??0;
+  const floor=frameY+world.deckHeight(s)+level-(bridge?3.5:.55);
+  height=Math.min(height,floor+(frameY-.34-floor)*smooth((distance-5)/11));
+ }
+ return height;
+}
+
+export function addOdakyuTerrain(world,group,start,end,tracks){
+ const offsets=[-130,-85,-50,-34,-26,-20,-15,-10,-5,0,5,10,15,20,26,34,50,85,130];
+ const pos=[],idx=[],uv=[],colors=[],width=offsets.length;
+ for(let s=start;;s=Math.min(s+5,end)){
+  const {p,right}=world.frame(s);
+  for(const offset of offsets){
+   const vertex=p.clone().addScaledVector(right,offset),i=pos.length/3;
+   vertex.y=odakyuTerrainHeight(world,s,offset,vertex,tracks);
+   pos.push(vertex.x,vertex.y,vertex.z);uv.push(vertex.x/7,vertex.z/7);
+   const shade=terrainShade(vertex.x,vertex.z);colors.push(shade,shade,shade);
+   if(i>=width&&i%width)idx.push(i-width-1,i-width,i-1,i-width,i,i-1);
+  }
+  if(s===end)break;
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geometry.setIndex(idx);geometry.computeVertexNormals();
+ const ground=new T.Mesh(geometry,world.mat('#9a9d93'));
+ ground.name='Odakyu corridor ground';group.add(ground);
+}
 export function groundAt(world,s,x,z){
  const frame=world.frame(s),offset=(x-frame.p.x)*frame.right.x+(-z-frame.p.z)*frame.right.z;
  const raw=naturalHeight(world.route,s,offset)??frame.p.y,h=world.route.bveGroundClearance?.length?interpolateKnots(world.route.bveGroundClearance,s):0;return h>1?Math.min(raw,raw+(frame.p.y-h-raw)*(1-smooth((Math.abs(offset)-35)/85))):raw;

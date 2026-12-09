@@ -1,11 +1,11 @@
-import {StationLighting} from './station-lighting.js?v=147';
-import {TunnelExitLight} from './tunnel-exit-light.js?v=147';
-import {WeatherScene} from './weather-scene.js?v=147';
-import {weatherType} from './weather.js?v=147';
-import {TrainWindowEnvironment,updateTrainWindowLighting} from './train-window-reflections.js?v=147';
-import {tunnelAdaptation} from './tunnel-effects.js?v=147';
-import * as T from './assets/vendor/three.module.js?v=147';
-import {graphicsProfile,HighQualityRenderer} from './graphics-quality.js?v=147';
+import {StationLighting} from './station-lighting.js?v=168';
+import {TunnelExitLight} from './tunnel-exit-light.js?v=168';
+import {WeatherScene} from './weather-scene.js?v=168';
+import {weatherType} from './weather.js?v=168';
+import {TrainWindowEnvironment,updateTrainWindowLighting} from './train-window-reflections.js?v=168';
+import {tunnelAdaptation} from './tunnel-effects.js?v=168';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {graphicsProfile,HighQualityRenderer} from './graphics-quality.js?v=168';
 export function lightingProfile(quality='standard',night=false){
  const simple=quality==='light';return {simple,shadows:!simple&&!night,clouds:!simple,sky:night?.25:simple?1.3:.82,sun:night?.06:simple?1.8:3.1,exposure:night?1.02:1.04};
 }
@@ -35,6 +35,7 @@ const hash=(x,z)=>{let n=Math.imul(x+93,374761393)^Math.imul(z+51,668265263);n=M
 export class SceneAtmosphere{
  constructor(world){
   this.world=world;this.sun=world.sun;this.sky=world.sky??world.skyLight;this.elapsed=0;this.cover=0;this.shadowClock=0;
+  this.stationLighting=new StationLighting(world);
   this.sun.shadow.mapSize.set(2048,2048);Object.assign(this.sun.shadow.camera,{left:-180,right:180,top:180,bottom:-180,near:1,far:900});this.sun.shadow.camera.updateProjectionMatrix();this.sun.shadow.bias=-.00016;this.sun.shadow.normalBias=.065;this.sun.shadow.radius=3;
   world.scene.add(this.sun.target);world.renderer.shadowMap.type=T.PCFSoftShadowMap;world.renderer.shadowMap.autoUpdate=false;world.renderer.toneMapping=T.ACESFilmicToneMapping;
   if(!world.headlight){world.headlight=new T.SpotLight('#fff1d1',0,110,.4,.8,1.6);world.headlight.position.set(0,-.8,-.4);world.headlight.target.position.set(0,-1.6,-35);world.camera.add(world.headlight,world.headlight.target);if(!world.camera.parent)world.scene.add(world.camera);}
@@ -98,7 +99,7 @@ export class SceneAtmosphere{
   if(wet){this.sun.intensity*=.22;this.sky.intensity*=.82;this.sunSprite.visible=false;const grey=new T.Color('#101820').lerp(new T.Color('#7d8892'),solar.daylight);world.scene.background.lerp(grey,1-inside);world.scene.fog?.color.lerp(grey,.9*(1-inside));this.sky.color.lerp(new T.Color('#96a0a8'),.85);if(this.cloudMaterial){this.cloudMaterial.color.copy(grey);this.cloudMaterial.opacity=.98;}}
   this.weatherScene??=new WeatherScene(world);this.weatherScene.update(dt,{type:world.weather,tunnel:inside,daylight:solar.daylight,s});
   this.exitLight??=new TunnelExitLight(world);this.exitLight.update(s,solar.daylight);
-  this.stationLighting??=new StationLighting(world);this.stationLighting.update(s,solar.daylight);
+  this.stationLighting.update(world.camera.position,solar.daylight);
   followSunShadow(this.sun,point,solar.direction);
   this.shadowClock+=dt;if(profile.shadows&&(moving||this.shadowClock>.12||!this.lastShadowPosition||point.distanceTo(this.lastShadowPosition)>3||Math.abs(time-(this.lastShadowTime??time))>1)){
    world.renderer.shadowMap.needsUpdate=true;this.shadowClock=0;this.lastShadowPosition=point.clone();this.lastShadowTime=time;

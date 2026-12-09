@@ -8,3 +8,12 @@ test('station teleport changes the external camera immediately rather than trave
 
 test('tunnel framing begins before entry and fully returns to normal after the exit',async()=>{const {tunnelCameraWeight}=await import('../dist/outer-camera.js');const t=[{sStart:100,sEnd:300}];assert.equal(tunnelCameraWeight(-100,t),0);assert.ok(tunnelCameraWeight(0,t)>0);assert.equal(tunnelCameraWeight(100,t),1);assert.equal(tunnelCameraWeight(300,t),1);assert.ok(tunnelCameraWeight(400,t)<1);assert.equal(tunnelCameraWeight(480,t),0);});
 test('tunnel approach and exit move continuously and recover the normal camera offset',()=>{const previous=globalThis.performance;let clock=0;globalThis.performance={now:()=>clock};try{const {controller,camera}=setup();controller.world.route={structures:[{kind:'tunnel',sStart:100,sEnd:300}]};let lastX;let largest=0;for(let s=-100;s<=650;s+=.5){clock+=1000/60;controller.update(s);if(lastX!=null)largest=Math.max(largest,Math.abs(camera.position.x-lastX));lastX=camera.position.x;}assert.ok(largest<.4,`camera jumped ${largest} m in one frame`);assert.ok(camera.position.x<-29,'camera should return to the original left view');}finally{globalThis.performance=previous;}});
+
+test('sprite-based signs do not stop the exterior camera during view changes',()=>{
+ const {scene,camera,controller}=setup();
+ const marker=new T.Sprite(new T.SpriteMaterial());
+ marker.raycast=()=>assert.fail('Decorative sprites cannot obstruct the exterior camera');
+ scene.add(marker);
+ controller.update(0);
+ assert.ok(camera.position.toArray().every(Number.isFinite));
+});

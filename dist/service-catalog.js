@@ -1,4 +1,4 @@
-import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=147';
+import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=168';
 const item=(route,vehicle,service,from,to,extra={})=>[route,vehicle,service,{from,to,...extra}];
 const special=['東京','神田','御茶ノ水','四ツ谷','新宿','中野','三鷹','国分寺','立川'];
 export const STOP_PATTERNS={
@@ -19,11 +19,12 @@ export const STOP_PATTERNS={
  'ナイトエクスプレス信州':['新宿','立川','八王子','松本','長野'],
  // 小田急: 準急・快速急行の停車駅(2022年3月改正以降)。
  '小田急準急':['代々木上原','下北沢','経堂','千歳船橋','祖師ヶ谷大蔵','成城学園前','狛江','登戸','向ヶ丘遊園'],
+ '小田急千代田線直通急行':['代々木上原','下北沢','経堂','成城学園前','登戸','向ヶ丘遊園'],
  '小田急快速急行':['新宿','代々木上原','下北沢','登戸','新百合ヶ丘','町田','相模大野','海老名','本厚木','愛甲石田','伊勢原','鶴巻温泉','東海大学前','秦野','渋沢','新松田','開成','小田原'],
  '小田急快速急行江ノ島':['新宿','代々木上原','下北沢','登戸','新百合ヶ丘','町田','相模大野','中央林間','大和','湘南台','藤沢'],
  '長野快速':['上諏訪','下諏訪','岡谷','みどり湖','塩尻','広丘','村井','平田','南松本','松本','田沢','明科','西条','坂北','聖高原','冠着','姨捨','稲荷山','篠ノ井','今井','川中島','安茂里','長野']
 };
-import {TOBU_SCENARIOS} from './tobu-services.js?v=147';
+import {TOBU_SCENARIOS} from './tobu-services.js?v=168';
 const base={
  yamanote:[item('yamanote','e235','普通')],
  chuo:[
@@ -48,7 +49,8 @@ const base={
   item('odakyu-tama','oer3000-1','各駅停車（多摩線）','新百合ヶ丘','唐木田',{pattern:'all',carCount:10,startTime:'10:05:00'}),
   item('odakyu','oer4000','準急','代々木上原','本厚木',{pattern:'小田急準急',beyond:'向ヶ丘遊園',carCount:10,startTime:'15:10:00'}),
   item('odakyu-fujisawa','oer8000','快速急行','新宿','藤沢',{pattern:'小田急快速急行江ノ島',carCount:10,startTime:'09:30:00'}),
-  item('odakyu-express','oer8000','快速急行','新宿','小田原',{pattern:'小田急快速急行',carCount:10,startTime:'10:31:00'})
+  item('odakyu-express','oer8000','快速急行','新宿','小田原',{pattern:'小田急快速急行',carCount:10,startTime:'10:31:00'}),
+  item('odakyu','oer4000','急行（千代田線直通）','代々木上原','向ヶ丘遊園',{pattern:'小田急千代田線直通急行',carCount:10,startTime:'16:18:00'})
  ],
  tsurumi:[item('tsurumi','e131-1000','普通','鶴見','海芝浦',{pattern:'all',carCount:3})],
  tohoku:[item('tohoku','701','普通')],yagan:[item('yagan','6050','普通')],toho:['toho','toho-village','toho-center'].flatMap(id=>['6050','211'].map(v=>item(id,v,'普通',undefined,undefined,{pattern:'all',startTime:'09:00:00'})))
@@ -78,6 +80,15 @@ export const serviceChoices=Object.fromEntries(Object.entries(base).map(([line,e
   item('shonan','e233-3000','快速','大宮','横浜',{pattern:'湘南新宿快速',carCount:15,startTime:'09:00:00'}),
   item('shonan-north','e233-3000','快速','横浜','大宮',{pattern:'湘南新宿快速',carCount:15,startTime:'09:00:00'})
  ]];
+ if(line==='tsurumi'){
+  const [umi]=entries;
+  return [line,[umi,[...umi.slice(0,3),{...umi[3],reverse:true}],
+   item('tsurumi-ogimachi','e131-1000','普通','鶴見','扇町',{pattern:'all',carCount:3}),
+   item('tsurumi-ogimachi-up','e131-1000','普通','扇町','鶴見',{pattern:'all',carCount:3}),
+   item('tsurumi-okawa','e131-1000','普通','鶴見','大川',{pattern:'all',carCount:3}),
+   item('tsurumi-okawa-up','e131-1000','普通','大川','鶴見',{pattern:'all',carCount:3})
+  ]];
+ }
  if(line==='yagan')return [line,TOBU_SCENARIOS.map(s=>s.preserveExistingSchedule?[s.routeId,s.vehicle,s.service,s.number===16?{reverse:true}:{}]:[s.routeId,s.vehicle,s.service,{from:s.start,to:s.end,pattern:'all',carCount:s.carCount,tobuScenario:s.id}])];
  const paired=entries.flatMap(entry=>[entry,[...entry.slice(0,3),{...entry[3],reverse:true,...(line==='tokaido'&&entry[1]==='383'?{night:false,startTime:'08:57:30'}:{})}]]);
  return [line,line==='chuo'?reviseChuo(paired):paired];

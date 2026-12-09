@@ -3,6 +3,7 @@ import argparse
 from bisect import bisect_right
 from collections import defaultdict
 import heapq
+import importlib
 import json
 import math
 from pathlib import Path
@@ -65,14 +66,15 @@ def connected_rail(graph, start, target):
                 heapq.heappush(queue, (next_cost, there))
     raise ValueError(f"No connected rail from OSM stop {start} to {target}")
 
-def route_from_relation(doc, key, relation_id):
+def route_from_relation(doc, key, relation_id, names=None, length_range=(45000,65000), line_name="湘南新宿ライン"):
     members = doc.find(f"./relation[@id='{relation_id}']").findall("member")
     nodes = {node.get("id"): node for node in doc.findall("node")}
     loc = {ref: position(node) for ref, node in nodes.items()}
     ways = {way.get("id"): way for way in doc.findall("way")}
     station_nodes = {tags(nodes[m.get("ref")]).get("name"): m.get("ref")
                      for m in members if m.get("type") == "node" and m.get("role") == "stop"}
-    names = NAMES if key == "shonan" else NAMES[::-1]
+    if names is None:
+        names = NAMES if key == "shonan" else NAMES[::-1]
     stop_ids = [station_nodes[name] for name in names]
     graph, edges = defaultdict(list), {}
     for member in members:
@@ -125,7 +127,7 @@ def route_from_relation(doc, key, relation_id):
             stations.append(dict(name=names[stop_ids.index(ref)], s=round(s,4), x=round(x,4), z=round(z,4),
                                  lat=float(n.get("lat")), lon=float(n.get("lon")), osmStopNodeId=int(ref),
                                  stopPositionQuality="OSM directional stop position"))
-    if [st["name"] for st in stations] != names or not 45000 < s < 65000:
+    if [st["name"] for st in stations] != names or not length_range[0] < s < length_range[1]:
         raise ValueError(f"{key}: unexpected station sequence or length {s:.1f} m")
     length = s
     ends = [b for _, b, _ in runs]
@@ -154,7 +156,7 @@ def route_from_relation(doc, key, relation_id):
             points.append(extra)
     grades = [[s, round((approximate_height(s+10)-approximate_height(s-10))*50,2)]
               for s in range(0, math.ceil(length), 60)]
-    return dict(id=key, name="湘南新宿ライン", direction=f"{names[0]} → {names[-1]}", loop=False,
+    return dict(id=key, name=line_name, direction=f"{names[0]} → {names[-1]}", loop=False,
                 length=round(length,4), stations=stations, points=[[round(v,4) for v in p] for p in points],
                 structures=structures, limits=limits, grades=grades, signals=[], soundEvents=[], rollingNoise=[],
                 projectedOrigin=list(origin), runningWayIds=sorted({edges[a,b][0] for a,b in zip(path,path[1:])}), proceduralBuildings=True, trafficSide="left", leftTrafficVersion=5,
@@ -163,8 +165,9 @@ def route_from_relation(doc, key, relation_id):
                 geometryQuality="OSM directional track and stop positions; approximate vertical profile",
                 sources=[dict(title="OpenStreetMap contributors", url=f"https://www.openstreetmap.org/relation/{relation_id}",
                               license="ODbL-1.0"),
-                         dict(title="JR東日本 湘南新宿ライン時刻表",
-                              url="https://timetables.jreast.co.jp/2612/timetable-v/102d1p.html")])
+                         dict(title=f"JR東日本 {line_name}時刻表",
+                              url="https://timetables.jreast.co.jp/2612/timetable-v/102d1p.html" if line_name=="湘南新宿ライン"
+                                  else "https://timetables.jreast.co.jp/2612/timetable-v/661d1p.html")])
 
 def underground(attrs):
     return (attrs.get("tunnel") not in (None, "no", "building_passage")
@@ -322,6 +325,7 @@ def main():
     origins = {key: dict(projectedOrigin=rt["projectedOrigin"], points=rt["points"]) for key, rt in routes.items()}
     excluded = {ref for route in routes.values() for ref in route.pop("runningWayIds")}
     parallels = parallel_ways(args.cache, excluded)
+    platform_builder = importlib.import_module("rebuild-shonan-platforms")
     for key, other in (("shonan","shonan-north"),("shonan-north","shonan")):
         route = routes[key]
         add_opposing(route, origins[other])
@@ -329,6 +333,7 @@ def main():
         route.pop("projectedOrigin")
         route["sources"].append(dict(title="OSM parallel railway route relations",
             license="ODbL-1.0", relationIds=[id for ids in PARALLEL.values() for id in ids]))
+        platform_builder.apply_platforms(route,args.cache)
         (OUT / f"{key}-route.json").write_text(json.dumps(route, ensure_ascii=False, separators=(",",":"))+"\n", encoding="utf-8")
         print(key, route["length"], len(route["stations"]), len(route["points"]),
               len(route["structures"]), [st["s"] for st in route["stations"]])

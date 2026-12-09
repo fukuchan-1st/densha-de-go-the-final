@@ -1,5 +1,6 @@
-import {fadeCabLight} from './cab-light.js?v=147';
-import {drawCabSheen} from './cab-sheen.js?v=147';
+import {fadeCabLight} from './cab-light.js?v=168';
+import {beginCabDashboard} from './cab-dashboard.js?v=168';
+import {drawCabSheen} from './cab-sheen.js?v=168';
 export function brakeSpriteFrame(notch){return notch<=-9?9:notch===-1?1:notch<0?Math.min(8,-notch):0;}
 export const PANEL_VIEW={x:100,y:90,width:3300,height:1856.25,scale:1600/3300};
 export function panelPoint(x,y){return {x:(x-PANEL_VIEW.x)*PANEL_VIEW.scale,y:(y-PANEL_VIEW.y)*PANEL_VIEW.scale};}
@@ -28,7 +29,7 @@ export class CabPanel {
  }
  render(state,dt,inTunnel=false){
   this.night=fadeCabLight(this.night,inTunnel,dt);const target=state.notch<0?Math.max(0,Math.min(7,-state.notch-1))/7*350:0;this.bc+=(target-this.bc)*Math.min(1,dt*4);this.mr=800-this.bc*.08;
-  const ctx=this.ctx;ctx.clearRect(0,0,1600,900);ctx.save();ctx.scale(PANEL_VIEW.scale,PANEL_VIEW.scale);ctx.translate(-PANEL_VIEW.x,-PANEL_VIEW.y);
+  const ctx=this.ctx;ctx.clearRect(0,0,1600,900);beginCabDashboard(ctx,440);ctx.scale(PANEL_VIEW.scale,PANEL_VIEW.scale);ctx.translate(-PANEL_VIEW.x,-PANEL_VIEW.y);
   for(const t of this.config.backgroundTiles){this.image(t.dayImage,...t.location);if(this.night>.005)this.image(t.nightImage,...t.location,this.night);}
   const elements=this.config.elements.filter(e=>e.useInPrototype&&e.role!=='background-tile').slice().sort((a,b)=>a.layer-b.layer);
   for(const e of elements){this.drawElement(e,state,false);if(e.nightImage)this.drawElement(e,state,true,this.night);}

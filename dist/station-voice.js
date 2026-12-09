@@ -1,4 +1,4 @@
-import {stationVoiceData} from './station-voice-data.js?v=147';
+import {stationVoiceData} from './station-voice-data.js?v=168';
 export function stationCueRefs(line,station,kind,carCount){
  const data=stationVoiceData[line],name=typeof station==='string'?station:station?.name;
  if(!data||!name||!['approach','departure'].includes(kind))return [];
@@ -16,7 +16,7 @@ export function stationCueRefs(line,station,kind,carCount){
 export function tobuDepartureRefs(line,random=Math.random,stationName=null){
  const data=stationVoiceData[line];
  const ref=file=>({entryIndex:'station-voice:'+file,driverVoiceFile:'./assets/final/driver-voice/'+file}),name=stationName&&data?.stations[stationName];
- // 小田急方式「戸閉、点。出発進行。〇〇発車」(駅名の音声がない駅は「〇〇発車」を省く)。
+ // 湘南新宿ライン・鶴見線・小田急線は「戸閉、点。出発進行。〇〇発車」。
  const call=data?.departureCall;if(call)return [call.doors,call.go,...(name?[name,call.depart]:[])].map(ref);
  if(data?.style!=='tobu')return null;
  const t=data.tobu;

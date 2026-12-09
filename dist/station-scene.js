@@ -1,10 +1,10 @@
-import {whiteRailPost,tactileMaterial,platformStripClear} from './platform-details.js?v=147';
-import {createTerrainMaterial} from './terrain-materials.js?v=147';
-import * as T from './assets/vendor/three.module.js?v=147';
-import {interpolateKnots} from './track-layout.js?v=147';
-import {createSurfaceMaterial} from './vegetation.js?v=147';
-import {segmentIntersects} from './structure-ranges.js?v=147';
-import {addStoppingMarker} from './stop-scene.js?v=147';
+import {whiteRailPost,tactileMaterial,platformStripClear} from './platform-details.js?v=168';
+import {createTerrainMaterial} from './terrain-materials.js?v=168';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {interpolateKnots} from './track-layout.js?v=168';
+import {createSurfaceMaterial} from './vegetation.js?v=168';
+import {segmentIntersects} from './structure-ranges.js?v=168';
+import {addStoppingMarker} from './stop-scene.js?v=168';
 export function buildRailways(world){
  const rails=[],railIndices=[],bed=[],bedIndices=[],sleepers=[],supports=[];const layout=world.trackLayout;
  function vertex(target,s,x,y){const f=world.frame(s,x);target.push(f.p.x,f.p.y+y,f.p.z);}
@@ -38,7 +38,18 @@ export function addStations(world){
    surface(p,.98);surface(p,1.002,'left','#d4c46f');surface(p,1.002,'right','#d4c46f');
    for(let s=p.start+2;s<p.end;s+=8){const b=layout.bounds(p,s),len=Math.min(8,p.end-s);if(b.width<.8)continue;world.mesh(.12,.92,len,'#7d827a',s+len/2,b.left+.02,.02);world.mesh(.12,.92,len,'#7d827a',s+len/2,b.right-.02,.02);}
    const roofStart=Math.max(p.start+8,Math.min(st.s-50,p.end-20)-p.roofLength/2),roofEnd=Math.min(p.end-8,roofStart+p.roofLength);
-   for(let s=roofStart;s<roofEnd;s+=10){const b=layout.bounds(p,s),len=Math.min(10,roofEnd-s);if(b.width<1)continue;const width=Math.min(b.width-.35,11);world.mesh(width,.19,len,st.roofColor,s+len/2,b.center,4.1);world.mesh(width,.08,len,'#ced2c9',s+len/2,b.center,4.29);}
+   for(let s=roofStart;s<roofEnd;s+=10){
+    const b=layout.bounds(p,s),len=Math.min(10,roofEnd-s);
+    if(b.width<1)continue;
+    const width=Math.min(b.width-.35,11),center=s+len/2;
+    world.mesh(width,.19,len,st.roofColor,center,b.center,4.1);
+    world.mesh(width,.08,len,'#ced2c9',center,b.center,4.29);
+    if(Math.round((s-roofStart)/10)%2===0){
+     const {p:underside,angle}=world.frame(center,b.center);
+     underside.y+=4.1;
+     world.atmosphere.stationLighting.mount(world.scene,underside,angle);
+    }
+   }
    for(let s=roofStart+5;s<roofEnd;s+=18){const b=layout.bounds(p,s);if(b.width<1.3)continue;whiteRailPost(world,world.scene,s,b.center,.98,3.12);world.mesh(Math.min(b.width-.5,10),.12,.14,'#78847c',s,b.center,3.92);}
    for(let s=p.start+22;s<p.end-8;s+=45){const b=layout.bounds(p,s);if(b.width<1.4)continue;world.mesh(1.3,.11,.45,'#728f80',s,b.center,1.42);for(const dx of[-.45,.45])world.mesh(.08,.45,.1,'#78837b',s,b.center+dx,1.0);}
    for(const s of [roofStart+10,roofEnd-10]){const b=layout.bounds(p,s);if(b.width<1.2)continue;world.sign(st.name,s,b.center,3.52,2.8,.58,true);for(const delta of[-.85,.85])world.mesh(.025,.25,.025,'#aeb3ad',s+delta,b.center,3.81);}

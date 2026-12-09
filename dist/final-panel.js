@@ -1,6 +1,13 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=147';
-import {drawCabSheen} from './cab-sheen.js?v=147';
-import {loadPanelImage} from './panel-image.js?v=147';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=168';
+import {beginCabDashboard} from './cab-dashboard.js?v=168';
+import {drawCabSheen} from './cab-sheen.js?v=168';
+import {loadPanelImage} from './panel-image.js?v=168';
+const cabComposition={
+ mei1200:{crop:{x:120,y:0,width:3640,height:2047.5},dashboardY:1132,viewOrigin:{x:800,y:302}},
+ // 315系・211系5000番台: 窓まわりも含めた一枚絵の運転台。消失点はBVEの[This] Originから求める(手で動かすと景色と窓がずれる)。
+ '315':{crop:{x:0,y:484,width:2048,height:1152},fullImage:true},
+ '211-5000':{crop:{x:186,y:500,width:2700,height:1518.75},fullImage:true}
+};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // PNG alpha/tRNS already carries transparency. Black is also real dashboard ink.
 export function panelTransparentColor(element,panel){return element.transparentcolor??panel.this.transparentcolor??null;}
@@ -15,6 +22,7 @@ export function panelSpeedDigit(vehicle,subject,speed){
  const whole=clamp(Math.round(speed),0,199),place=10**(2-position);
  return position<2&&whole<place?null:Math.floor(whole/place)%10;
 }
+export function recipeSpeedDigit(digit,speed){const whole=Math.max(0,Math.round(speed));return digit.blankLeading&&whole<digit.place?null:Math.floor(whole/digit.place)%10;}
 export function pressureSpriteFrame(banks,subject,value){
  const bank=banks?.[subject];if(!bank||!Number.isFinite(value))return null;
  const peers=Object.entries(banks).filter(([,b])=>b.semantic===bank.semantic);
@@ -25,7 +33,14 @@ export function pressureSpriteFrame(banks,subject,value){
  return clamp(Math.round((value-bank.minKpa)/bank.stepKpa),0,Math.round((bank.maxKpa-bank.minKpa)/bank.stepKpa));
 }
 export class LocalCabPanel {
- constructor(canvas,recipe,pack){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.recipe=recipe;this.pack=pack;this.images=new Map();this.bc=0;this.sap=0;this.bp=recipe.playableSpecs.brakeSystem?.brakePipeInitialKpa??490;this.visible=true;this.crop=recipe.panel.crop??PANEL_CROPS[recipe.id];const o=recipe.panel.this.origin;this.viewOrigin={x:(o[0]-this.crop.x)*1600/this.crop.width,y:(o[1]-this.crop.y)*900/this.crop.height};canvas.width=1600;canvas.height=900;}
+ constructor(canvas,recipe,pack){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.recipe=recipe;this.pack=pack;this.images=new Map();this.bc=0;this.sap=0;this.bp=recipe.playableSpecs.brakeSystem?.brakePipeInitialKpa??490;this.visible=true;const composition=cabComposition[recipe.id];this.crop=composition?.crop??recipe.panel.crop??PANEL_CROPS[recipe.id];
+  const o=recipe.panel.this.origin;this.viewOrigin=composition?.viewOrigin??{x:(o[0]-this.crop.x)*1600/this.crop.width,y:(o[1]-this.crop.y)*900/this.crop.height};
+  const scale=900/this.crop.height;
+  const instruments=recipe.panel.elements.filter(e=>['needle','digitalgauge'].includes(e.type)&&e.location&&this.supported(e)&&e.radius*scale<160&&e.location[1]>this.crop.y+this.crop.height*.3);
+  const upperDial=Math.min(...instruments.map(e=>(e.location[1]-e.radius-this.crop.y)*scale-18));
+  this.dashboardTop=composition?.dashboardY!=null?Math.max(0,(composition.dashboardY-this.crop.y)*scale):clamp(upperDial,260,460);
+  this.fullImage=Boolean(composition?.fullImage);
+  canvas.width=1600;canvas.height=900;}
  static async load(canvas,recipe,pack){
   const panel=new LocalCabPanel(canvas,recipe,pack);
   const scale=Math.min(1,1600/panel.crop.width);
@@ -73,12 +88,12 @@ export class LocalCabPanel {
   this.sap+=(sapTarget-this.sap)*response;
   if(brake)this.bp+=((bIndex>r.brakeNotches?0:(brake.brakePipeInitialKpa??490))-this.bp)*response;
   const reservoir=brake?((brake.reservoirLowerKpa??780)+(brake.reservoirUpperKpa??880))/2:820;
-  const seconds=(state.clockStart??8*3600)+(state.elapsed??0),speed=state.speedKmh??(state.v??0)*3.6,values={always:1,doorClosed:!state.doors,speedKmh:speed,mainReservoirKpa:reservoir-this.bc*.08,brakeCylinderKpa:this.bc,brakeStraightAirPipeKpa:this.sap,brakePipeKpa:this.bp,absoluteMotorCurrent:state.notch>0?state.notch*40:0,motorCurrent:state.notch*35,brakeIndex:bIndex,powerIndex:Math.max(0,state.notch),hour:seconds/3600%12,minute:seconds/60%60,second:seconds%60,controlVoltage:100,lineVoltage:1500};ctx.save();ctx.scale(1600/this.crop.width,900/this.crop.height);ctx.translate(-this.crop.x,-this.crop.y);
+  const seconds=(state.clockStart??8*3600)+(state.elapsed??0),speed=state.speedKmh??(state.v??0)*3.6,values={always:1,doorClosed:!state.doors,speedKmh:speed,mainReservoirKpa:reservoir-this.bc*.08,brakeCylinderKpa:this.bc,brakeStraightAirPipeKpa:this.sap,brakePipeKpa:this.bp,absoluteMotorCurrent:state.notch>0?state.notch*40:0,motorCurrent:state.notch*35,brakeIndex:bIndex,powerIndex:Math.max(0,state.notch),hour:seconds/3600%12,minute:seconds/60%60,second:seconds%60,controlVoltage:100,lineVoltage:1500};if(this.fullImage)ctx.save();else beginCabDashboard(ctx,this.dashboardTop);ctx.scale(1600/this.crop.width,900/this.crop.height);ctx.translate(-this.crop.x,-this.crop.y);
   const sideFill=this.recipe.panel.sideFill;if(sideFill){ctx.fillStyle=sideFill.color;ctx.fillRect(this.crop.x,sideFill.top,this.crop.width,Math.max(0,this.crop.y+this.crop.height-sideFill.top));}
   for(const e of this.recipe.panel.elements){if(!this.supported(e))continue;const ref=e.image??e.nightImage,image=ref&&this.images.get(this.key(ref));const nightImage=e.nightImage&&this.images.get(this.key(e.nightImage)),draw=(...args)=>{ctx.drawImage(image.surface,...args);if(nightImage&&e.image&&this.night>0){ctx.save();ctx.globalAlpha=this.night;ctx.drawImage(nightImage.surface,...args);ctx.restore();}};const semantic=this.semantic(e),value=values[semantic],loc=e.location??[0,0];if(e.type==='digitalgauge'){if(!Number.isFinite(value))continue;const a=(e.initialangle-90)*Math.PI/180,b=(localNeedleAngle(e,value)-90)*Math.PI/180;ctx.beginPath();ctx.strokeStyle='#'+(e.color??'dce8db').replace('#','');ctx.lineWidth=6;ctx.arc(loc[0],loc[1],e.radius,a,b);ctx.stroke();continue;}if(!image)continue;if(e.type==='needle'){
     let angle;const calibration=this.recipe.panel.calibratedNeedles?.[e.subject];if(calibration)angle=calibratedSpeedAngle(calibration.angleKnots,speed);else if(['speedGaugeAngleEncoded','speedGaugeAngleEncodedShadow'].includes(semantic))angle=calibratedSpeedAngle(this.recipe.panel.speedGaugeCalibration.angleKnots,speed);else if(Number.isFinite(value))angle=localNeedleAngle(e,value);else continue;
     ctx.save();ctx.translate(...loc);ctx.rotate(angle*Math.PI/180);const factor=e.radius/(e.origin?.[1]||1);ctx.scale(factor,factor);draw(-e.origin[0],-e.origin[1],image.width,image.height);ctx.restore();
-   }else if(e.type==='digitalnumber'){const digit=this.recipe.panel.pressureSprites?.[e.subject]?pressureSpriteFrame(this.recipe.panel.pressureSprites,e.subject,values[semantic]):this.isSpeedDigit(e)?(this.recipe.panel.speedDigits?.[e.subject]?Math.floor(Math.round(speed)/this.recipe.panel.speedDigits[e.subject].place)%10:panelSpeedDigit(this.recipe.id,e.subject,speed)):({mrHundreds:Math.floor(values.mainReservoirKpa/100)%10,mrTens:Math.floor(values.mainReservoirKpa/10)%10,bcHundreds:Math.floor(this.bc/100)%10,bcTens:Math.floor(this.bc/10)%10}[semantic]??value);if(digit===null||!Number.isFinite(digit)||!e.interval)continue;const frame=clamp(Math.floor(digit),0,Math.floor(image.height/e.interval)-1);draw(0,frame*e.interval*image.scaleY,image.surface.width,e.interval*image.scaleY,...loc,image.width,e.interval);
+   }else if(e.type==='digitalnumber'){const digit=this.recipe.panel.pressureSprites?.[e.subject]?pressureSpriteFrame(this.recipe.panel.pressureSprites,e.subject,values[semantic]):this.isSpeedDigit(e)?(this.recipe.panel.speedDigits?.[e.subject]?recipeSpeedDigit(this.recipe.panel.speedDigits[e.subject],speed):panelSpeedDigit(this.recipe.id,e.subject,speed)):({mrHundreds:Math.floor(values.mainReservoirKpa/100)%10,mrTens:Math.floor(values.mainReservoirKpa/10)%10,bcHundreds:Math.floor(this.bc/100)%10,bcTens:Math.floor(this.bc/10)%10}[semantic]??value);if(digit===null||!Number.isFinite(digit)||!e.interval)continue;const frame=clamp(Math.floor(digit),0,Math.floor(image.height/e.interval)-1);draw(0,frame*e.interval*image.scaleY,image.surface.width,e.interval*image.scaleY,...loc,image.width,e.interval);
    }else if(e.type==='background'||value||e.subject==='true')draw(...loc,image.width,image.height);
   }
   if(this.recipe.id==='323'){

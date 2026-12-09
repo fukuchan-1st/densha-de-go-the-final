@@ -4,6 +4,7 @@ import ast
 from bisect import bisect_right
 from collections import defaultdict
 from functools import lru_cache
+from hashlib import sha256
 from importlib.machinery import SourceFileLoader
 import json
 import math
@@ -16,7 +17,7 @@ import subprocess
 helpers = SourceFileLoader("yagan_helpers", str(Path(__file__).with_name("import-yagan-bve.py"))).load_module()
 read, merge, bounds_at, join_platforms = helpers.read, helpers.merge, helpers.bounds_at, helpers.join_platforms
 NUMBER = helpers.NUMBER
-COMMENT = re.compile(r"'[^']*'|(?://|\#)[^\r\n]*")
+COMMENT = re.compile(r"'[^']*'|\"[^\"\r\n]*\"|(?://|\#)[^\r\n]*")
 COMMAND = re.compile(r"(\w+)\s*(?:\[\s*([^\]]*)\s*\])?\s*\.\s*([\w.]+)\s*\((.*)\)\s*$", re.I | re.S)
 OPERATORS = {ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Mod: operator.mod}
 CONFIGS = [
@@ -85,7 +86,8 @@ def key_string(value):
 
 
 class BveMap:
-    def __init__(self, master):
+    def __init__(self, master, optional_includes=()):
+        self.optional_includes = optional_includes
         self.master = master
         self.root = master.parent
         self.values = {"distance": 0, "null": None, "pi": math.pi}
@@ -103,15 +105,31 @@ class BveMap:
     def load(self, path):
         self.files.append(relpath(path, self.root))
         content = read(path).split("\n", 1)[1]
-        content = COMMENT.sub(lambda m: m[0] if m[0].startswith("'") else "", content)
+        def source_statement(match):
+            token = match[0]
+            if token.startswith("'"):
+                return token
+            if token.startswith('"'):
+                command = token[1:-1].strip().removesuffix(";").strip()
+                if COMMAND.fullmatch(command):
+                    return command + ";"
+            return ""
+
+        content = COMMENT.sub(source_statement, content)
         for statement in content.split(";"):
             statement = statement.strip()
-            if not statement:
+            if not statement or statement.lower().startswith("bveex."):
                 continue
             try:
                 include = re.fullmatch(r"include\s*(.+)", statement, re.I | re.S)
                 if include:
-                    self.load(self.path(self.value(include[1])))
+                    filename = self.value(include[1])
+                    if filename.startswith("[[BveEx::"):
+                        continue
+                    dependency = self.path(filename)
+                    if filename.casefold() in self.optional_includes and not dependency.is_file():
+                        continue
+                    self.load(dependency)
                     continue
                 variable = re.fullmatch(r"\$(\w+)\s*=\s*(.+)", statement, re.S)
                 if variable:
@@ -270,8 +288,8 @@ def combine_platforms(platforms):
     return joined
 
 
-def make_route(master, route_id, name):
-    bve = BveMap(master)
+def make_route(master, route_id, name, optional_includes=()):
+    bve = BveMap(master, optional_includes)
     station_table = bve.table("station")
     placements = {key: (s, args[0]) for s, kind, key, method, args in bve.commands
                   if kind == "station" and method == "put"}
@@ -326,10 +344,11 @@ def make_route(master, route_id, name):
     origin_point = positions[origin]
     points = [[round(s - origin, 4), *[round(v - o, 4) for v, o in zip(position, origin_point)]]
               for s, position in positions.items()]
-    point_lookup = {point[0]: point[1:] for point in points}
     for station in stations:
-        station["s"] -= origin
-        station["x"], station["z"], station["height"] = point_lookup[station["s"]]
+        position = positions[station["sourceS"]]
+        station["s"] = round(station["sourceS"] - origin, 4)
+        station["x"], station["z"], station["height"] = [
+            round(value - initial, 4) for value, initial in zip(position, origin_point)]
     for station in signal_boxes:
         station["s"] -= origin
 
@@ -556,9 +575,8 @@ def bundle_audio(route, bve, output):
         path = (bve.lists["sound"].parent / row[1].replace("\\", "/")).resolve()
         if not path.exists():
             continue
-        if not re.fullmatch(r"[\w-]+", key, re.UNICODE):
-            raise ValueError("Unsafe sound output key " + key)
-        destination = directory / f"{key}.mp3"
+        name = key if re.fullmatch(r"[\w-]+", key) else "bve-" + sha256(key.encode()).hexdigest()[:20]
+        destination = directory / f"{name}.mp3"
         if not destination.exists() or destination.stat().st_mtime < path.stat().st_mtime:
             subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path),
                             "-vn", "-codec:a", "libmp3lame", "-q:a", "5", str(destination)], check=True)

@@ -1,7 +1,7 @@
-import {stationPlatforms,platformBoundsAt,stoppingStationSpot} from './station-space.js?v=147';
-import {tunnelFilmingPlan,tunnelRanges,filmingTracks} from './railfan-tunnel.js?v=147';
-import * as T from './assets/vendor/three.module.js?v=147';
-import {crossingCenter} from './crossings.js?v=147';
+import {stationPlatforms,platformBoundsAt,stoppingStationSpot} from './station-space.js?v=168';
+import {tunnelFilmingPlan,tunnelRanges,filmingTracks} from './railfan-tunnel.js?v=168';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {crossingCenter} from './crossings.js?v=168';
 export const RAILFAN_EYE_HEIGHT=1.68;
 export function trainHasCleared(s,spot,length){return s-length>spot+30;}
 export function passbyShake(speed,elapsed,distance=8){if(speed<70/3.6||elapsed<0||elapsed>2.4)return 0;return Math.min(.016,(speed*3.6-55)*.00024)*Math.exp(-elapsed*2.6)*Math.min(1,8/Math.max(4,distance));}
@@ -10,6 +10,54 @@ export function filmingSpots(route){const rows=route.structures??[],stations=rou
  for(const st of stations)if(st.s>60&&st.s<end-40&&!inTunnel(st.s-35))spots.push({s:st.s-35,station:st,kind:'station',name:st.name});
  for(let s=250;s<end;s+=650)if(!inTunnel(s)&&!rows.some(t=>t.kind==='bridge'&&s>=t.sStart&&s<=t.sEnd)&&!spots.some(t=>Math.abs(t.s-s)<180))spots.push({s,kind:'line',name:'沿線'});
  return spots.filter(x=>!inTunnel(x.s)).sort((a,b)=>a.s-b.s);
+}
+
+const isFilmingGround=mesh=>['textured-grass','textured-forest'].includes(mesh.material?.name);
+
+// Build the broad phase once per camera position. Calling Three's recursive
+// raycast for every candidate also tests every instance in the scenery batches.
+export function railfanObstacles(scene,train){
+ const meshes=[],grounds=[];
+ scene.updateMatrixWorld(true);
+ for(const child of scene.children){
+  if(child===train)continue;
+  child.traverseVisible(mesh=>{
+   if(!mesh.isMesh||!mesh.geometry)return;
+   if(isFilmingGround(mesh)){grounds.push(mesh);return;}
+   if(mesh.isInstancedMesh){if(!mesh.count)return;if(!mesh.boundingSphere)mesh.computeBoundingSphere();}
+   else if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
+   const sphere=(mesh.isInstancedMesh?mesh.boundingSphere:mesh.geometry.boundingSphere).clone().applyMatrix4(mesh.matrixWorld);
+   meshes.push({mesh,sphere});
+  });
+ }
+ return {meshes,grounds};
+}
+
+export function railfanSightBlocked(raycaster,obstacles){
+ const ray=raycaster.ray,range=new T.Line3(
+  ray.at(raycaster.near,new T.Vector3()),ray.at(raycaster.far,new T.Vector3()));
+ const closest=new T.Vector3(),instance=new T.Matrix4(),inverse=new T.Matrix4(),localRay=new T.Ray(),hit=new T.Vector3();
+ const misses=sphere=>range.closestPointToPoint(sphere.center,true,closest).distanceToSquared(sphere.center)>sphere.radius*sphere.radius;
+ for(const {mesh,sphere} of obstacles){
+  if(misses(sphere))continue;
+  if(!mesh.isInstancedMesh){
+   if(raycaster.intersectObject(mesh,false).length)return true;
+   continue;
+  }
+  const geometry=mesh.geometry;
+  if(!geometry.boundingBox)geometry.computeBoundingBox();
+  for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,instance);
+   instance.premultiply(mesh.matrixWorld);
+   inverse.copy(instance).invert();
+   localRay.copy(ray).applyMatrix4(inverse);
+   if(!localRay.intersectBox(geometry.boundingBox,hit))continue;
+   hit.applyMatrix4(instance);
+   const distance=ray.origin.distanceTo(hit);
+   if(distance>=raycaster.near&&distance<=raycaster.far)return true;
+  }
+ }
+ return false;
 }
 export class RailfanCamera{
  constructor(world,train,frame){this.world=world;this.train=train;this.frame=frame;this.ray=new T.Raycaster();this.normalNear=world.camera.near;this.spots=filmingSpots(world.route??{stations:world.stations,structures:world.routeStructures?.structures,length:world.length});}
@@ -37,14 +85,14 @@ export class RailfanCamera{
   }
   if(!spot.stopping||!candidates.length)for(const x of[Math.min(...rails)-5.5,Math.max(...rails)+5.5,drive-10,drive+10,drive-14,drive+14])candidates.push({s:spot.s,x,height:0,platform:false});
   const target=this.frame(spot.s-10).p.clone();target.y+=2;
-  world.scene.updateMatrixWorld(true);const obstacles=world.scene.children.filter(x=>x!==this.train&&x!==world.camera&&x.visible),grounds=[];world.scene.traverse(o=>{if(o.isMesh&&['textured-grass','textured-forest'].includes(o.material?.name))grounds.push(o);});
+  const {meshes,grounds}=railfanObstacles(world.scene,this.train);
   let safe=null;
   for(const candidate of candidates){const {x,s:at,height,platform}=candidate;if(filmingTracks(world,at).some(r=>Math.abs(r-x)<(platform?1.8:3.3)))continue;
    const p=world.frame(at,x).p.clone();let floor=p.y+(world.frameIncludesDeck?0:world.deckHeight?.(at)??0)+height;
    if(!platform){this.ray.set(new T.Vector3(p.x,floor+30,p.z),new T.Vector3(0,-1,0));this.ray.near=0;this.ray.far=100;const ground=this.ray.intersectObjects(grounds,false)[0];if(ground)floor=Math.max(floor,ground.point.y);}
    p.y=floor+RAILFAN_EYE_HEIGHT;safe??={p,x,at};
    const delta=target.clone().sub(p);this.ray.set(p,delta.clone().normalize());this.ray.near=.2;this.ray.far=Math.max(.3,delta.length()-.5);
-   if(!this.ray.intersectObjects(obstacles,true).some(h=>!grounds.includes(h.object))){safe={p,x,at};break;}
+   if(!railfanSightBlocked(this.ray,meshes)){safe={p,x,at};break;}
   }
   if(safe){this.position=safe.p;this.spot={...spot,s:safe.at};this.sideDistance=Math.abs(safe.x-drive);}
   else{this.position=world.frame(spot.s,Math.min(...rails)-8).p.clone();this.position.y+=(world.deckHeight?.(spot.s)??0)+RAILFAN_EYE_HEIGHT;this.sideDistance=8;}
