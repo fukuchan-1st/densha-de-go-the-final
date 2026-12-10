@@ -1,44 +1,46 @@
-import {ObasuteScenery,obasuteRegion} from './obasute-scenery.js?v=147';
-import {addMappedBuildings} from './mapped-buildings.js?v=147';
-import {tamaTown} from './tama-scenery.js?v=147';
-import {StationCharacters} from './station-characters.js?v=147';
-import {residentialAllowed} from './yamagata-mountain.js?v=147';
-import {sceneryDensity} from './scenery-profile.js?v=147';
-import {platformExtent} from './station-platform-length.js?v=147';
-import {BasinScenery,addBasinFields} from './basin-scenery.js?v=147';
-import {basinDensity,basinAnchors,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=147';
-import {TohoLandmarks} from './toho-landmarks.js?v=147';
-import {isToho,villageAt,woodMaterial,addTohoHouses} from './toho-scenery.js?v=147';
-import {filmingChunkIndices} from './railfan-tunnel.js?v=147';
-import {chuoScenery,mountainArea} from './geographic-sections.js?v=147';
-import {prepareUrbanViaduct,railDeckSpans} from './urban-viaduct.js?v=147';
-import {RoadScenery} from './road-scenery.js?v=147';
-import {BallastDetail} from './ballast-detail.js?v=147';
-import {whiteRailPost,tactileMaterial,safePlatformBounds,platformStripClear} from './platform-details.js?v=147';
-import {LevelCrossings} from './crossings.js?v=147';
-import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,buildingVariant,buildingPalette} from './terrain-materials.js?v=147';
-import {SceneAtmosphere} from './scene-atmosphere.js?v=147';
-import {RealTrees,treeVariant} from './real-trees.js?v=147';
-import {PlayerTrain} from './player-train.js?v=147';
-import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=147';
-import {prepareLeftTraffic} from './route-traffic.js?v=147';
-import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=147';
-import {sampleRouteCurve} from './route-curve.js?v=147';
-import {prepareTurnoutLayout} from './turnout-layout.js?v=147';
-import {addTurnouts} from './turnout-scene.js?v=147';
-import {OpposingTrains} from './opposing-trains.js?v=147';
-import * as T from './assets/vendor/three.module.js?v=147';
-import {CabSuspension} from './cab-motion.js?v=147';
-import {addTrackSignal} from './track-signal.js?v=147';
-import {addStoppingMarker} from './stop-scene.js?v=147';
-import {interpolateKnots} from './track-layout.js?v=147';
-import {addYaganHillsides,addYaganTunnel} from './yagan-scenery.js?v=147';
-import {NaturalScenery,groundAt} from './natural-scenery.js?v=147';
+import {ObasuteScenery,obasuteRegion} from './obasute-scenery.js?v=168';
+import {addMappedBuildings} from './mapped-buildings.js?v=168';
+import {tamaTown} from './tama-scenery.js?v=168';
+import {StationCharacters} from './station-characters.js?v=168';
+import {residentialAllowed} from './yamagata-mountain.js?v=168';
+import {sceneryDensity} from './scenery-profile.js?v=168';
+import {platformExtent} from './station-platform-length.js?v=168';
+import {BasinScenery,addBasinFields} from './basin-scenery.js?v=168';
+import {basinDensity,basinAnchors,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=168';
+import {TohoLandmarks} from './toho-landmarks.js?v=168';
+import {isToho,villageAt,woodMaterial,addTohoHouses} from './toho-scenery.js?v=168';
+import {filmingChunkIndices} from './railfan-tunnel.js?v=168';
+import {chuoScenery,mountainArea} from './geographic-sections.js?v=168';
+import {prepareUrbanViaduct,railDeckSpans} from './urban-viaduct.js?v=168';
+import {RoadScenery} from './road-scenery.js?v=168';
+import {BallastDetail} from './ballast-detail.js?v=168';
+import {whiteRailPost,tactileMaterial,safePlatformBounds,platformStripClear} from './platform-details.js?v=168';
+import {LevelCrossings} from './crossings.js?v=168';
+import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,buildingVariant,buildingPalette} from './terrain-materials.js?v=168';
+import {SceneAtmosphere} from './scene-atmosphere.js?v=168';
+import {RealTrees,treeVariant} from './real-trees.js?v=168';
+import {PlayerTrain} from './player-train.js?v=168';
+import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=168';
+import {prepareLeftTraffic} from './route-traffic.js?v=168';
+import {prepareOdakyuViaduct} from './odakyu-layout.js?v=168';
+import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=168';
+import {sampleRouteCurve} from './route-curve.js?v=168';
+import {prepareTurnoutLayout} from './turnout-layout.js?v=168';
+import {addTurnouts} from './turnout-scene.js?v=168';
+import {OpposingTrains} from './opposing-trains.js?v=168';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {CabSuspension} from './cab-motion.js?v=168';
+import {addTrackSignal} from './track-signal.js?v=168';
+import {addStoppingMarker} from './stop-scene.js?v=168';
+import {interpolateKnots} from './track-layout.js?v=168';
+import {addYaganHillsides,addYaganTunnel} from './yagan-scenery.js?v=168';
+import {NaturalScenery,groundAt,addOdakyuTerrain} from './natural-scenery.js?v=168';
 const clamp=T.MathUtils.clamp;
 // Original streamed scenery. Track coordinates come from the route JSON; buildings and platforms are approximate.
 export class FinalWorld {
  constructor(container,route,{quality='standard',drawDistance=1500}={}){
   route=prepareUrbanViaduct(prepareLeftTraffic(prepareCorridorScenery(route)));
+  if(route.line==='odakyu')route=prepareOdakyuViaduct(route);
   this.quality=quality;this.route=route;this.sceneryStations=(route.sceneryStations??route.stations).filter(st=>!st.displayOnly);this.points=route.points;this.length=route.stations.at(-1).s;this.chunks=new Map();this.suspension=new CabSuspension();this.materials=new Map();this.rural=['tohoku','yamagata','toho','toho-village','toho-center','tatsuno','tatsuno-nagano','yagan','shinonoi','oito','chuo-shinshu','chuo-kofu','chuo-system','ome','itsukaichi','chuo-itsukaichi','ome-okutama','chuo-ome','chuo-oito','suwa-nagano','chuo-extended','shinonoi-extended','chuo'].includes(route.id)||!!route.naturalFeatures;
   this.chuoCorridor=['chuo','chuo-extended','chuo-ome','chuo-oito'].includes(route.id);
   this.mountainStart=this.chuoCorridor?(this.sceneryStations.find(st=>st.name==='高尾')?.s??Infinity):-Infinity;
@@ -93,7 +95,7 @@ export class FinalWorld {
  curvature(s){const a=this.driveFrame(s-20).dir.setY(0).normalize(),b=this.driveFrame(s+20).dir.setY(0).normalize();return Math.atan2(a.x*b.z-a.z*b.x,a.dot(b))/40;}
  grade(s){return clamp((this.drivePoint(s+10).y-this.drivePoint(s-10).y)/20*1000,-40,40);}
  structureAt(s,kind){return this.route.structures?.find(item=>(!kind||item.kind===kind)&&s>=item.sStart&&s<=item.sEnd);}
- sceneryTypeAt(s){if(tamaTown(this.route,s)?.weight>.4)return 'suburban';if(isToho(this.route))return villageAt(this.route,s)?'suburban':'mountain';const density=sceneryDensity(this.route,s);if(density.source==='osm-600m'||Number.isFinite(density.urban))return density.building>=70?'city':density.forest>.45&&density.green>55?'mountain':'suburban';if(['itsukaichi','chuo-itsukaichi'].includes(this.route.id)){const end=this.sceneryStations.find(st=>st.name==='武蔵増戸')?.s??this.length;return this.route.reverseDirection?(s>end?'suburban':'mountain'):(s<end?'suburban':'mountain');}const chuo=chuoScenery(this.route,s);if(chuo)return chuo;const corridor=corridorSceneryType(this.route,s);if(corridor)return corridor;if(this.chuoCorridor)return s<this.cityEnd?'city':s<this.mountainStart?'suburban':'mountain';return this.rural?'mountain':(['yamanote','osaka'].includes(this.route.id)||this.stationNear(s).d<900?'city':'suburban');}
+ sceneryTypeAt(s){if(this.route.sceneryRegion==='urban')return 'city';if(this.route.sceneryRegion==='kiso'){const at=name=>this.sceneryStations.find(st=>st.name===name)?.s??Infinity;return s>=at('多治見')||s<16000?'city':this.stationNear(s).d<500?'suburban':'mountain';}if(tamaTown(this.route,s)?.weight>.4)return 'suburban';if(isToho(this.route))return villageAt(this.route,s)?'suburban':'mountain';const density=sceneryDensity(this.route,s);if(density.source==='osm-600m'||Number.isFinite(density.urban))return density.building>=70?'city':density.forest>.45&&density.green>55?'mountain':'suburban';if(['itsukaichi','chuo-itsukaichi'].includes(this.route.id)){const end=this.sceneryStations.find(st=>st.name==='武蔵増戸')?.s??this.length;return this.route.reverseDirection?(s>end?'suburban':'mountain'):(s<end?'suburban':'mountain');}const chuo=chuoScenery(this.route,s);if(chuo)return chuo;const corridor=corridorSceneryType(this.route,s);if(corridor)return corridor;if(this.chuoCorridor)return s<this.cityEnd?'city':s<this.mountainStart?'suburban':'mountain';return this.rural?'mountain':(['yamanote','osaka'].includes(this.route.id)||this.stationNear(s).d<900?'city':'suburban');}
  stationNear(s){let nearest=null,d=Infinity;for(const st of this.sceneryStations??this.route.stations){const dd=Math.abs(st.s-s);if(dd<d){nearest=st;d=dd;}}return {st:nearest,d};}
  platformLength(){return clamp((this.route.carCount??10)*20+20,180,280);}
  oppositeOffset(s){
@@ -133,7 +135,9 @@ export class FinalWorld {
   const from=Math.max(start,st.s+platformFrom);
   const to=Math.min(end,st.s+platformTo);
   if(to<=from)return;
-  const sameLevel=tracks.filter(t=>Math.abs((t.height??0)-(platform.height??0))<.3).map(t=>({...t,height:0}));
+  const sameLevel=platform.osmPlatformWayId||this.route.line==='odakyu'
+   ?tracks.map(t=>({...t,platformHeightAt:s=>(t.heightKnots?.length?interpolateKnots(t.heightKnots,s):t.height??0)-(platform.height??0)}))
+   :tracks.filter(t=>Math.abs((t.height??0)-(platform.height??0))<.3).map(t=>({...t,height:0}));
   const bounds=s=>this.platformBounds(st,{...platform,height:0},s,sameLevel);
   const level=s=>(platform.height??0)+this.deckHeight(s);
   const center=s=>{const [l,r]=bounds(s);return (l+r)/2;};
@@ -148,10 +152,18 @@ export class FinalWorld {
     if(width(s)>.65)this.cube(group,s,bounds(s)[edge]+inset/3,level(s),.1,1,d,'#7d837c');
    }
   }
-  const roofFrom=Math.max(from,st.s+(platform.roof?.[0]??-123));
-  const roofTo=Math.min(to,st.s+(platform.roof?.[1]??8));
+  const roofStart=st.s+Math.max(platformFrom,platform.roof?.[0]??-123);
+  const roofEnd=st.s+Math.min(platformTo,platform.roof?.[1]??8);
+  const roofFrom=Math.max(from,roofStart),roofTo=Math.min(to,roofEnd);
   if(roofTo>roofFrom){
-   this.ribbon(group,roofFrom,roofTo,center,s=>Math.max(0,Math.min(width(s)-.35,10)),s=>level(s)+4.4,'#677778',4);
+   const roofHeight=s=>level(s)+4.4;
+   this.ribbon(group,roofFrom,roofTo,center,s=>Math.max(0,Math.min(width(s)-.35,10)),roofHeight,'#677778',4);
+   for(let s=roofStart+Math.min(8,(roofEnd-roofStart)/2);s<roofEnd-1;s+=24){
+    if(s<roofFrom||s>=roofTo||width(s)<1.2)continue;
+    const {p,angle}=this.frame(s,center(s));
+    p.y+=roofHeight(s);
+    this.atmosphere.stationLighting.mount(group,p,angle);
+   }
    for(let s=st.s-107;s<roofTo;s+=16){
     if(s>=roofFrom&&width(s)>1.2)whiteRailPost(this,group,s,center(s),level(s)+1);
    }
@@ -178,7 +190,8 @@ export class FinalWorld {
  }
  buildChunk(index){const group=new T.Group(),start=Math.max(-300,index*500),end=Math.min(this.length+300,(index+1)*500);if(end<=start)return group;this.roadScenery.prepareProfiles(Math.floor((start+end)/480));
   this.natural.add(group,start,end);
-  if(!this.natural.enabled){const finish=end;for(let a=start;a<finish;a+=50){const b=Math.min(finish,a+50),kind=this.sceneryTypeAt((a+b)/2);if(!obasuteRegion(this.route,(a+b)/2)&&basinTerrainAt(this.route,(a+b)/2))this.ribbon(group,a,b,0,2200,-.8,'#869177',10);if(!obasuteRegion(this.route,(a+b)/2))this.ribbon(group,a,b,0,260,-.2,kind==='mountain'?'#869177':'#9a9d93',10);}}
+  const odakyu=this.route.line==='odakyu';
+  if(!this.natural.enabled&&!odakyu){const finish=end;for(let a=start;a<finish;a+=50){const b=Math.min(finish,a+50),kind=this.sceneryTypeAt((a+b)/2);if(!obasuteRegion(this.route,(a+b)/2)&&basinTerrainAt(this.route,(a+b)/2))this.ribbon(group,a,b,0,2200,-.8,'#869177',10);if(!obasuteRegion(this.route,(a+b)/2))this.ribbon(group,a,b,0,260,-.2,kind==='mountain'?'#869177':'#9a9d93',10);}}
   let tracks=[{start,end,offset:s=>this.driveOffset(s)}];
   const nearby=(this.sceneryStations??this.route.stations).filter(st=>st.s+360>=start&&st.s-420<=end);
   if(this.route.neighborTracks){
@@ -189,6 +202,7 @@ export class FinalWorld {
   }else{
    tracks.push({start,end,offset:s=>this.oppositeOffset(s)});
   }
+  if(odakyu&&!this.natural.enabled)addOdakyuTerrain(this,group,start,end,tracks);
   if(this.obasute.info){const lo=this.obasute.info.s-1040,hi=this.obasute.info.s+1040;tracks=tracks.flatMap(t=>[{...t,end:Math.min(t.end,lo)},{...t,start:Math.max(t.start,hi)}].filter(t=>t.end>t.start));}
   const trackEnvelope=s=>{
    const offsets=tracks.filter(rail=>s>=rail.start&&s<=rail.end).map(rail=>rail.offset(s));
@@ -224,9 +238,11 @@ export class FinalWorld {
    const {start:a,end:b,offset,height=0,heightKnots}=rail;
 
    const level=s=>this.deckHeight(s)+(heightKnots?.length?interpolateKnots(heightKnots,s):height);
-   this.ribbon(group,a,b,offset,3.15,s=>level(s)+.02,'#74746b');
-   for(const dx of[-(this.route.gaugeM??1.067)/2,(this.route.gaugeM??1.067)/2])this.ribbon(group,a,b,s=>offset(s)+dx,.07,s=>level(s)+.19,'#b7c3c3',2);
-   for(let s=Math.ceil(a/1.1)*1.1;s<b;s+=1.1)ties.push({s,x:offset(s),y:level(s)+.06,w:this.route.gaugeM===1.435?2.4:2.05,h:.1,d:.18});
+   const shared=s=>odakyu&&rail!==tracks[0]&&Math.abs(offset(s)-this.driveOffset(s))<.16&&Math.abs(level(s)-this.deckHeight(s))<.08;
+   const draw=(s,e)=>!shared(s)||!shared(e);
+   this.ribbon(group,a,b,offset,3.15,s=>level(s)+.02,'#74746b',5,draw);
+   for(const dx of[-(this.route.gaugeM??1.067)/2,(this.route.gaugeM??1.067)/2])this.ribbon(group,a,b,s=>offset(s)+dx,.07,s=>level(s)+.19,'#b7c3c3',2,draw);
+   for(let s=Math.ceil(a/1.1)*1.1;s<b;s+=1.1)if(!shared(s))ties.push({s,x:offset(s),y:level(s)+.06,w:this.route.gaugeM===1.435?2.4:2.05,h:.1,d:.18});
    if(height>0){
     for(let s=a;s<b;s+=10){
      const d=Math.min(10,b-s),mid=s+d/2;
@@ -340,7 +356,7 @@ export class FinalWorld {
   this.landmarks?.add(group,start,end,trackEnvelope,random);addTurnouts(this,group,this.turnouts,this.railTracks,start,end);
   for(const c of this.route.structures??[])if(c.kind==='crossing'&&(c.sOrigin??c.sStart)>=start&&(c.sOrigin??c.sStart)<end)this.crossings.add(group,c);this.atmosphere.prepare(group);this.scene.add(group);return group;
  }
- disposeChunk(group){this.natural.release(group);this.crossings.release(group);this.trees.release(group);this.scene.remove(group);const cached=new Set(this.materials.values());group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.sharedDistrictResource)return;if(o.geometry&&o.geometry!==this.box&&o.geometry!==this.platformRailGeometry&&o.geometry!==this.pine&&o.geometry!==this.canopy&&o.geometry!==this.houseRoof)o.geometry.dispose();if(o.material?.map&&!cached.has(o.material)){o.material.map.dispose();o.material.dispose();}else if(o.userData.disposeWithChunk&&!cached.has(o.material))o.material.dispose();});}
+ disposeChunk(group){this.atmosphere.stationLighting.release(group);this.natural.release(group);this.crossings.release(group);this.trees.release(group);this.scene.remove(group);const cached=new Set(this.materials.values());group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.userData.sharedDistrictResource)return;if(o.geometry&&o.geometry!==this.box&&o.geometry!==this.platformRailGeometry&&o.geometry!==this.pine&&o.geometry!==this.canopy&&o.geometry!==this.houseRoof)o.geometry.dispose();if(o.material?.map&&!cached.has(o.material)){o.material.map.dispose();o.material.dispose();}else if(o.userData.disposeWithChunk&&!cached.has(o.material))o.material.dispose();});}
  setPlayerTrain(id,count){this.playerTrain?.dispose();this.playerTrain=new PlayerTrain(this,id,count);}
  setCabView(origin){this.viewOrigin=origin;this.currentView=undefined;}
  refreshScenery(){for(const g of this.chunks.values())this.disposeChunk(g);this.chunks.clear();}

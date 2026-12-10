@@ -1,5 +1,5 @@
-import * as T from './assets/vendor/three.module.js?v=147';
-import {obasuteInfo,obasuteServing,obasuteActive} from './obasute-operations.js?v=147';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {obasuteInfo,obasuteServing,obasuteActive} from './obasute-operations.js?v=168';
 const clamp=T.MathUtils.clamp;
 let pending;
 export function obasuteRegion(route,s,margin=2100){const info=obasuteInfo(route);return !!info&&Math.abs(s-info.s)<margin;}
@@ -9,7 +9,7 @@ export function demHeight(grid,lon,lat){const x=clamp(((lon-grid.lon)*111320*Mat
 export class ObasuteScenery{
  constructor(world){this.world=world;this.info=obasuteInfo(world.route);this.group=new T.Group();this.group.visible=false;this.materials=[];this.geometries=[];this.ready=this.info?this.load():Promise.resolve();}
  async load(){
-  pending??=fetch('./assets/obasute112.json.gz?v=147').then(async r=>{if(!r.ok)throw Error('姨捨の地形を読み込めません');const bytes=new Uint8Array(await r.arrayBuffer());return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();}).catch(e=>{pending=null;throw e;});
+  pending??=fetch('./assets/obasute112.json.gz?v=168').then(async r=>{if(!r.ok)throw Error('姨捨の地形を読み込めません');const bytes=new Uint8Array(await r.arrayBuffer());return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();}).catch(e=>{pending=null;throw e;});
   const data=await pending;if(this.disposed)return;this.data=data;const w=this.world,{s,sign}=this.info;
   this.axis=new T.Vector2(...data.axis);this.eastScale=111320*Math.cos(data.origin[1]*Math.PI/180);
   this.network=new Map(data.network.map(r=>[r.id,r.points.map(([e,n])=>[e*this.axis.x+n*this.axis.y,e*this.axis.y-n*this.axis.x]).sort((a,b)=>a[0]-b[0])]));
@@ -70,7 +70,15 @@ export class ObasuteScenery{
  buildDetails(){const ties=[],poles=[],roof=[],posts=[],foundations=[],wire=[],angle=Math.atan2(this.north.x,this.north.z),paths=[this.main,this.downHead,this.upHead];
   for(const path of paths){const from=path===this.main?-1040:-800,to=path===this.main?1040:110;for(let u=from;u<to;u+=1.15){if(path!==this.main&&u< -450&&path===this.upHead)continue;ties.push({p:this.position(u,path).add(new T.Vector3(0,.06,0)),w:2.05,h:.09,d:.18,angle});}
    for(let u=from+12;u<to;u+=42){if(path===this.upHead)continue;const p=this.position(u,path),q=p.clone().addScaledVector(this.right,3.2);poles.push({p:q,w:.16,h:6.6,d:.16,angle});poles.push({p:q.clone().add(new T.Vector3(0,6.4,0)).addScaledVector(this.right,-1.7),w:3.5,h:.12,d:.12,angle});const next=this.position(Math.min(u+42,to),path);wire.push(p.x,p.y+5,p.z,next.x,next.y+5,next.z);}}
-  for(const [path,side]of[[this.upBranch,-1],[this.downBranch,1]]){for(let u=-125;u< -65;u+=12){const p=this.position(u,path).addScaledVector(this.right,side*3);posts.push({p:p.clone().add(new T.Vector3(0,1,0)),w:.13,h:3.4,d:.13,angle});roof.push({p:p.clone().add(new T.Vector3(0,4.35,0)),w:2.8,h:.15,d:12.2,angle});}}
+  for(const [path,side]of[[this.upBranch,-1],[this.downBranch,1]]){
+   for(let u=-125;u< -65;u+=12){
+    const p=this.position(u,path).addScaledVector(this.right,side*3);
+    const underside=p.clone().add(new T.Vector3(0,4.35,0));
+    posts.push({p:p.clone().add(new T.Vector3(0,1,0)),w:.13,h:3.4,d:.13,angle});
+    roof.push({p:underside,w:2.8,h:.15,d:12.2,angle});
+    if((u+125)%24===0)this.world.atmosphere.stationLighting.mount(this.group,underside,angle);
+   }
+  }
   for(const path of[this.main,this.upBranch,this.downBranch,this.head]){const from=path===this.main?-1040:path===this.head?-840:-450,to=path===this.main?1040:path===this.head?-450:120;for(let u=from;u<to;u+=8){const p=this.position(u,path),floor=this.terrainY(this.surfacePoint(p)),height=Math.max(.25,p.y-floor);const before=this.position(u-4,path),after=this.position(u+4,path),heading=Math.atan2(after.x-before.x,after.z-before.z);foundations.push({p:p.clone().setY(p.y-height),w:3.05,h:height-.02,d:before.distanceTo(after)+.15,angle:heading});}}this.boxes(foundations,'#7c8070');this.boxes(ties,'#5c594c');this.boxes(poles,'#969d92');this.boxes(posts,'#c8d0ca');this.boxes(roof,'#596969');
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(wire,3));const m=new T.LineBasicMaterial({color:'#374847'});this.group.add(new T.LineSegments(g,m));this.geometries.push(g);this.materials.push(m);
   const forest=this.data.land.filter(r=>r[1]==='forest'),cleared=this.data.land.filter(r=>r[1]!=='forest').map(r=>({p:r[2],minX:Math.min(...r[2].map(p=>p[0])),maxX:Math.max(...r[2].map(p=>p[0])),minY:Math.min(...r[2].map(p=>p[1])),maxY:Math.max(...r[2].map(p=>p[1]))})),positions=[];const inside=(x,y,p)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
@@ -134,5 +142,5 @@ export class ObasuteScenery{
   for(const [,kind,raw]of this.data.land){if(!['residential','commercial','industrial','retail'].includes(kind)||raw.length<4||budget<=0)continue;let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const [x,y]of raw){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}const area=(maxX-minX)*(maxY-minY),n=Math.min(budget,Math.round(area/(kind==='residential'?900:500)));for(let k=0,tries=0;k<n&&tries<n*4;tries++){const x=minX+rand()*(maxX-minX),y=minY+rand()*(maxY-minY);if(!inside(x,y,raw))continue;k++;budget--;const p=this.geo(x,y,this.elevation(x,y)+2+rand()*4);v.push(p.x,p.y,p.z);const c=new T.Color(warm[Math.floor(rand()*warm.length)]);colors.push(c.r,c.g,c.b);}}
   if(!v.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));const m=new T.PointsMaterial({color:'#ffffff',vertexColors:true,size:1.8,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false});m.userData.nightLights=true;this.geometries.push(g);this.materials.push(m);this.group.add(new T.Points(g,m));}
  update(s){if(!this.loaded)return;this.group.visible=obasuteRegion(this.world.route,s,2400);if(!this.group.visible)return;const light=.045+.955*Math.min(1,this.world.sun.intensity/1.4);for(const mat of this.materials){if(mat.userData.nightLights){mat.opacity=clamp((.5-light)*2.2,0,.95);continue;}mat.userData.base??=mat.color.clone();mat.color.copy(mat.userData.base).multiplyScalar(light);if(mat.userData.glow)mat.color.lerp(mat.userData.glow,clamp((.55-light)*2.4,0,1));}}
- dispose(){this.disposed=true;this.world.scene.remove(this.group);for(const g of this.geometries)g.dispose();for(const m of this.materials)m.dispose();for(const t of this.textures??[])t.dispose();}
+ dispose(){this.disposed=true;this.world.atmosphere.stationLighting.release(this.group);this.world.scene.remove(this.group);for(const g of this.geometries)g.dispose();for(const m of this.materials)m.dispose();for(const t of this.textures??[])t.dispose();}
 }

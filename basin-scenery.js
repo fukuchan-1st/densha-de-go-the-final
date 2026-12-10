@@ -1,7 +1,7 @@
-import {BASIN_ELEVATION} from './basin-elevation-data.js?v=147';
-import {sceneryDensity,sceneryProfiles} from './scenery-profile.js?v=147';
-import * as T from './assets/vendor/three.module.js?v=147';
-import {basinAnchors,basinDensity,basinRelief,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=147';
+import {BASIN_ELEVATION} from './basin-elevation-data.js?v=168';
+import {sceneryDensity,sceneryProfiles} from './scenery-profile.js?v=168';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {basinAnchors,basinDensity,basinRelief,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=168';
 // GSI DEM backdrop, geographically aligned to station anchors. The immediate
 // rail corridor is cleared without changing track elevation or train physics.
 export class BasinScenery{

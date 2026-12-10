@@ -1,26 +1,26 @@
-import {addMappedBuildings} from './mapped-buildings.js?v=147';
-import {stationBuildingClear} from './station-space.js?v=147';
-import {sceneryDensity} from './scenery-profile.js?v=147';
-import {RoadScenery} from './road-scenery.js?v=147';
-import {BallastDetail} from './ballast-detail.js?v=147';
-import {LevelCrossings} from './crossings.js?v=147';
-import {createBuildingMaterial,buildingVariant,buildingPalette} from './terrain-materials.js?v=147';
-import {SceneAtmosphere} from './scene-atmosphere.js?v=147';
-import {PlayerTrain} from './player-train.js?v=147';
-import {prepareTurnoutLayout} from './turnout-layout.js?v=147';
-import {addTurnouts} from './turnout-scene.js?v=147';
-import {OpposingTrains} from './opposing-trains.js?v=147';
-import {CabSuspension} from './cab-motion.js?v=147';
-import {interpolateKnots} from './track-layout.js?v=147';
-import {TrackLayout} from './track-layout.js?v=147';
-import {buildRailways,addStations} from './station-scene.js?v=147';
-import * as T from './assets/vendor/three.module.js?v=147';
-import {settlementAt} from './route-data.js?v=147';
-import {DISPLAY_WIDTH,DISPLAY_HEIGHT} from './display.js?v=147';
-import {addStructures} from './structures.js?v=147';
-import {structureRanges,segmentIntersects,corridorOccupied} from './structure-ranges.js?v=147';
-import {addVegetation,createSurfaceMaterial} from './vegetation.js?v=147';
-import {addTrackSignal} from './track-signal.js?v=147';
+import {addMappedBuildings} from './mapped-buildings.js?v=168';
+import {stationBuildingClear} from './station-space.js?v=168';
+import {sceneryDensity} from './scenery-profile.js?v=168';
+import {RoadScenery} from './road-scenery.js?v=168';
+import {BallastDetail} from './ballast-detail.js?v=168';
+import {LevelCrossings} from './crossings.js?v=168';
+import {createBuildingMaterial,buildingVariant,buildingPalette} from './terrain-materials.js?v=168';
+import {SceneAtmosphere} from './scene-atmosphere.js?v=168';
+import {PlayerTrain} from './player-train.js?v=168';
+import {prepareTurnoutLayout} from './turnout-layout.js?v=168';
+import {addTurnouts} from './turnout-scene.js?v=168';
+import {OpposingTrains} from './opposing-trains.js?v=168';
+import {CabSuspension} from './cab-motion.js?v=168';
+import {interpolateKnots} from './track-layout.js?v=168';
+import {TrackLayout} from './track-layout.js?v=168';
+import {buildRailways,addStations} from './station-scene.js?v=168';
+import * as T from './assets/vendor/three.module.js?v=168';
+import {settlementAt} from './route-data.js?v=168';
+import {DISPLAY_WIDTH,DISPLAY_HEIGHT} from './display.js?v=168';
+import {addStructures} from './structures.js?v=168';
+import {structureRanges,segmentIntersects,corridorOccupied} from './structure-ranges.js?v=168';
+import {addVegetation,createSurfaceMaterial} from './vegetation.js?v=168';
+import {addTrackSignal} from './track-signal.js?v=168';
 export class RailWorld {
  constructor(container,geometry,stations,profile,structures,stationLayouts,signals=[],{quality='standard',drawDistance=1500,roads=[],mappedBuildings}={}){
   this.sceneryRoute={id:'tohoku',stations,mappedBuildings};this.quality=quality;this.drawDistance=drawDistance;this.routeRoads=roads;
@@ -33,9 +33,9 @@ export class RailWorld {
   this.renderer=new T.WebGLRenderer({antialias:quality!=='light',powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='light'?1:1.5));this.renderer.setSize(DISPLAY_WIDTH,DISPLAY_HEIGHT);this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.18;container.append(this.renderer.domElement);
   this.camera=new T.PerspectiveCamera(60,16/9,.15,2200);
   this.skyLight=new T.HemisphereLight('#e6f0ff','#57583b',1.4);this.scene.add(this.skyLight);const sun=new T.DirectionalLight('#fff0d7',2.2);sun.position.set(-400,600,200);this.scene.add(sun);this.sun=sun;
-  this.traffic=new OpposingTrains(this);this.materials={}; this.box=new T.BoxGeometry(1,1,1); this.build();this.routeStructures=addStructures(this,structures);this.crossings=new LevelCrossings(this);for(const c of structures.structures??[])if(c.kind==='crossing')this.crossings.add(this.scene,c);
+  this.traffic=new OpposingTrains(this);this.materials={}; this.box=new T.BoxGeometry(1,1,1);this.atmosphere=new SceneAtmosphere(this);this.build();this.routeStructures=addStructures(this,structures);this.crossings=new LevelCrossings(this);for(const c of structures.structures??[])if(c.kind==='crossing')this.crossings.add(this.scene,c);
   for(const signal of signals)addTrackSignal(T,this,this.scene,signal);
-  this.atmosphere=new SceneAtmosphere(this);this.ballastDetail=new BallastDetail(this);this.roadScenery=new RoadScenery(this);addMappedBuildings(this,this.scene,-300,this.length+300);this.atmosphere.prepare(this.scene);
+  this.ballastDetail=new BallastDetail(this);this.roadScenery=new RoadScenery(this);addMappedBuildings(this,this.scene,-300,this.length+300);this.atmosphere.prepare(this.scene);
   addEventListener('resize',()=>{this.renderer.setSize(DISPLAY_WIDTH,DISPLAY_HEIGHT);this.camera.aspect=16/9;this.camera.updateProjectionMatrix();});
  }
  setQuality(quality){this.atmosphere.setQuality(quality);}

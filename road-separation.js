@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=147';
+import {interpolateKnots} from './track-layout.js?v=168';
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 export function mergeRoadSpans(spans,gap=100){const out=[];for(const x of [...spans].sort((a,b)=>a.start-b.start)){const last=out.at(-1);if(last&&x.start-last.end<gap){last.end=Math.max(last.end,x.end);last.height=Math.max(last.height,x.height);}else out.push({...x});}return out;}
 export function roadElevation(profile,distance){let y=profile.base;for(const span of profile.spans){const weight=Math.min(smooth((distance-span.start+100)/100),smooth((span.end+100-distance)/100));y=Math.max(y,profile.base+(span.height-profile.base)*weight);}if(profile.junctions){for(const [key,d]of[[profile.startNode,distance],[profile.endNode,profile.length-distance]]){const target=profile.junctions.get(key);if(Number.isFinite(target))y=Math.max(y,profile.base+(target-profile.base)*smooth(1-d/100));}}for(const span of profile.underpasses??[]){const weight=Math.min(smooth((distance-span.start+100)/100),smooth((span.end+100-distance)/100));y=Math.min(y,profile.base+(span.height-profile.base)*weight);}return y;}
@@ -13,6 +13,20 @@ export class RoadSeparation{
   }
  }
  nearest(x,z){let best={distance:Infinity};const gx=Math.floor(x/100),gz=Math.floor(z/100);for(let a=gx-1;a<=gx+1;a++)for(let b=gz-1;b<=gz+1;b++)for(const i of this.grid.get(a+':'+b)??[]){const rail=this.segments[i],dx=rail.b.x-rail.a.x,dz=rail.b.z-rail.a.z,f=clamp(((x-rail.a.x)*dx+(z-rail.a.z)*dz)/Math.max(.001,dx*dx+dz*dz)),distance=Math.hypot(x-rail.a.x-f*dx,z-rail.a.z-f*dz);if(distance<best.distance)best={distance,s:rail.s+f*20,y:rail.a.y+(rail.b.y-rail.a.y)*f,x:rail.a.x+f*dx,z:rail.a.z+f*dz,dx,dz};}return best;}
+ terrainCeiling(x,z,height){
+  const reach=16;
+  for(let gx=Math.floor((x-reach)/100);gx<=Math.floor((x+reach)/100);gx++)
+   for(let gz=Math.floor((z-reach)/100);gz<=Math.floor((z+reach)/100);gz++)
+    for(const index of this.grid.get(gx+':'+gz)??[]){
+     const {a,b}=this.segments[index],dx=b.x-a.x,dz=b.z-a.z;
+     const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/Math.max(.001,dx*dx+dz*dz));
+     const distance=Math.hypot(x-a.x-t*dx,z-a.z-t*dz);
+     if(distance>=reach)continue;
+     const floor=a.y+(b.y-a.y)*t-.55;
+     height=Math.min(height,floor+(height-floor)*smooth((distance-5)/(reach-5)));
+    }
+  return height;
+ }
  separateParallel(points,width=6){
   return points.map((original,i)=>{let p=[...original];const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dz=-(b[1]-a[1]);
    for(let step=0;step<8;step++){const rail=this.nearest(p[0],-p[1]);if(!Number.isFinite(rail.x))break;const parallel=Math.abs(dx*rail.dx+dz*rail.dz)/Math.max(.001,Math.hypot(dx,dz)*Math.hypot(rail.dx,rail.dz)),clearance=width/2+2.8;if(parallel<.85||rail.distance>=clearance-.001)break;

@@ -1,14 +1,15 @@
-import {restoreObasuteLocalStop} from './obasute-operations.js?v=147';
-import {withChuoLocalPasses} from './chuo-local-passes.js?v=147';
-import {withYamagataEra} from './yamagata-era.js?v=147';
-import {applyPublishedSchedule} from './published-schedules.js?v=147';
-import {releaseMatsumotoExpressLimit} from './geographic-sections.js?v=147';
-import {prepareLeftTraffic} from './route-traffic.js?v=147';
-import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=147';
-import {serviceChoices,STOP_PATTERNS} from './service-catalog.js?v=147';
-import {sliceRoute,reverseRoute} from './service-routes.js?v=147';
-import {applyTobuScenario,tobuScenarioById,tobuStopNames} from './tobu-services.js?v=147';
-import {applyTobuHibiyaPlatform} from './tobu-routes.js?v=147';
+import {restoreObasuteLocalStop} from './obasute-operations.js?v=168';
+import {withChuoLocalPasses} from './chuo-local-passes.js?v=168';
+import {withYamagataEra} from './yamagata-era.js?v=168';
+import {applyPublishedSchedule} from './published-schedules.js?v=168';
+import {releaseMatsumotoExpressLimit} from './geographic-sections.js?v=168';
+import {prepareLeftTraffic} from './route-traffic.js?v=168';
+import {routeChiyodaExpress} from './odakyu-layout.js?v=168';
+import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=168';
+import {serviceChoices,STOP_PATTERNS} from './service-catalog.js?v=168';
+import {sliceRoute,reverseRoute} from './service-routes.js?v=168';
+import {applyTobuScenario,tobuScenarioById,tobuStopNames} from './tobu-services.js?v=168';
+import {applyTobuHibiyaPlatform} from './tobu-routes.js?v=168';
 export {serviceChoices};
 function makeDefaultServiceRoute(route,vehicle,service){
  route={...selectTokaidoServiceTrack(route,service),vehicle,service};
@@ -42,14 +43,16 @@ export function makeServiceRoute(route,vehicle,service,option){
  if(option.from||option.to)r=sliceRoute(r,option.from,option.to);
  const all=r.sceneryStations??r.stations,pattern=option.pattern,boundary=option.beyond?r.stations.find(x=>x.name===option.beyond)?.s:null;
  let stops;
- if(pattern==='all')stops=r.stations.filter(x=>!x.passOnly);
+ if(pattern==='source')stops=r.stations.filter((x,i)=>i===0||i===r.stations.length-1||(!x.sourcePass&&!x.passOnly&&!x.displayOnly));
+ else if(pattern==='all')stops=r.stations.filter(x=>!x.passOnly);
  else if(pattern==='holiday')stops=r.stations.filter(x=>!x.passOnly&&!['高円寺','阿佐ケ谷','西荻窪'].includes(x.name));
  else if(STOP_PATTERNS[pattern])stops=r.stations.filter((x,i)=>i===0||i===r.stations.length-1||(!x.passOnly&&(STOP_PATTERNS[pattern].includes(x.name)||(boundary!=null&&x.s>=boundary))));
  else stops=makeDefaultServiceRoute(r,vehicle,service).stations;
  // The supplied Oito recordings announce every local stop, including stations
  // the rapid passes. Use the service's actual station-name driver calls instead.
  if(r.id==='oito'&&pattern==='大糸快速')r={...r,soundEvents:[],announcementPolicy:'service-stop-calls'};
- r={...r,sceneryStations:all,stations:stops,service,vehicle,serviceOption:option};if(option.reverse)r=reverseRoute(r);
+ r={...r,sceneryStations:all,stations:stops,service,vehicle,serviceOption:option,...(option.carLengthM?{carLengthM:option.carLengthM}:{})};if(option.reverse)r=reverseRoute(r);
+ if(option.pattern==='小田急千代田線直通急行')r=routeChiyodaExpress(r);
  if(option.startTime){r={...r,night:!!option.night,stations:r.stations.map(x=>{const st={...x};for(const k of ['arrival','departure','time','passTime','startTime'])delete st[k];return st;}),sceneryStations:r.sceneryStations.map(x=>{const st={...x};for(const k of ['arrival','departure','time','passTime','startTime'])delete st[k];return st;})};r.stations[0].startTime=option.startTime??'20:00:00';}
  if(option.tobuScenario){r=applyTobuScenario(r,option.tobuScenario);r={...r,carLengthM:vehicle==='20400'?18:20,serviceSpeedKmh:vehicle==='500'?120:vehicle==='20400'||vehicle==='70000'?110:100};return r;}
  return withChuoLocalPasses(applyPublishedSchedule(r,vehicle,service));

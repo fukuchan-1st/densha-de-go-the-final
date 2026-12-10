@@ -1,5 +1,6 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=147';
-import {drawCabSheen} from './cab-sheen.js?v=147';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=168';
+import {beginCabDashboard} from './cab-dashboard.js?v=168';
+import {drawCabSheen} from './cab-sheen.js?v=168';
 const layouts={
  '701':{windows:[[[55,45],[1587,24],[1622,49],[1580,463],[1548,485],[150,485],[137,278],[61,278]]],dials:[[693,644,59,'speed',140,'km/h'],[934,644,59,'pressure',1000,'kPa']]},
  e233:{dials:[[467,602,44,'speed',160,'km/h'],[355,599,30,'pressure',1000,'kPa']],digital:[515,651]},
@@ -26,12 +27,13 @@ export class GeneratedCab {
   }
   this.backing=backing;
   this.viewOrigin={x:800,y:275};
+  this.dashboardTop=Math.min(460,...this.layout.dials.map(([,y,r])=>(y-r)*900/941-15));
  }
  setVisible(visible){this.canvas.hidden=!visible;}
  render(state,dt=1/60,inTunnel=false){
   this.night=fadeCabLight(this.night,inTunnel,dt);const ctx=this.ctx,speed=(state.v??0)*3.6;
   this.pressure+=(Math.min(380,Math.max(0,-state.notch)*47.5)-this.pressure)*Math.min(1,dt*4);
-  ctx.clearRect(0,0,1600,900);ctx.save();ctx.scale(1600/1672,900/941);
+  ctx.clearRect(0,0,1600,900);beginCabDashboard(ctx,this.dashboardTop);ctx.scale(1600/1672,900/941);
   ctx.filter=`brightness(${1-this.night*.48})`;ctx.drawImage(this.backing,0,0);ctx.filter='none';
   const values={speed,pressure:this.pressure,current:Math.max(0,state.notch)*45};
   for(const [x,y,r,kind,max,unit] of this.layout.dials){
