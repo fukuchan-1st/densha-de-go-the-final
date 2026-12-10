@@ -1,9 +1,9 @@
-import {panoramaAtFront} from './train-formation.js?v=169';
-import {setRailPose} from './rail-pose.js?v=169';
-import {ImportedTrafficModels,opposingVehicle,opposingVehicles,opposingCarCount} from './opposing-models.js?v=169';
-import * as T from './assets/vendor/three.module.js?v=169';
-import {interpolateKnots} from './track-layout.js?v=169';
-import {smoothTrafficStep,crossoverHold} from './opposing-motion.js?v=169';
+import {panoramaAtFront} from './train-formation.js?v=172';
+import {setRailPose} from './rail-pose.js?v=172';
+import {ImportedTrafficModels,opposingVehicle,opposingVehicles,opposingCarCount} from './opposing-models.js?v=172';
+import * as T from './assets/vendor/three.module.js?v=172';
+import {interpolateKnots} from './track-layout.js?v=172';
+import {smoothTrafficStep,crossoverHold} from './opposing-motion.js?v=172';
 
 export function trafficInterval(type){return type==='city'?60:300;}
 export function adjacentTracks(world,s,vehicle){

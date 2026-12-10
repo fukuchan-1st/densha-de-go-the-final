@@ -81,6 +81,10 @@ def main():
             option.update(carCount=4 if vehicle=="mei2000" else 6, carLengthM=20 if vehicle=="mei1200" else 19)
         choices.append([ident, vehicle, service, option])
         print(ident, route["direction"], route["length"], len(route["stations"]), len(route["limits"]), flush=True)
+    if opts.line == "chuo-west":
+        # 313系の普通・快速は既存の名古屋発マップを使う(import-chuo-west-313.py の CHOICES)。
+        produced = {choice[0] for choice in choices}
+        choices += [row for row in importlib.import_module("import-chuo-west-313").CHOICES if row[0] in produced]
     write(OUT / (opts.line+"-services.json"), choices)
 
 if __name__ == "__main__":

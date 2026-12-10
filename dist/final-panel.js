@@ -1,12 +1,14 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=169';
-import {beginCabDashboard} from './cab-dashboard.js?v=169';
-import {drawCabSheen} from './cab-sheen.js?v=169';
-import {loadPanelImage} from './panel-image.js?v=169';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=172';
+import {beginCabDashboard} from './cab-dashboard.js?v=172';
+import {drawCabSheen} from './cab-sheen.js?v=172';
+import {loadPanelImage} from './panel-image.js?v=172';
 const cabComposition={
  mei1200:{crop:{x:120,y:0,width:3640,height:2047.5},dashboardY:1132,viewOrigin:{x:800,y:302}},
  // 315系・211系5000番台: 窓まわりも含めた一枚絵の運転台。消失点はBVEの[This] Originから求める(手で動かすと景色と窓がずれる)。
  '315':{crop:{x:0,y:484,width:2048,height:1152},fullImage:true},
  '211-5000':{crop:{x:186,y:500,width:2700,height:1518.75},fullImage:true},
+ // 313系(313-8506): 窓柱まで描いた一枚絵。横幅 2048 を収め、下端は計器下のスイッチ列(y≈1710)まで入れる。
+ '313':{crop:{x:0,y:580,width:2048,height:1152},fullImage:true},
  // 名鉄2000系: 一枚絵。BVE の Center(1024,1124)・Resolution 3000 の見え方に合わせ、左端だけ画像内に収める。
  mei2000:{crop:{x:0,y:281,width:3000,height:1687.5},fullImage:true},
  // 383系: 一枚絵。BVE の Left/Right(125〜3900)と Bottom 2605 に合わせ、窓と卓上の計器を切らない。

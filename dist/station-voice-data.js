@@ -36,3 +36,22 @@ stationVoiceData.odakyu={...localDv1,departureCall:dv1DepartureCall,counts:[6,10
  新宿:'se-wav/kanko_syo/dv1_sn_st04.wav',
  ...{"南新宿":"odakyu/00.mp3","参宮橋":"odakyu/01.mp3","代々木八幡":"odakyu/02.mp3","代々木上原":"odakyu/03.mp3","東北沢":"odakyu/04.mp3","下北沢":"odakyu/05.mp3","世田谷代田":"odakyu/06.mp3","梅ヶ丘":"odakyu/07.mp3","豪徳寺":"odakyu/08.mp3","経堂":"odakyu/09.mp3","千歳船橋":"odakyu/10.mp3","祖師ヶ谷大蔵":"odakyu/11.mp3","成城学園前":"odakyu/12.mp3","喜多見":"odakyu/13.mp3","狛江":"odakyu/14.mp3","和泉多摩川":"odakyu/15.mp3","登戸":"odakyu/16.mp3","向ヶ丘遊園":"odakyu/17.mp3","生田":"odakyu/18.mp3","読売ランド前":"odakyu/19.mp3","百合ヶ丘":"odakyu/20.mp3","新百合ヶ丘":"odakyu/21.mp3","柿生":"odakyu/22.mp3","鶴川":"odakyu/23.mp3","玉川学園前":"odakyu/24.mp3","町田":"odakyu/25.mp3","相模大野":"odakyu/26.mp3","小田急相模原":"odakyu/27.mp3","相武台前":"odakyu/28.mp3","座間":"odakyu/29.mp3","海老名":"odakyu/30.mp3","厚木":"odakyu/31.mp3","本厚木":"odakyu/32.mp3","東林間":"odakyu/33.mp3","中央林間":"odakyu/34.mp3","南林間":"odakyu/35.mp3","鶴間":"odakyu/36.mp3","大和":"odakyu/37.mp3","桜ヶ丘":"odakyu/38.mp3","高座渋谷":"odakyu/39.mp3","長後":"odakyu/40.mp3","湘南台":"odakyu/41.mp3","六会日大前":"odakyu/42.mp3","善行":"odakyu/43.mp3","藤沢本町":"odakyu/44.mp3","藤沢":"odakyu/45.mp3","本鵠沼":"odakyu/46.mp3","鵠沼海岸":"odakyu/47.mp3","片瀬江ノ島":"odakyu/48.mp3","五月台":"odakyu/49.mp3","栗平":"odakyu/50.mp3","黒川":"odakyu/51.mp3","はるひ野":"odakyu/52.mp3","小田急永山":"odakyu/53.mp3","小田急多摩センター":"odakyu/54.mp3","唐木田":"odakyu/55.mp3"}
 }};
+
+// 中央西線: dv2 話者。駅名は塩尻→名古屋40駅の読み上げを1駅ずつに分けたもの(tools/import-chuo-west-voice.py)、
+// 停車・戸閉・発車・信号・制限・停止位置は se_wav の kanko_com1、時刻は kanko_time1(timing-voice-data.js の se-wav-dv2)。
+const commonDv2='se-wav/kanko_com1';
+stationVoiceData['chuo-west']={
+ bank:'se-wav-dv2',prefix:'dv2',sourceOnly:true,genericFallback:true,fallbacks:{},
+ stop:commonDv2+'/com/dv2_stop.wav',
+ signalCalls:Object.fromEntries(Array.from({length:20},(_,i)=>[i+1,commonDv2+'/signal/dv2_signal'+String(i+1).padStart(2,'0')+'.wav'])),
+ driverCalls:{
+  doorsClosed:commonDv2+'/com/dv2_tojime1.wav',
+  departure:commonDv2+'/com/dv2_dept.wav',
+  stationStop:commonDv2+'/com/dv2_stop.wav',
+  slow:commonDv2+'/limit/dv2_slow.wav'
+ },
+ departureCall:{doors:commonDv2+'/com/dv2_tojime1.wav',go:commonDv2+'/signal/dv2_signalBs.wav',depart:commonDv2+'/com/dv2_dept.wav'},
+ counts:[2,3,4,6,8,10],
+ position:Object.fromEntries([2,3,4,6,8,10].map(n=>[n,commonDv2+'/stop/dv2_stop'+String(n).padStart(2,'0')+'.wav'])),
+ stations:{"塩尻": "chuo-west/00.mp3", "洗馬": "chuo-west/01.mp3", "日出塩": "chuo-west/02.mp3", "贄川": "chuo-west/03.mp3", "木曽平沢": "chuo-west/04.mp3", "奈良井": "chuo-west/05.mp3", "藪原": "chuo-west/06.mp3", "宮ノ越": "chuo-west/07.mp3", "原野": "chuo-west/08.mp3", "木曽福島": "chuo-west/09.mp3", "上松": "chuo-west/10.mp3", "倉本": "chuo-west/11.mp3", "須原": "chuo-west/12.mp3", "大桑": "chuo-west/13.mp3", "野尻": "chuo-west/14.mp3", "十二兼": "chuo-west/15.mp3", "南木曽": "chuo-west/16.mp3", "田立": "chuo-west/17.mp3", "坂下": "chuo-west/18.mp3", "落合川": "chuo-west/19.mp3", "中津川": "chuo-west/20.mp3", "美乃坂本": "chuo-west/21.mp3", "恵那": "chuo-west/22.mp3", "武並": "chuo-west/23.mp3", "釜戸": "chuo-west/24.mp3", "瑞浪": "chuo-west/25.mp3", "土岐市": "chuo-west/26.mp3", "多治見": "chuo-west/27.mp3", "古虎渓": "chuo-west/28.mp3", "定光寺": "chuo-west/29.mp3", "高蔵寺": "chuo-west/30.mp3", "神領": "chuo-west/31.mp3", "春日井": "chuo-west/32.mp3", "勝川": "chuo-west/33.mp3", "新守山": "chuo-west/34.mp3", "大曽根": "chuo-west/35.mp3", "千種": "chuo-west/36.mp3", "鶴舞": "chuo-west/37.mp3", "金山": "chuo-west/38.mp3", "名古屋": "chuo-west/39.mp3"}
+};

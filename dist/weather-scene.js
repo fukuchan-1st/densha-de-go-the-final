@@ -1,8 +1,8 @@
-import * as T from './assets/vendor/three.module.js?v=169';
-import {weatherType} from './weather.js?v=169';
-import {WEATHER} from './weather.js?v=169';
-import {snowCover} from './weather-operations.js?v=169';
-import {SnowBanks} from './snow-banks.js?v=169';
+import * as T from './assets/vendor/three.module.js?v=172';
+import {weatherType} from './weather.js?v=172';
+import {WEATHER} from './weather.js?v=172';
+import {snowCover} from './weather-operations.js?v=172';
+import {SnowBanks} from './snow-banks.js?v=172';
 const fraction=x=>x-Math.floor(x),seed=(i,k)=>fraction(Math.sin(i*127.1+k*311.7)*43758.5453);
 export class WeatherScene{
  constructor(world){

@@ -1,54 +1,54 @@
-import {obasuteServing,updateObasuteOperation,obasuteDirection,obasuteActive,obasuteShunting,obasuteDoorReady,advanceObasute,obasuteCaption,obasuteTarget,obasuteSpeedLimit} from './obasute-operations.js?v=169';
+import {obasuteServing,updateObasuteOperation,obasuteDirection,obasuteActive,obasuteShunting,obasuteDoorReady,advanceObasute,obasuteCaption,obasuteTarget,obasuteSpeedLimit} from './obasute-operations.js?v=172';
 import {readStaticJson} from './static-json.js';
-import {DriveIntro} from './drive-intro.js?v=169';
-import {departureCueFor,departureCueDuration,departureCueReady,DEPARTURE_CUE_MARGIN,doorClosingDelay} from './departure-timing.js?v=169';
-import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=169';
-import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=169';
-import {TohokuAudio} from './tohoku-audio.js?v=169';
-import {CabPanel} from './cab-panel.js?v=169';
-import {CabWeather} from './cab-weather.js?v=169';
-import {fitStationName} from './station-name-layout.js?v=169';
-import {weatherRoute,weatherLimits,weatherLimitAt,reportTyphoon} from './weather-operations.js?v=169';
-import {mountRoutePages} from './route-pages.js?v=169';
-import {animateMenuIn} from './menu-transition.js?v=169';
-import {WEATHER,weatherType,updateWeatherStatus} from './weather.js?v=169';
-import {gradeLabel} from './tunnel-effects.js?v=169';
-import {updateDoorVisual} from './train-doors.js?v=169';
-import {loadRoadAsset} from './road-assets.js?v=169';import {OnboardBroadcast} from './onboard-broadcast.js?v=169';
-import {CrossingAudio} from './crossings.js?v=169';
-import {VIEW_LABELS,normalizedView,replayViewMode} from './view-modes.js?v=169';
-import {yaganPlanningSpec} from './yagan-timetable.js?v=169';
-import {progress,serviceKey as storedServiceKey} from './scenario-progress.js?v=169';
-import {scenarioRanges} from './scenario-ranges.js?v=169';
-import {installCheats,jumpToStation} from './game-cheats.js?v=169';
-import {mountGameShell} from './game-shell.js?v=169';
-import {DutyRecorder,replayStateAt,recordReplayAudio} from './replay-store.js?v=169';
-import {osakaPlanningSpec} from './osaka-timetable.js?v=169';
-import {collectStationReports,collectRestrictionReports,pauseWhenSpeechEnds} from './station-timing.js?v=169';
-import {buildConnectingRoutes} from './service-catalog.js?v=169';
-import {loadAudioMix,audioMixMarkup,bindAudioMix} from './audio-mix.js?v=169';
-import {bindRouteKeys,bindScreenKeys} from './screen-keys.js?v=169';
-import {sharedEffects} from './buffered-effects.js?v=169';
-import {bindTrainSelectionKeys} from './selection-keys.js?v=169';
-import {beginTerminalOpening,advanceTerminalOpening} from './terminal-arrival.js?v=169';
-import {vehiclePhoto} from './vehicle-photos.js?v=169';
-import {mountTrainDetails} from './train-details.js?v=169';
-import {mountWheelPicker} from './wheel-picker.js?v=169';
-import {routePlanningSpec,mountScoring,checkpointMarks,scoringStations,buildScoreTimetable,resolveScoreSchedule,scoreHazards,hornMarks,currentScoreRestriction,signalRestriction} from './scoring.js?v=169';
-import {mountDrivingOverlay} from './driving-overlay.js?v=169';import {mountLookahead,changesFromSections,stationMarks} from './lookahead.js?v=169';
-import {serviceChoices,makeServiceRoute} from './train-selection.js?v=169';
-import {GeneratedCab,generatedCab} from './generated-cab.js?v=169';
-import {FinalWorld} from './final-world.js?v=169';
-import {setMenuPhoto,mountMenuMusic} from './photo-menu.js?v=169';
-import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=169';
-import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=169';
-import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=169';
-import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=169';
-import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall} from './train-operations.js?v=169';
-import {bindHornButton} from './assets/audio/held-horn.js?v=169';
+import {DriveIntro} from './drive-intro.js?v=172';
+import {departureCueFor,departureCueDuration,departureCueReady,DEPARTURE_CUE_MARGIN,doorClosingDelay} from './departure-timing.js?v=172';
+import {wallet,SCENARIO_PRICE} from './scenario-wallet.js?v=172';
+import {TOHOKU_TRAIN,loadTohokuRoute} from './tohoku-integration.js?v=172';
+import {TohokuAudio} from './tohoku-audio.js?v=172';
+import {CabPanel} from './cab-panel.js?v=172';
+import {CabWeather} from './cab-weather.js?v=172';
+import {fitStationName} from './station-name-layout.js?v=172';
+import {weatherRoute,weatherLimits,weatherLimitAt,reportTyphoon} from './weather-operations.js?v=172';
+import {mountRoutePages} from './route-pages.js?v=172';
+import {animateMenuIn} from './menu-transition.js?v=172';
+import {WEATHER,weatherType,updateWeatherStatus} from './weather.js?v=172';
+import {gradeLabel} from './tunnel-effects.js?v=172';
+import {updateDoorVisual} from './train-doors.js?v=172';
+import {loadRoadAsset} from './road-assets.js?v=172';import {OnboardBroadcast} from './onboard-broadcast.js?v=172';
+import {CrossingAudio} from './crossings.js?v=172';
+import {VIEW_LABELS,normalizedView,replayViewMode} from './view-modes.js?v=172';
+import {yaganPlanningSpec} from './yagan-timetable.js?v=172';
+import {progress,serviceKey as storedServiceKey} from './scenario-progress.js?v=172';
+import {scenarioRanges} from './scenario-ranges.js?v=172';
+import {installCheats,jumpToStation} from './game-cheats.js?v=172';
+import {mountGameShell} from './game-shell.js?v=172';
+import {DutyRecorder,replayStateAt,recordReplayAudio} from './replay-store.js?v=172';
+import {osakaPlanningSpec} from './osaka-timetable.js?v=172';
+import {collectStationReports,collectRestrictionReports,pauseWhenSpeechEnds} from './station-timing.js?v=172';
+import {buildConnectingRoutes} from './service-catalog.js?v=172';
+import {loadAudioMix,audioMixMarkup,bindAudioMix} from './audio-mix.js?v=172';
+import {bindRouteKeys,bindScreenKeys} from './screen-keys.js?v=172';
+import {sharedEffects} from './buffered-effects.js?v=172';
+import {bindTrainSelectionKeys} from './selection-keys.js?v=172';
+import {beginTerminalOpening,advanceTerminalOpening} from './terminal-arrival.js?v=172';
+import {vehiclePhoto} from './vehicle-photos.js?v=172';
+import {mountTrainDetails} from './train-details.js?v=172';
+import {mountWheelPicker} from './wheel-picker.js?v=172';
+import {routePlanningSpec,mountScoring,checkpointMarks,scoringStations,buildScoreTimetable,resolveScoreSchedule,scoreHazards,hornMarks,currentScoreRestriction,signalRestriction} from './scoring.js?v=172';
+import {mountDrivingOverlay} from './driving-overlay.js?v=172';import {mountLookahead,changesFromSections,stationMarks} from './lookahead.js?v=172';
+import {serviceChoices,makeServiceRoute} from './train-selection.js?v=172';
+import {GeneratedCab,generatedCab} from './generated-cab.js?v=172';
+import {FinalWorld} from './final-world.js?v=172';
+import {setMenuPhoto,mountMenuMusic} from './photo-menu.js?v=172';
+import {loadVehicleRecipes,loadBundledTrainPacks,LocalCabPanel,LocalTrainAudio} from './final-vehicle.js?v=172';
+import {clamp,controlsFor,notchLabel,createJourney,driveStep,brakeAssist,distanceLabel,routeLimitAt,stopPosition,finishStop,beginDoorClosing,isDoorClosing,takeDepartureCall} from './final-model.js?v=172';
+import {STATIONS as TOHOKU_STATIONS} from './route-data.js?v=172';
+import {FINAL_SCENARIOS,scenarioJourney} from './final-scenarios.js?v=172';
+import {detectStoppedOverrun,correctStoppedOverrun,nextSignalCall} from './train-operations.js?v=172';
+import {bindHornButton} from './assets/audio/held-horn.js?v=172';
 
 
-import {attachLocalBveRoutes} from './local-bve-routes.js?v=169';
+import {attachLocalBveRoutes} from './local-bve-routes.js?v=172';
 const $=id=>document.getElementById(id),META=[
  {id:'yamanote',name:'山手線',english:'YAMANOTE LINE',vehicle:'e235',color:'#a2cf3d',summary:'東京 → 東京 · 外回り',train:'E235系',short:'E235'},
  {id:'chuo',name:'中央線系統',english:'CHUO LINE',vehicle:'e233',color:'#e98a38',summary:'東京 → 高尾 · 全駅停車',train:'E233系0番台',short:'E233'},
@@ -69,9 +69,9 @@ let selected=Math.max(0,META.findIndex(meta=>meta.id===preferredRoute)),recipes,
 let chosenOption,routePages;
 let packs=new Map(),activeRoute,chosenVehicle=null,chosenRoute=null,chosenService='普通',trainSelectionOpen=false;
 let trainDetails,detailEndIndex=null;
-import {integrateTobuVehicles} from './tobu-vehicles.js?v=169';
-import {loadTobuRouteParts,assembleTobuRoutes} from './tobu-routes.js?v=169';
-import {formationCount} from './formation-operations.js?v=169';
+import {integrateTobuVehicles} from './tobu-vehicles.js?v=172';
+import {loadTobuRouteParts,assembleTobuRoutes} from './tobu-routes.js?v=172';
+import {formationCount} from './formation-operations.js?v=172';
 const extraRoutes=new Map();
 let recorder=null,replaySession=null,crossingAudio=null;
 const settings={weather:'clear',volume:.65,shake:1,drawDistance:1500,quality:matchMedia('(pointer:coarse)').matches?'light':'standard'};
@@ -470,21 +470,21 @@ try {
  const localDefinitions={};
  if(local){
   for(const id of ['chuo-west','meitetsu','shinano']){
-   const response=await fetch(`./assets/final/${id}-services.json?v=169`);
+   const response=await fetch(`./assets/final/${id}-services.json?v=172`);
    if(response.ok)localDefinitions[id]=await readStaticJson(response);
    if(localLines[id]&&localDefinitions[id]?.length)META.push(localLines[id]);
   }
   if(localDefinitions['chuo-west']?.length){
    const chuo=META.find(meta=>meta.id==='chuo');
    chuo.summary+=' / 中央西線 · 名古屋〜塩尻';
-   chuo.train+='・315系・383系';
+   chuo.train+='・315系・313系・383系';
   }
   const preferred=META.findIndex(meta=>meta.id===preferredRoute);
   if(preferred>=0)selected=preferred;
  }
  const routeLoads=META.map(async meta=>{
   if(meta.id==='tohoku')return loadTohokuRoute();
-  const response=await fetch(`./assets/final/${meta.id}-route.json?v=169`);
+  const response=await fetch(`./assets/final/${meta.id}-route.json?v=172`);
   if(!response.ok)throw Error('路線データを読み込めません');
   return readStaticJson(response);
  });
@@ -496,13 +496,13 @@ try {
  $('compactRoute').innerHTML=META.map((m,i)=>`<option value="${i}">${m.name} · ${m.train}</option>`).join('');
  $('compactRoute').onchange=event=>{choose(Number(event.target.value));openTrainSelection();};
  const additions=await Promise.all(['chuo-extended','shinonoi-extended','chuo-kofu','chuo-shinshu','shinonoi','oito','ome','ome-okutama','itsukaichi','tatsuno','toho-village','toho-center','shonan-north','tsurumi-ogimachi','tsurumi-ogimachi-up','tsurumi-okawa','tsurumi-okawa-up','odakyu-express','odakyu-enoshima','odakyu-tama'].map(async id=>{
- const response=await fetch('./assets/final/'+id+'-route.json?v=169');
+ const response=await fetch('./assets/final/'+id+'-route.json?v=172');
  if(response.ok)extraRoutes.set(id,await readStaticJson(response));
 }));
  for(const [id,r] of buildConnectingRoutes(extraRoutes))extraRoutes.set(id,r);
  await Promise.all(Object.values(localDefinitions).flat().map(async ([id])=>{
   if(extraRoutes.has(id))return;
-  const response=await fetch(`./assets/final/${id}-route.json?v=169`);
+  const response=await fetch(`./assets/final/${id}-route.json?v=172`);
   if(response.ok)extraRoutes.set(id,await readStaticJson(response));
  }));
  for(const meta of META){
