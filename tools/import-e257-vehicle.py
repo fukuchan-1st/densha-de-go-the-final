@@ -7,7 +7,7 @@ spec = importlib.util.spec_from_file_location('added', 'tools/import-added-train
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 ID = 'e257-5000'
 config = {'id': ID, 'name': 'E257系5000番台', 'root': 'train/E257', 'vehicle': 'Vehicle.txt', 'maxSpeed': 130, 'mapping': {}}
-recipe, entries = m.import_one(Path(r'C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef'), config)
+recipe, entries = m.import_one(Path(r'C:/Users/bmwhz/OneDrive/Desktop/dengo_thef'), config)
 recipe['playableSpecs']['carCount'] = 9
 recipe.setdefault('notes', []).append('外観はE257系5000番台のRTMモデル(test_E257_5000_mi)。運転台・音は提供BVE車両 train/E257。')
 target = Path('dist/assets/final/vehicles') / ID

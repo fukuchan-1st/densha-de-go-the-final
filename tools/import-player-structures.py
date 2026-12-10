@@ -5,7 +5,7 @@ import re,json,struct,math
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/structures')
+SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/structures')
 OUT=ROOT/'dist/assets/opposing'
 namespace={"__file__":str(ROOT/"tools/import-opposing-structures.py")}
 code=(ROOT/'tools/import-opposing-structures.py').read_text(encoding='utf-8').split('e233head=')[0]

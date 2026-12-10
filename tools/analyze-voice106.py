@@ -5,7 +5,7 @@ from faster_whisper import WhisperModel
 import wave,numpy as np
 from scipy.signal import resample_poly
 model=WhisperModel(str(work/'models/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120'),device='cpu',compute_type='int8',cpu_threads=4)
-root=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/cddata/se');out=[]
+root=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/cddata/se');out=[]
 for i,prefix in enumerate(['uta','utb','utd','ute']):
  path=root/f'kanko{i}/com/{prefix}101.wag'
  with wave.open(str(path)) as w: rate=w.getframerate();audio=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float32)/32768

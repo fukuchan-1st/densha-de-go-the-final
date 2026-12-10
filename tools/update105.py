@@ -29,7 +29,7 @@ for name in ['final-app.js','app.js']:
 edit('scene-atmosphere.js','type:world.weather,tunnel:inside,daylight:solar.daylight','type:world.weather,tunnel:inside,daylight:solar.daylight,s')
 edit('replay-store.js',"'wheelSlide','wheelDeficit'","'wheelSlide','wheelDeficit','typhoonSection','typhoonAnnounced'")
 # Compact loops with a small equal-power end/start overlap, no sudden silence at the seam.
-source=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/sounds');out=D/'assets/audio/ambient';out.mkdir(exist_ok=True)
+source=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/sounds');out=D/'assets/audio/ambient';out.mkdir(exist_ok=True)
 records=[]
 for filename in ['B01STNNO.wav','B02STNNO.wav','B03STNNO.wav','B04STNNO.wav','rain_se.mp3','snow_se.mp3','hill_se.mp3','city_se.mp3']:
  p=source/filename;probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-of','json',str(p)]));duration=float(probe['format']['duration']);length=min(16,duration)
@@ -37,7 +37,7 @@ for filename in ['B01STNNO.wav','B02STNNO.wav','B03STNNO.wav','B04STNNO.wav','ra
  # Fade only the seam; the loop itself remains continuously audible.
  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(p),'-t',str(length),'-af',f'afade=t=in:d={fade},afade=t=out:st={length-fade}:d={fade}','-ac','1','-ar','24000','-c:a','libopus','-b:a','40k',str(target)],check=True)
  records.append(dict(source=filename,file=target.name,duration=length))
-jyoko=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/train/207-2000_ver2/207-2000/3notch/207-2000/navi/sound/jyoko_1.wav')
+jyoko=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/train/207-2000_ver2/207-2000/3notch/207-2000/navi/sound/jyoko_1.wav')
 subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(jyoko),'-ac','1','-c:a','libopus','-b:a','48k',str(out/'jyoko.ogg')],check=True)
 (out/'sources.json').write_text(json.dumps(dict(records=records,slowVoice=str(jyoko),description='User-supplied station/environment recordings; short mono loops'),ensure_ascii=False,indent=2),encoding='utf8')
 print('Converted ambient files',sum(p.stat().st_size for p in out.iterdir()))

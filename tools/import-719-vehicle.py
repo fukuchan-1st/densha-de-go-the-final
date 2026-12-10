@@ -4,7 +4,7 @@ from importlib.machinery import SourceFileLoader
 import json
 ROOT=Path(__file__).resolve().parents[1]
 h=SourceFileLoader('added719',str(ROOT/'tools/import-added-trains.py')).load_module()
-source=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/data/A_Ishida/奥羽本線(山形線)')
+source=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/data/A_Ishida/奥羽本線(山形線)')
 config=dict(id='719-5000',name='719系5000番台',root='719-5000',vehicle='Vehicle.txt',maxSpeed=110,mapping={})
 recipe,entries=h.import_one(source,config)
 recipe['panel']['crop']={'x':-50,'y':-237.5,'width':2200,'height':1237.5}

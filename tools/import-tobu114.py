@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 DESKTOP = Path('C:/Users/bmwhz/OneDrive/Desktop')
-TRAIN = DESKTOP / '整理/folder/dengo_thef/train'
+TRAIN = DESKTOP / 'dengo_thef/train'
 ASSETS = ROOT / 'dist/assets/final'
 spec = importlib.util.spec_from_file_location('added', ROOT/'tools/import-added-trains.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)

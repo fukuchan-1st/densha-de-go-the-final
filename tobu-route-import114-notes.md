@@ -10,7 +10,7 @@ The assets contain OSM bridge/tunnel spans, actual main-track count sections (in
 
 `applyTobuHibiyaPlatform(route)` is intended only for a Hibiya-line 70000 service. It applies 北千住3階6番線, a 10.7 m elevated approach/departure approximation, and the explicit 60/65 km/h restrictions found in the user-provided ARATobu MapB. Select it for the canonical northbound route before slicing/reversal; existing route transforms then preserve the station and elevation metadata in the service direction. Normal 浅草-origin main-line services should retain the ground-level main-line platform.
 
-Local source `OneDrive/Desktop/ARATobu-main/ARATobu-main/Scenarios/東武伊勢崎線下り/MapB.txt` covers 北千住→西新井 only. Its controls are preserved separately in the BVE profile asset. `OneDrive/Desktop/整理/folder/dengo_thef/data/AizuKinugawa/Map_0805.txt` includes the already imported 新藤原→会津高原尾瀬口 section; no further Aizu-Tajima BVE extension was provided. No original meshes/textures/audio were copied by the route import.
+Local source `OneDrive/Desktop/ARATobu-main/ARATobu-main/Scenarios/東武伊勢崎線下り/MapB.txt` covers 北千住→西新井 only. Its controls are preserved separately in the BVE profile asset. `OneDrive/Desktop/dengo_thef/data/AizuKinugawa/Map_0805.txt` includes the already imported 新藤原→会津高原尾瀬口 section; no further Aizu-Tajima BVE extension was provided. No original meshes/textures/audio were copied by the route import.
 
 Rebuild order: `extract-tobu114.py`, `import-tobu114.py`, `tobu-dem114.py`, `tobu-geography114.py`, `extract-tobu-bve114.py`. The retained regional Geofabrik PBFs and extraction cache stay outside the distributable.
 

@@ -11,7 +11,7 @@ OUT=ROOT/'dist/assets/final'
 shin=SourceFileLoader('shinshu97',str(ROOT/'tools/import-shinshu-bve.py')).load_module()
 # Structure-list fields in this pack contain leading spaces after commas.
 shin.BveMap.path=lambda self,name:(self.root/name.strip().replace('\\','/')).resolve()
-source=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/data/A_Ishida/奥羽本線(山形線)/431M.txt')
+source=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/data/A_Ishida/奥羽本線(山形線)/431M.txt')
 bve,parsed=shin.make_route(source,'yamagata-bve','奥羽本線（山形線）')
 osm={'__name__':'yamagata_osm'}
 exec((ROOT/'tools/extend-shinshu-osm.py').read_text(encoding='utf8').split('if __name__')[0].replace('"1067"','"1435"').replace('"新幹線", "貨物", "緩行", "飯田線"','"東北新幹線", "貨物", "緩行", "飯田線"'),osm)

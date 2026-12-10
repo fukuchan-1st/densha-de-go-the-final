@@ -3,7 +3,7 @@ from pathlib import Path
 from importlib.machinery import SourceFileLoader
 import json,math,re,urllib.request,urllib.parse
 ROOT=Path(__file__).resolve().parents[1];ASSETS=ROOT/'dist/assets/final'
-SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/data')
+SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/data')
 helper=SourceFileLoader('bve_crossing_parser',str(ROOT/'tools/import-shinshu-bve.py')).load_module()
 read=lambda name:json.loads((ASSETS/(name+'-route.json')).read_text(encoding='utf-8'))
 write=lambda name,data:(ASSETS/(name+'-route.json')).write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')

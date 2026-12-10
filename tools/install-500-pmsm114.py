@@ -3,7 +3,7 @@ from pathlib import Path
 import copy,hashlib,json,subprocess,wave,importlib.util,shutil
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/sounds/pmsm')
+SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/sounds/pmsm')
 PATCH=ROOT/'dist/assets/final/tobu114/vehicle-patch.json'
 TARGET=ROOT/'dist/assets/final/vehicles/500'
 spec=importlib.util.spec_from_file_location('bve_helpers',ROOT/'tools/import-tobu6050.py')

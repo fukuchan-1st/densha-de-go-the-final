@@ -5,7 +5,7 @@ import json, math, bisect
 ROOT=Path(__file__).resolve().parents[1]
 module=SourceFileLoader('bve104',str(ROOT/'tools/import-shinshu-bve.py')).load_module()
 module.BveMap.path=lambda self,name:(self.root/name.strip().replace('\\','/')).resolve()
-source=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/data/A_Ishida/奥羽本線(山形線)/431M.txt')
+source=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/data/A_Ishida/奥羽本線(山形線)/431M.txt')
 bve,_=module.make_route(source,'yamagata-bve','奥羽本線（山形線）')
 file=ROOT/'dist/assets/final/yamagata-route.json'
 route=json.loads(file.read_text(encoding='utf8'));old=route['points']

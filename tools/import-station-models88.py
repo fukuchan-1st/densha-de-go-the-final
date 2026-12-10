@@ -4,7 +4,7 @@ import json,struct,gzip,hashlib,math
 import numpy as np
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/structures')
+SOURCE=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/structures')
 OUT=ROOT/'dist/assets/station-characters';OUT.mkdir(exist_ok=True)
 def image(source,out=OUT):
  if not source.exists():return None

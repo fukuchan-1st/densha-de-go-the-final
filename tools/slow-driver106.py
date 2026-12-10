@@ -1,6 +1,6 @@
 from pathlib import Path
 import subprocess,json
-D=Path(__file__).resolve().parents[1]/'dist';folder=D/'assets/audio/ambient';source=Path('C:/Users/bmwhz/OneDrive/Desktop/整理/folder/dengo_thef/cddata/se');records=[]
+D=Path(__file__).resolve().parents[1]/'dist';folder=D/'assets/audio/ambient';source=Path('C:/Users/bmwhz/OneDrive/Desktop/dengo_thef/cddata/se');records=[]
 for i,(prefix,cut) in enumerate(zip(['uta','utb','utd','ute'],[.49,.58,.60,.65])):
  slow=source/f'kanko{i}/com/{prefix}121.wag';forty=source/f'kanko{i}/com/{prefix}101.wag';out=folder/f'kanko{i}-slow40.ogg'
  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(slow),'-ss',str(cut),'-i',str(forty),'-filter_complex','[0:a]aresample=24000[a];[1:a]aresample=24000,afade=t=in:d=0.006[b];[a][b]concat=n=2:v=0:a=1[out]','-map','[out]','-ac','1','-c:a','libopus','-b:a','48k',str(out)],check=True)
