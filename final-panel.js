@@ -1,7 +1,7 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=174';
-import {beginCabDashboard} from './cab-dashboard.js?v=174';
-import {drawCabSheen} from './cab-sheen.js?v=174';
-import {loadPanelImage} from './panel-image.js?v=174';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=175';
+import {beginCabDashboard} from './cab-dashboard.js?v=175';
+import {drawCabSheen} from './cab-sheen.js?v=175';
+import {loadPanelImage} from './panel-image.js?v=175';
 const cabComposition={
  // 名鉄1200系: 窓枠・天井まで描いた一枚絵(4096×2048)。BVE の Left/Right は画像全体、Bottom 2048 なので、
  // 16:9 で入る最大の範囲(高さ全部)を一枚絵として表示する。消失点は [This] Origin(1530,950) から求める。
@@ -19,12 +19,14 @@ const cabComposition={
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // 個別の指定がない車両も、運転台は一枚絵として全体を描く(下半分だけを切り出さない)。
 // BVE の Left〜Right(パネルの横幅いっぱい)を画面幅に合わせ、16:9 の高さで Bottom(計器の下端)に下端をそろえる。
-// 縦に長いパネルで切れるのは天井側だけになる。消失点は [This] Origin から求める。
+// 縦に長いパネルで切れるのは天井側だけになる。ただし消失点([This] Origin)が画面の上 1/10 より上に
+// 出てしまう場合は、消失点が上から 1/10 にくるまで下げる(景色と窓の位置を合わせるため)。
 export function wholeCabComposition(view){
  const left=view?.left??0,right=view?.right,top=view?.top??0,bottom=view?.bottom;
  if(!(right>left)||!(bottom>top))return null;
- const width=right-left,height=width*9/16;
- return {crop:{x:left,y:bottom-height,width,height},fullImage:true};
+ const width=right-left,height=width*9/16,originY=view.origin?.[1];
+ const y=Number.isFinite(originY)?Math.min(bottom-height,originY-height/10):bottom-height;
+ return {crop:{x:left,y,width,height},fullImage:true};
 }
 // PNG alpha/tRNS already carries transparency. Black is also real dashboard ink.
 export function panelTransparentColor(element,panel){return element.transparentcolor??panel.this.transparentcolor??null;}
