@@ -6,3 +6,4 @@ node_modules/
 /tools/cache/
 
 /.output/
+/dist/assets/opposing/local-rtm/

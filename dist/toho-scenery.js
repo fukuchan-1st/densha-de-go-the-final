@@ -1,6 +1,6 @@
-import {sceneryDensity} from './scenery-profile.js?v=175';
-import {districtAt} from './toho-biomes.js?v=175';
-import * as T from './assets/vendor/three.module.js?v=175';
+import {sceneryDensity} from './scenery-profile.js?v=176';
+import {districtAt} from './toho-biomes.js?v=176';
+import * as T from './assets/vendor/three.module.js?v=176';
 export const isToho=route=>route.id?.startsWith('toho');
 const terrainIndexes=new WeakMap();
 // A hillside belonging to a nearby bend must not cover another piece of track.

@@ -1,5 +1,5 @@
-import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=175';
-import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=175';
+import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=176';
+import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=176';
 const item=(route,vehicle,service,from,to,extra={})=>[route,vehicle,service,{from,to,...extra}];
 const special=['東京','神田','御茶ノ水','四ツ谷','新宿','中野','三鷹','国分寺','立川'];
 export const STOP_PATTERNS={
@@ -22,6 +22,7 @@ export const STOP_PATTERNS={
  '踊り子':['東京','品川','川崎','横浜','大船','藤沢','茅ヶ崎','平塚','小田原','湯河原','熱海'],
  '東海新快速':['豊橋','蒲郡','岡崎','安城','刈谷','大府','金山','名古屋','尾張一宮','岐阜','西岐阜','穂積','大垣'],
  'しらさぎ':['名古屋','尾張一宮','岐阜','大垣','米原'],
+ 'ホームライナー':['沼津','富士','清水','静岡','藤枝','島田','菊川','掛川','袋井','磐田','浜松'],
  '琵琶湖線新快速':['米原','彦根','南彦根','能登川','近江八幡','野洲','守山','草津','南草津','石山','大津','山科','京都','高槻','新大阪','大阪'],
  // 小田急: 準急・快速急行の停車駅(2022年3月改正以降)。
  '小田急準急':['代々木上原','下北沢','経堂','千歳船橋','祖師ヶ谷大蔵','成城学園前','狛江','登戸','向ヶ丘遊園'],
@@ -32,9 +33,13 @@ export const STOP_PATTERNS={
  '名鉄犬山線特急':['名鉄名古屋','上小田井','岩倉','江南','犬山','犬山遊園','新鵜沼'],
  '名鉄犬山線急行':['名鉄名古屋','栄生','上小田井','西春','岩倉','布袋','江南','柏森','扶桑','犬山','犬山遊園','新鵜沼'],
  '名鉄犬山線ミュースカイ':['名鉄名古屋','岩倉','江南','犬山','犬山遊園','新鵜沼'],
+ '名鉄常滑線ミュースカイ':['名鉄名古屋','金山','神宮前','中部国際空港'],
+ '名鉄常滑線特急':['名鉄名古屋','金山','神宮前','太田川','尾張横須賀','朝倉','新舞子','常滑','中部国際空港'],
+ '名鉄常滑線急行':['名鉄名古屋','金山','神宮前','大江','太田川','尾張横須賀','寺本','朝倉','古見','新舞子','大野町','常滑'],
+ '名鉄津島線急行':['名鉄名古屋','栄生','須ヶ口','甚目寺','木田','勝幡','津島'],
  '長野快速':['上諏訪','下諏訪','岡谷','みどり湖','塩尻','広丘','村井','平田','南松本','松本','田沢','明科','西条','坂北','聖高原','冠着','姨捨','稲荷山','篠ノ井','今井','川中島','安茂里','長野']
 };
-import {TOBU_SCENARIOS} from './tobu-services.js?v=175';
+import {TOBU_SCENARIOS} from './tobu-services.js?v=176';
 const base={
  yamanote:[item('yamanote','e235','普通')],
  chuo:[
@@ -81,7 +86,16 @@ const TOKAIDO_ADDED={
   ...pair('tokaido-central','tokaido-central-up','211-5000','普通','浜松','豊橋',{pattern:'all',carCount:6,startTime:'14:03:00'}),
   ...pair('tokaido-central','tokaido-central-up','315','新快速','豊橋','大垣',{pattern:'東海新快速',carCount:8,startTime:'10:15:00'}),
   ...pair('tokaido-central','tokaido-central-up','315','普通','岡崎','名古屋',{pattern:'all',carCount:8,startTime:'08:20:00'}),
-  ...pair('tokaido-central','tokaido-central-up','211-5000','普通','大垣','米原',{pattern:'all',carCount:4,startTime:'12:40:00'})
+  ...pair('tokaido-central','tokaido-central-up','211-5000','普通','大垣','米原',{pattern:'all',carCount:4,startTime:'12:40:00'}),
+  // 373系の定期普通(2025年12月時点。乗りものニュース 2025-12-03、Wikipedia「JR東海373系電車」2026-04-01現在)。
+  // 熱海〜沼津と浜松〜豊橋はどちらも6両。上下で時刻が違うので pair は使わない。
+  item('tokaido-central','373','普通','熱海','沼津',{pattern:'all',carCount:6,startTime:'08:47:00',trainNumber:'1425M'}),
+  item('tokaido-central-up','373','普通','沼津','熱海',{pattern:'all',carCount:6,startTime:'07:47:00',trainNumber:'1428M'}),
+  item('tokaido-central','373','普通','浜松','豊橋',{pattern:'all',carCount:6,startTime:'07:07:00',trainNumber:'923M'}),
+  item('tokaido-central-up','373','普通','豊橋','浜松',{pattern:'all',carCount:6,startTime:'06:07:00',trainNumber:'922M'}),
+  // ホームライナー浜松3号(平日のみ、沼津18:30発→浜松20:10着。乗りものニュース 2025-12-03)。停車駅は Wikipedia「東海道線 (静岡地区)」。
+  // 両数は3両・6両のどちらもあり、この列車の両数は未確認のため6両にしている。上りの号数の時刻は確認できないので下りのみ。
+  item('tokaido-central','373','ホームライナー浜松','沼津','浜松',{pattern:'ホームライナー',carCount:6,startTime:'18:30:00',trainNumber:'ホームライナー浜松3号'})
  ],
  'tokaido-through':[
   ...pair('tokaido-numazu','tokaido-numazu-up','e233-3000','普通','東京','沼津',{pattern:'all',carCount:10,startTime:'08:40:00'}),

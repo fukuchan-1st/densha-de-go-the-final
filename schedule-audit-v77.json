@@ -1,7 +1,7 @@
 {
-  "scenarios": 154,
-  "sections": 3615,
-  "partialStarts": 2278,
+  "scenarios": 194,
+  "sections": 4253,
+  "partialStarts": 2755,
   "failures": [],
   "summary": [
     {
@@ -875,6 +875,46 @@
       "adjusted": 0
     },
     {
+      "line": "tokaido",
+      "vehicle": "223-1000",
+      "service": "新快速",
+      "reverse": false,
+      "partialStarts": 12,
+      "sections": 19,
+      "checkpoints": 38,
+      "adjusted": 9
+    },
+    {
+      "line": "tokaido",
+      "vehicle": "223-1000",
+      "service": "新快速",
+      "reverse": false,
+      "partialStarts": 12,
+      "sections": 19,
+      "checkpoints": 38,
+      "adjusted": 17
+    },
+    {
+      "line": "tokaido",
+      "vehicle": "221",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 19,
+      "sections": 19,
+      "checkpoints": 38,
+      "adjusted": 3
+    },
+    {
+      "line": "tokaido",
+      "vehicle": "221",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 19,
+      "sections": 19,
+      "checkpoints": 38,
+      "adjusted": 17
+    },
+    {
       "line": "yamagata",
       "vehicle": "719-5000",
       "service": "普通（赤岩廃止後）",
@@ -1175,6 +1215,26 @@
       "adjusted": 46
     },
     {
+      "line": "odakyu",
+      "vehicle": "oer4000",
+      "service": "急行（千代田線直通）",
+      "reverse": false,
+      "partialStarts": 5,
+      "sections": 14,
+      "checkpoints": 28,
+      "adjusted": 14
+    },
+    {
+      "line": "odakyu",
+      "vehicle": "oer4000",
+      "service": "急行（千代田線直通）",
+      "reverse": true,
+      "partialStarts": 5,
+      "sections": 14,
+      "checkpoints": 28,
+      "adjusted": 14
+    },
+    {
       "line": "tsurumi",
       "vehicle": "e131-1000",
       "service": "普通",
@@ -1193,6 +1253,346 @@
       "sections": 6,
       "checkpoints": 12,
       "adjusted": 6
+    },
+    {
+      "line": "tsurumi",
+      "vehicle": "e131-1000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 9,
+      "sections": 9,
+      "checkpoints": 18,
+      "adjusted": 9
+    },
+    {
+      "line": "tsurumi",
+      "vehicle": "e131-1000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 9,
+      "sections": 9,
+      "checkpoints": 18,
+      "adjusted": 9
+    },
+    {
+      "line": "tsurumi",
+      "vehicle": "e131-1000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 6,
+      "sections": 6,
+      "checkpoints": 12,
+      "adjusted": 6
+    },
+    {
+      "line": "tsurumi",
+      "vehicle": "e131-1000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 6,
+      "sections": 6,
+      "checkpoints": 12,
+      "adjusted": 6
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 20,
+      "sections": 20,
+      "checkpoints": 40,
+      "adjusted": 20
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 20,
+      "sections": 20,
+      "checkpoints": 40,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 15,
+      "sections": 15,
+      "checkpoints": 30,
+      "adjusted": 15
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 15,
+      "sections": 15,
+      "checkpoints": 30,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 16,
+      "sections": 16,
+      "checkpoints": 32,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 16,
+      "sections": 16,
+      "checkpoints": 32,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e257-5000",
+      "service": "特急踊り子",
+      "reverse": false,
+      "partialStarts": 10,
+      "sections": 20,
+      "checkpoints": 40,
+      "adjusted": 9
+    },
+    {
+      "line": "tokaido-east",
+      "vehicle": "e257-5000",
+      "service": "特急踊り子",
+      "reverse": false,
+      "partialStarts": 10,
+      "sections": 20,
+      "checkpoints": 40,
+      "adjusted": 1
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "211-5000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 17,
+      "sections": 17,
+      "checkpoints": 34,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "211-5000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 17,
+      "sections": 17,
+      "checkpoints": 34,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "315",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 17,
+      "sections": 17,
+      "checkpoints": 34,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "315",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 17,
+      "sections": 17,
+      "checkpoints": 34,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "211-5000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 8,
+      "sections": 8,
+      "checkpoints": 16,
+      "adjusted": 6
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "211-5000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 8,
+      "sections": 8,
+      "checkpoints": 16,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "315",
+      "service": "新快速",
+      "reverse": false,
+      "partialStarts": 12,
+      "sections": 35,
+      "checkpoints": 70,
+      "adjusted": 11
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "315",
+      "service": "新快速",
+      "reverse": false,
+      "partialStarts": 12,
+      "sections": 35,
+      "checkpoints": 70,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "315",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 16,
+      "sections": 16,
+      "checkpoints": 32,
+      "adjusted": 12
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "315",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 16,
+      "sections": 16,
+      "checkpoints": 32,
+      "adjusted": 15
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "211-5000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 6,
+      "sections": 6,
+      "checkpoints": 12,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "211-5000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 6,
+      "sections": 6,
+      "checkpoints": 12,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "373",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 3,
+      "sections": 3,
+      "checkpoints": 6,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "373",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 3,
+      "sections": 3,
+      "checkpoints": 6,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "373",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 8,
+      "sections": 8,
+      "checkpoints": 16,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "373",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 8,
+      "sections": 8,
+      "checkpoints": 16,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-central",
+      "vehicle": "373",
+      "service": "ホームライナー浜松",
+      "reverse": false,
+      "partialStarts": 10,
+      "sections": 31,
+      "checkpoints": 62,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-through",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 23,
+      "sections": 23,
+      "checkpoints": 46,
+      "adjusted": 23
+    },
+    {
+      "line": "tokaido-through",
+      "vehicle": "e233-3000",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 23,
+      "sections": 23,
+      "checkpoints": 46,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-through",
+      "vehicle": "681",
+      "service": "特急しらさぎ",
+      "reverse": false,
+      "partialStarts": 4,
+      "sections": 15,
+      "checkpoints": 30,
+      "adjusted": 6
+    },
+    {
+      "line": "tokaido-through",
+      "vehicle": "681",
+      "service": "特急しらさぎ",
+      "reverse": false,
+      "partialStarts": 4,
+      "sections": 15,
+      "checkpoints": 30,
+      "adjusted": 0
+    },
+    {
+      "line": "tokaido-through",
+      "vehicle": "223-1000",
+      "service": "新快速",
+      "reverse": false,
+      "partialStarts": 15,
+      "sections": 35,
+      "checkpoints": 70,
+      "adjusted": 25
     },
     {
       "line": "tohoku",

@@ -4,6 +4,7 @@ from functools import partial
 from pathlib import Path
 from urllib.parse import urlsplit
 import re
+import socket
 import sys
 import webbrowser
 
@@ -22,22 +23,35 @@ class AppHandler(SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
 
-server = None
-for port in range(8765, 8785):
-    try:
-        server = ThreadingHTTPServer(('127.0.0.1', port), partial(AppHandler, directory=str(root)))
-        break
-    except OSError:
-        continue
-if server is None:
-    raise SystemExit('Could not find an available local port (8765-8784).')
-url = f'http://127.0.0.1:{server.server_port}/'
-print(f'Railway Drive: {url}\nClose this window to finish.')
-if '--no-browser' not in sys.argv:
-    webbrowser.open(url)
-try:
-    server.serve_forever()
-except KeyboardInterrupt:
-    pass
-finally:
-    server.server_close()
+class LocalServer(ThreadingHTTPServer):
+    allow_reuse_address = not hasattr(socket, 'SO_EXCLUSIVEADDRUSE')
+
+    def server_bind(self):
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def create_server(ports=range(8765, 8785)):
+    for port in ports:
+        try:
+            return LocalServer(('127.0.0.1', port), partial(AppHandler, directory=str(root)))
+        except OSError:
+            continue
+    raise OSError('Could not find an available local port.')
+
+
+def server_url(server):
+    return f'http://127.0.0.1:{server.server_port}/'
+
+
+if __name__ == '__main__':
+    with create_server() as server:
+        url = server_url(server)
+        print(f'Railway Drive: {url}\nClose this window to finish.')
+        if '--no-browser' not in sys.argv:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

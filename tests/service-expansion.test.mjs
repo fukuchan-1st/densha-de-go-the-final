@@ -7,7 +7,9 @@ const routes=await loadServiceRoutes();
 test('all timetables have nonempty ranges; retained paired services run in both directions',()=>{
  const oneWay=new Set(['tatsuno-nagano/211/普通みすず','tatsuno-nagano/211/快速みすず','suwa-nagano/211/快速','oito/e127/快速','chuo-nagano/e257-5000/ナイトエクスプレス信州',
   // 米原→京都→大阪の直通新快速は下りのみ収録(上りは琵琶湖線メニューの京都→米原で運転できる)
-  'tokaido-maibara/223-1000/新快速']);
+  'tokaido-maibara/223-1000/新快速',
+  // ホームライナー浜松3号は下りのみ(上りの号数の時刻が確認できないため)
+  'tokaido-central/373/ホームライナー浜松']);
  for(const [line,choices] of Object.entries(serviceChoices))for(const [id,v,s,o] of choices){
   if(id==='tohoku')continue;
   const r=makeServiceRoute(routes.get(id),v,s,o);assert.ok(r.stations.length>=2,line);

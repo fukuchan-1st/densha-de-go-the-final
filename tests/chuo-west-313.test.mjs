@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
-import {stationVoiceData} from '../dist/station-voice-data.js?v=175';
-import {timingVoiceData} from '../dist/timing-voice-data.js?v=175';
-import {boardingDoorSide} from '../dist/local-bve-routes.js?v=175';
+import {stationVoiceData} from '../dist/station-voice-data.js?v=176';
+import {timingVoiceData} from '../dist/timing-voice-data.js?v=176';
+import {boardingDoorSide} from '../dist/local-bve-routes.js?v=176';
 
 const dir=new URL('../dist/assets/final/',import.meta.url);
 const json=async name=>JSON.parse(await readFile(new URL(name,dir),'utf8'));

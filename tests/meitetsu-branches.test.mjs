@@ -98,3 +98,38 @@ test('木曽川などの水面の橋は、切り出し・反転後も建物を�
  const inuyama=scenarios.find(x=>x.id==='meitetsu-inuyama'&&x.route.stations.some(st=>st.name==='新鵜沼'));
  assert.ok(inuyama.route.structures.some(x=>x.water&&x.truss),'犬山橋の水面フラグ');
 });
+
+// 公式の営業キロ: 名鉄名古屋〜神宮前 5.8 + 常滑線 29.3 + 空港線 4.2、名鉄名古屋〜須ヶ口 5.4 + 津島線 11.8。
+const OFFICIAL={
+ 'meitetsu-tokoname':{first:'名鉄名古屋',last:'中部国際空港',km:39.3,stations:{神宮前:5.8,太田川:5.8+12.4,常滑:5.8+29.3}},
+ 'meitetsu-tsushima':{first:'名鉄名古屋',last:'津島',km:17.2,stations:{須ヶ口:5.4}},
+};
+test('第2弾の路線(常滑線・空港線・津島線)は全線を収録し、駅の位置が営業キロと合う',()=>{
+ for(const [id,want] of Object.entries(OFFICIAL)){
+  const route=routes.get(id);assert.ok(route,id);
+  assert.equal(route.stations[0].name,want.first);assert.equal(route.stations.at(-1).name,want.last);
+  assert.ok(Math.abs(route.length/1000-want.km)<.6,`${id} ${route.length}`);
+  for(const [name,km] of Object.entries(want.stations)){
+   const st=route.stations.find(x=>x.name===name);
+   assert.ok(st&&Math.abs(st.s/1000-km)<.5,`${id} ${name} ${st?.s}`);
+  }
+  assert.ok(scenarios.some(x=>x.id===id&&x.route.reverseDirection),`${id}: 逆向きのシナリオ`);
+ }
+});
+
+test('中部国際空港連絡橋は海の上だけが水面の橋で、常滑の高架は陸の上に残る',()=>{
+ const route=routes.get('meitetsu-tokoname');
+ const water=route.structures.filter(x=>x.water);
+ assert.equal(water.length,1);
+ const [sea]=water,tokoname=route.stations.find(x=>x.name==='常滑').s;
+ assert.ok(sea.sStart>tokoname+1000&&sea.sEnd-sea.sStart>800&&sea.sEnd-sea.sStart<1500,JSON.stringify(sea));
+ assert.ok(!meitetsuOverWater(route,tokoname),'常滑駅のまわりに建物を置ける');
+});
+
+test('名鉄支線の勾配は ±35‰ 以内で、30‰ を超える区間は全体の 4% 以下',()=>{
+ for(const [id,route] of routes){
+  const g=route.grades.map(x=>Math.abs(x[1]));
+  assert.ok(Math.max(...g)<=35,id);
+  assert.ok(g.filter(x=>x>30).length<=g.length*.04,`${id} ${g.filter(x=>x>30).length}/${g.length}`);
+ }
+});

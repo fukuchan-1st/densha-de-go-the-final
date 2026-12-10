@@ -98,6 +98,66 @@ LINES = {
         ],
         extraLimits=[("名鉄岐阜", 0, 260, 35), ("三柿野", 200, 200, 70), ("新鵜沼", 320, 0, 45)],
     ),
+    # 名鉄名古屋→神宮前は名古屋本線(豊橋方面)、神宮前→常滑は常滑線、常滑→中部国際空港は空港線。
+    "meitetsu-tokoname": dict(
+        name="名鉄常滑線・空港線", relations=[11851820, 11862706, 11852485], maxKmh=120, platformM=170,
+        junctionStops="last",
+        bbox=(34.84, 136.78, 35.20, 136.95),
+        stations=[
+            ("名鉄名古屋", "P D P:8 U P", "名鉄名古屋駅"),
+            ("山王", "D P U", "山王駅 (愛知県)"),  # 島式1面2線
+            ("金山", "d P D U P u", "金山駅 (愛知県)"),  # 島式2面4線(方向別、左右は推定)
+            ("神宮前", "d P D U P u", "神宮前駅"),  # 島式2面4線(左右は推定)
+            ("豊田本町", "D P U", "豊田本町駅"),  # 島式1面2線
+            ("道徳", "P D U P", "道徳駅"),
+            ("大江", "D P d u P U", "大江駅 (愛知県)"),  # 2面4線、外側が本線・内側が待避線(築港線ホームは省略)
+            ("大同町", "P D U P", "大同町駅"),
+            ("柴田", "P D U P", "柴田駅 (愛知県)"),  # 相対式2面2線(推定)
+            ("名和", "P D U P", "名和駅 (愛知県)"),
+            ("聚楽園", "P D s U P u", "聚楽園駅"),  # 2面3線: 下りは相対式+通過線、上りは島式(一線通過)
+            ("新日鉄前", "P D U P", "新日鉄前駅"),
+            ("太田川", "d P D U P u", "太田川駅"),  # 常滑線は2階の2面4線(左右は推定)
+            ("尾張横須賀", "P D U P", "尾張横須賀駅"),
+            ("寺本", "P D U P", "寺本駅"),
+            ("朝倉", "P D U P", "朝倉駅 (愛知県)"),
+            ("古見", "P D U P", "古見駅 (愛知県)"),
+            ("長浦", "P D U P", "長浦駅 (愛知県)"),
+            ("日長", "P D U P", "日長駅"),
+            ("新舞子", "P D U P", "新舞子駅"),
+            ("大野町", "P D U P", "大野町駅"),
+            ("西ノ口", "d P D U P u", "西ノ口駅"),  # 島式2面4線
+            ("蒲池", "P D U P", "蒲池駅 (愛知県)", "蒲池駅"),
+            ("榎戸", "P D U P", "榎戸駅 (愛知県)"),
+            ("多屋", "P D U P", "多屋駅"),
+            ("常滑", "d P D U P u", "常滑駅"),  # 島式2面4線
+            ("りんくう常滑", "P D U P", "りんくう常滑駅"),
+            ("中部国際空港", "D P s P U", "中部国際空港駅"),  # 頭端式2面3線(並びは推定)
+        ],
+        extraLimits=[("名鉄名古屋", 0, 350, 45), ("神宮前", 300, 300, 70), ("太田川", 250, 250, 95),
+                     ("常滑", 250, 250, 85), ("中部国際空港", 400, 0, 45)],
+    ),
+    # 名鉄名古屋→須ヶ口は名古屋本線(岐阜方面)、須ヶ口→津島は津島線。
+    "meitetsu-tsushima": dict(
+        name="名鉄津島線", relations=[11851628, 11875682], maxKmh=100, platformM=170,
+        junctionStops="last",
+        stations=[
+            ("名鉄名古屋", "P D P:8 U P", "名鉄名古屋駅"),
+            ("栄生", "D P U", "栄生駅"),
+            ("東枇杷島", "P D U P", "東枇杷島駅"),
+            ("西枇杷島", "P D U P", "西枇杷島駅"),
+            ("二ツ杁", "P D s s U P", "二ツ杁駅"),  # 相対式ホーム+通過線(本線にホームなし)
+            ("新川橋", "P D U P", "新川橋駅"),
+            ("須ヶ口", "d P D U P u", "須ヶ口駅"),  # 島式2面4線、方向別(左右は推定)
+            ("甚目寺", "P D U P", "甚目寺駅"),
+            ("七宝", "P D U P", "七宝駅"),
+            ("木田", "P D U P", "木田駅"),
+            ("青塚", "P D U P", "青塚駅"),
+            ("勝幡", "P D U P", "勝幡駅"),
+            ("藤浪", "P D U P", "藤浪駅"),
+            ("津島", "D P U", "津島駅"),  # 島式1面2線(尾西線と共用)
+        ],
+        extraLimits=[("名鉄名古屋", 0, 350, 45), ("須ヶ口", 300, 300, 55), ("津島", 300, 0, 45)],
+    ),
 }
 
 
@@ -118,17 +178,37 @@ def relation_doc(relation_id):
     return ET.parse(path).getroot()
 
 
+DEFAULT_BBOX = (35.15, 136.72, 35.45, 137.00)
+BBOX = [DEFAULT_BBOX]  # the line being built sets its own corridor box
+_CORRIDOR = {}
+
+
 def corridor():
-    """All mapped rails and station nodes of the corridor (Overpass, cached)."""
-    path = CACHE / "corridor-rails.json"
+    """All mapped rails and station nodes of the corridor (Overpass, cached per box)."""
+    box = tuple(BBOX[0])
+    if box in _CORRIDOR:
+        return _CORRIDOR[box]
+    path = CACHE / ("corridor-rails.json" if box == DEFAULT_BBOX else
+                    "corridor-rails-" + "_".join(f"{v:.2f}" for v in box) + ".json")
     if not path.exists():
-        query = ('[out:json][timeout:250][bbox:35.15,136.72,35.45,137.00];(way["railway"="rail"];'
+        query = (f'[out:json][timeout:250][bbox:{box[0]},{box[1]},{box[2]},{box[3]}];(way["railway"="rail"];'
                  'node["railway"~"station|stop|halt"];node["public_transport"="stop_position"];);out body;>;out skel qt;')
         data = ("data=" + __import__("urllib.parse").parse.quote(query)).encode()
-        with urlopen(Request("https://maps.mail.ru/osm/tools/overpass/api/interpreter", data=data, headers=AGENT),
-                     timeout=300) as response:
-            path.write_bytes(response.read())
-    return json.loads(path.read_text(encoding="utf-8"))["elements"]
+        servers = ["https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                   "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+        for attempt in range(6):
+            try:
+                with urlopen(Request(servers[attempt % len(servers)], data=data, headers=AGENT), timeout=300) as response:
+                    body = response.read()
+                if b'"elements"' in body[:400]:
+                    path.write_bytes(body)
+                    break
+            except Exception as error:  # busy server: try the next one
+                print("overpass retry", attempt, error, flush=True)
+        else:
+            raise SystemExit("Overpass did not answer")
+    _CORRIDOR[box] = json.loads(path.read_text(encoding="utf-8"))["elements"]
+    return _CORRIDOR[box]
 
 
 def xy(lat, lon):
@@ -197,10 +277,11 @@ def build_network(relations):
     return dict(lat=lat, lon=lon, loc=loc, graph=graph, edges=attrs_of, primary=primary, stops=stops)
 
 
-def find_stop(net, name, previous):
-    """Node of the stop position of this direction (relation member, else corridor)."""
+def find_stop(net, name, previous, last=False):
+    """Node of the stop position of this direction (relation member, else corridor).
+    last: a station shared by two relations (junction) uses the later relation's stop."""
     lat, lon = net["lat"], net["lon"]
-    for stop_name, ref in net["stops"]:
+    for stop_name, ref in (reversed(net["stops"]) if last else net["stops"]):
         if stop_name == name:
             return ref
     candidates = []
@@ -354,11 +435,14 @@ def merge_limits(rows, length):
 
 # ---------------------------------------------------------------- route
 def build(key, spec):
+    BBOX[0] = spec.get("bbox", DEFAULT_BBOX)
     net = build_network(spec["relations"])
     names = [row[0] for row in spec["stations"]]
+    osm_names = [row[3] if len(row) > 3 else row[0] for row in spec["stations"]]
     stop_ids, previous = [], None
-    for name in names:
-        raw = find_stop(net, name, previous) if name != "名鉄名古屋" else None
+    for name in osm_names:
+        named = any(n == name for n, _ in net["stops"])
+        raw = find_stop(net, name, previous, spec.get("junctionStops") == "last") if name != "名鉄名古屋" or named else None
         if raw is None:
             # 名鉄名古屋 has an unnamed stop in the main-line relation: take the
             # stop of the down platform end nearest the station node.
@@ -372,6 +456,10 @@ def build(key, spec):
     for a, b in zip(stop_ids, stop_ids[1:]):
         path.extend(shortest(net["graph"], a, b)[1:])
     if len(path) != len(set(path)):
+        for name, a, b in zip(names[1:], stop_ids, stop_ids[1:]):
+            seg = shortest(net["graph"], a, b)
+            d = sum(math.dist(net["loc"](u), net["loc"](v)) for u, v in zip(seg, seg[1:]))
+            print("  ", name, round(d), round(math.dist(net["loc"](a), net["loc"](b))))
         raise ValueError(f"{key}: rail path repeats nodes")
     loc = net["loc"]
     origin = loc(path[0])
@@ -426,6 +514,32 @@ def build(key, spec):
     fill = []
     for i, h in enumerate(raw):
         fill.append(h if h is not None else (fill[-1] if fill else known[0]))
+    # A long bridge over the sea (no DEM data, e.g. 中部国際空港連絡橋): split the
+    # sea stretch off as its own water bridge; the rest stays a land viaduct.
+    split = []
+    for item in structures:
+        runs, start = [], None
+        if item["kind"] == "bridge":
+            for i, v in enumerate(grid):
+                inside = item["sStart"] <= v <= item["sEnd"]
+                if inside and raw[i] is None:
+                    start = v if start is None else start
+                elif start is not None:
+                    runs.append((start, grid[i - 1]))
+                    start = None
+            if start is not None:
+                runs.append((start, item["sEnd"]))
+        runs = [(a, b) for a, b in runs if b - a >= 200]
+        cursor = item["sStart"]
+        for a, b in runs:
+            a, b = max(item["sStart"], a - 20), min(item["sEnd"], b + 20)
+            if a - cursor >= 6:
+                split.append({**item, "sStart": round(cursor, 3), "sEnd": round(a, 3)})
+            split.append({**item, "sStart": round(a, 3), "sEnd": round(b, 3), "viaduct": False, "sea": True})
+            cursor = b
+        if item["sEnd"] - cursor >= 6:
+            split.append({**item, "sStart": round(cursor, 3)})
+    structures = split
     water = []
     for item in structures:
         if item["kind"] != "bridge":
@@ -433,19 +547,21 @@ def build(key, spec):
         a, b = item["sStart"], item["sEnd"]
         inside = [fill[i] for i, v in enumerate(grid) if a <= v <= b]
         banks = [g for v, g in zip(grid, fill) if a - 60 <= v <= a - 20 or b + 20 <= v <= b + 60]
-        if inside and banks and b - a >= 60 and min(inside) < sum(banks) / len(banks) - 2.5:
+        if item.get("sea") or inside and banks and 60 <= b - a < 700 and min(inside) < sum(banks) / len(banks) - 2.5:
             item["water"] = True
             water.append((a, b))
     # The rail crosses a river at bank level: level the terrain under the bridge
     # (raw DEM, before smoothing) between the two banks, then smooth.
     for a, b in water:
-        ga = max(g for v, g in zip(grid, fill) if a - 50 <= v <= a - 10)
-        gb = max(g for v, g in zip(grid, fill) if b + 10 <= v <= b + 50)
+        ga = max((g for v, g in zip(grid, fill) if a - 50 <= v <= a - 10), default=None)
+        gb = max((g for v, g in zip(grid, fill) if b + 10 <= v <= b + 50), default=None)
+        ga = ga if ga is not None else gb if gb is not None else fill[0]
+        gb = gb if gb is not None else ga  # bridge runs to the end of the line (airport island)
         for i, v in enumerate(grid):
             if a - 10 <= v <= b + 10:
                 fill[i] = ga + (gb - ga) * (v - a + 10) / (b - a + 20)
     ground = smooth(fill, 31)  # ~300 m
-    rail, clearance = [], []
+    rail, clearance, lifts, dips, sinks = [], [], [], [], []
     for i, v in enumerate(grid):
         lift = 0.0
         dip = 0.0  # ground drawn below a river bridge
@@ -456,17 +572,32 @@ def build(key, spec):
             if item.get("water"):
                 dip = max(dip, 7.5 * min(ease((v - a) / 30), ease((b - v) / 30)))
             elif item["viaduct"] or b - a >= 120:
-                h = 7.0 if item["layer"] <= 1 else 12.0
-                lift = max(lift, h * min(ease((v - a + 150) / 150), ease((b + 150 - v) / 150)))
+                # ramps long enough to stay near 30 per mille (smoothstep peak = 1.5 h / L)
+                h, ramp = (7.0, 350) if item["layer"] <= 1 else (12.0, 600)
+                lift = max(lift, h * min(ease((v - a + ramp) / ramp), ease((b + ramp - v) / ramp)))
             else:  # short bridge over a road or a stream: embankment
-                lift = max(lift, 4.5 * min(ease((v - a + 90) / 90), ease((b + 90 - v) / 90)))
+                lift = max(lift, 4.5 * min(ease((v - a + 230) / 230), ease((b + 230 - v) / 230)))
         sink = 0.0
         for item in structures:
             if item["kind"] == "tunnel":
                 a, b = item["sStart"], item["sEnd"]
-                sink = max(sink, 9.0 * min(ease((v - a + 220) / 220), ease((b + 220 - v) / 220)))
-        rail.append(ground[i] + lift - sink)
-        clearance.append(lift + dip)
+                sink = max(sink, 9.0 * min(ease((v - a + 420) / 420), ease((b + 420 - v) / 420)))
+        lifts.append(lift)
+        dips.append(dip)
+        sinks.append(sink)
+    # Raised spans less than 400 m apart (a viaduct and the next road bridge) keep
+    # the rail raised in between instead of dipping to the ground and back.
+    gap = 40  # grid steps of 10 m
+    filled = list(lifts)
+    raised = [i for i, h in enumerate(lifts) if h >= 3.0]
+    for j, k in zip(raised, raised[1:]):
+        if 1 < k - j <= gap:
+            level = min(lifts[j], lifts[k])
+            for i in range(j + 1, k):
+                filled[i] = max(filled[i], level)
+    for i in range(len(grid)):
+        rail.append(ground[i] + filled[i] - sinks[i])
+        clearance.append(filled[i] + dips[i])
     for _ in range(3):  # keep within 35 per mille over 10 m steps
         for i in range(1, len(rail)):
             rail[i] = max(rail[i - 1] - .35, min(rail[i - 1] + .35, rail[i]))
@@ -536,6 +667,7 @@ def build(key, spec):
     limits = merge_limits(limits, length)
     for item in structures:
         item.pop("layer", None)
+        item.pop("sea", None)
         if not item["viaduct"]:
             item.pop("viaduct")
     if street:
@@ -572,6 +704,15 @@ SERVICES = [
     ["meitetsu-inuyama", "mei3120", "普通(犬山線)", dict(from_="名鉄名古屋", to="犬山", pattern="all", carCount=4, carLengthM=19, startTime="12:31:00")],
     ["meitetsu-kakamigahara", "mei3120", "普通(各務原線)", dict(from_="名鉄岐阜", to="新鵜沼", pattern="all", carCount=4, carLengthM=19, startTime="10:20:00")],
     ["meitetsu-kakamigahara", "mei3120", "普通(各務原線)", dict(from_="新鵜沼", to="名鉄岐阜", pattern="all", carCount=4, carLengthM=19, startTime="13:48:00")],
+    ["meitetsu-tokoname", "mei2000", "ミュースカイ(常滑線)", dict(from_="名鉄名古屋", to="中部国際空港", pattern="名鉄常滑線ミュースカイ", carCount=4, carLengthM=19, startTime="09:10:00")],
+    ["meitetsu-tokoname", "mei2000", "ミュースカイ(常滑線)", dict(from_="中部国際空港", to="名鉄名古屋", pattern="名鉄常滑線ミュースカイ", carCount=4, carLengthM=19, startTime="15:07:00")],
+    ["meitetsu-tokoname", "mei1200", "特急(常滑線)", dict(from_="名鉄名古屋", to="中部国際空港", pattern="名鉄常滑線特急", carCount=6, carLengthM=20, startTime="10:31:00")],
+    ["meitetsu-tokoname", "mei1200", "特急(常滑線)", dict(from_="中部国際空港", to="名鉄名古屋", pattern="名鉄常滑線特急", carCount=6, carLengthM=20, startTime="13:37:00")],
+    ["meitetsu-tokoname", "mei3120", "急行(常滑線)", dict(from_="名鉄名古屋", to="常滑", pattern="名鉄常滑線急行", carCount=6, carLengthM=19, startTime="11:46:00")],
+    ["meitetsu-tokoname", "mei3120", "普通(常滑線)", dict(from_="神宮前", to="常滑", pattern="all", carCount=4, carLengthM=19, startTime="12:12:00")],
+    ["meitetsu-tsushima", "mei3120", "急行(津島線)", dict(from_="名鉄名古屋", to="津島", pattern="名鉄津島線急行", carCount=6, carLengthM=19, startTime="10:46:00")],
+    ["meitetsu-tsushima", "mei3120", "急行(津島線)", dict(from_="津島", to="名鉄名古屋", pattern="名鉄津島線急行", carCount=6, carLengthM=19, startTime="14:05:00")],
+    ["meitetsu-tsushima", "mei3120", "普通(津島線)", dict(from_="名鉄名古屋", to="津島", pattern="all", carCount=4, carLengthM=19, startTime="11:21:00")],
 ]
 
 
