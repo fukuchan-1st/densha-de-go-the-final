@@ -1,4 +1,14 @@
-import {joinRoutes,reverseRoute,samplePoint,sliceRoute} from './service-routes.js?v=169';
+import {joinRoutes,reverseRoute,samplePoint,sliceRoute} from './service-routes.js?v=172';
+import {interpolateKnots} from './track-layout.js?v=172';
+
+// 延長区間(塩尻発データを反転)の駅は、元の上り列車のドア側が残っている。下り列車が実際に
+// 着く乗降ホーム(反転後に置かれたホーム)の側をドア側にする。
+export function boardingDoorSide(route,station){
+ const platform=route.stationLayouts?.[station.name]?.platforms?.find(p=>p.boarding);
+ if(!platform)return station.doorSide;
+ const drive=route.drivingTrack?.length?interpolateKnots(route.drivingTrack,station.s):0;
+ return (platform.edges[0][1]+platform.edges[0][2])/2>drive?'right':'left';
+}
 
 const clock=s=>typeof s==='number'?s:s?.split(':').reduce((n,v)=>n*60+Number(v),0);
 const mainStops=new Set(['長野','篠ノ井','松本']);
@@ -49,6 +59,7 @@ function extendChuoDown(source,reverse,entry){
  let prev=0,time=departure;
  const stations=continuation.stations.map((station,index)=>{
   if(!index)return {...last,s:0,departure};
+  station={...station,doorSide:boardingDoorSide(continuation,station)};
   const name=station.name,final=name===terminus;
   const sourcePass=station.displayOnly||(!final&&(express?!listedStops.has(name):rapid&&skippedStops.has(name)));
   time+=Math.ceil((station.s-prev)/(express?24:21)/5)*5;

@@ -1,10 +1,10 @@
-import {addTrainWindowReflections} from './train-window-reflections.js?v=169';
-import {tint6050Bogies} from './vehicle-details.js?v=169';
-import {carVariant} from './train-formation.js?v=169';
-import {decodeVertices,decodeIndices} from './model-format.js?v=169';
-import {repair701Body} from './701-body-repair.js?v=169';
-import * as T from './assets/vendor/three.module.js?v=169';
-import {stationLeg} from './geographic-sections.js?v=169';
+import {addTrainWindowReflections} from './train-window-reflections.js?v=172';
+import {tint6050Bogies} from './vehicle-details.js?v=172';
+import {carVariant} from './train-formation.js?v=172';
+import {decodeVertices,decodeIndices} from './model-format.js?v=172';
+import {repair701Body} from './701-body-repair.js?v=172';
+import * as T from './assets/vendor/three.module.js?v=172';
+import {stationLeg} from './geographic-sections.js?v=172';
 const chuoOrder=["東京", "神田", "御茶ノ水", "四ツ谷", "新宿", "中野", "高円寺", "阿佐ケ谷", "荻窪", "西荻窪", "吉祥寺", "三鷹", "武蔵境", "東小金井", "武蔵小金井", "国分寺", "西国分寺", "国立", "立川", "日野", "豊田", "八王子", "西八王子", "高尾", "相模湖", "藤野", "上野原", "四方津", "梁川", "鳥沢", "猿橋", "大月", "初狩", "笹子", "甲斐大和", "勝沼ぶどう郷", "塩山", "東山梨", "山梨市", "春日居町", "石和温泉", "酒折", "甲府", "竜王", "塩崎", "韮崎", "新府", "穴山", "日野春", "長坂", "小淵沢", "信濃境", "富士見", "すずらんの里", "青柳", "茅野", "上諏訪", "下諏訪", "岡谷", "みどり湖", "塩尻", "広丘", "村井", "平田", "南松本", "松本"];
 const rtmIds=new Set(['313','315','373','211-5000','mei1200','mei2000','mei3120','mei3300','e235','e233','701','e127','10030','211','383','e131','e131-1000','e233-1000','e233-2000','e233-3000','50050','oer3000-1','oer5000','oer50000']);
 const isLocal=()=>['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname);
@@ -64,13 +64,13 @@ export class ImportedTrafficModels{
   const promise=this.loadModel(id);this.loading.set(id,promise);return promise;
  }
  async loadModel(id){
-  this.manifest??=fetch(new URL('./assets/opposing/manifest.json?v=169',import.meta.url)).then(response=>{if(!response.ok)throw Error('対向列車データを取得できません');return response.json();});
+  this.manifest??=fetch(new URL('./assets/opposing/manifest.json?v=172',import.meta.url)).then(response=>{if(!response.ok)throw Error('対向列車データを取得できません');return response.json();});
   const local=await localRtmModels(id);
   const definition=local?.models?.[id]??(await this.manifest).models[id];if(!definition)throw Error('対向列車 '+id+' がありません');
   const variants={};
   for(const [role,part]of Object.entries(definition.variants)){
-   const response=await fetch(new URL('./assets/opposing/'+part.file+'?v=169',import.meta.url));if(!response.ok)throw Error('対向列車の車体を取得できません');
-   const index=part.indexFile?decodeIndices(await (await fetch(new URL('./assets/opposing/'+part.indexFile+'?v=169',import.meta.url))).arrayBuffer()):null;
+   const response=await fetch(new URL('./assets/opposing/'+part.file+'?v=172',import.meta.url));if(!response.ok)throw Error('対向列車の車体を取得できません');
+   const index=part.indexFile?decodeIndices(await (await fetch(new URL('./assets/opposing/'+part.indexFile+'?v=172',import.meta.url))).arrayBuffer()):null;
    const array=decodeVertices(await response.arrayBuffer(),part.componentType),interleaved=new T.InterleavedBuffer(array,part.stride??8),group=new T.Group();
    for(const item of part.groups){
     const key=JSON.stringify(item.material);if(!this.materials.has(key)){

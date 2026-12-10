@@ -12,3 +12,17 @@ timingVoiceData['se-wav-dv1']={
  limits:Object.fromEntries(Array.from({length:25},(_,i)=>{const n=(i+1)*5;return [n,dv1Limit+String(n).padStart(3,'0')+'.wav'];})),
  release:dv1Limit+'clear.wav'
 };
+
+// 中央西線(dv2): se_wav の kanko_time1 と kanko_com1。
+const dv2Time='se-wav/kanko_time1/time/dv2_';
+const dv2Common='se-wav/kanko_com1/';
+const dv2Limit=dv2Common+'limit/dv2_limit';
+timingVoiceData['se-wav-dv2']={
+ pass:dv2Common+'com/dv2_pass.wav',
+ onTimePass:dv2Time+'pass_good.wav',earlyPass:dv2Time+'pass_early.wav',latePass:dv2Time+'pass_late.wav',
+ onTimeArrival:dv2Time+'stop_good.wav',earlyArrival:dv2Time+'stop_early.wav',lateArrival:dv2Time+'stop_late.wav',
+ seconds:Object.fromEntries(Array.from({length:60},(_,s)=>[s,dv2Time+'second'+String(s).padStart(2,'0')+'.wav'])),
+ minutes:Object.fromEntries(Array.from({length:5},(_,i)=>[i+1,dv2Time+'minute'+(i+1)+'.wav'])),
+ limits:Object.fromEntries(Array.from({length:25},(_,i)=>{const n=(i+1)*5;return [n,dv2Limit+String(n).padStart(3,'0')+'.wav'];})),
+ release:dv2Limit+'clear.wav'
+};
