@@ -1,7 +1,7 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=173';
-import {beginCabDashboard} from './cab-dashboard.js?v=173';
-import {drawCabSheen} from './cab-sheen.js?v=173';
-import {loadPanelImage} from './panel-image.js?v=173';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=174';
+import {beginCabDashboard} from './cab-dashboard.js?v=174';
+import {drawCabSheen} from './cab-sheen.js?v=174';
+import {loadPanelImage} from './panel-image.js?v=174';
 const cabComposition={
  // 名鉄1200系: 窓枠・天井まで描いた一枚絵(4096×2048)。BVE の Left/Right は画像全体、Bottom 2048 なので、
  // 16:9 で入る最大の範囲(高さ全部)を一枚絵として表示する。消失点は [This] Origin(1530,950) から求める。
@@ -17,6 +17,15 @@ const cabComposition={
  '383':{crop:{x:125,y:481.5625,width:3775,height:2123.4375},fullImage:true}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// 個別の指定がない車両も、運転台は一枚絵として全体を描く(下半分だけを切り出さない)。
+// BVE の Left〜Right(パネルの横幅いっぱい)を画面幅に合わせ、16:9 の高さで Bottom(計器の下端)に下端をそろえる。
+// 縦に長いパネルで切れるのは天井側だけになる。消失点は [This] Origin から求める。
+export function wholeCabComposition(view){
+ const left=view?.left??0,right=view?.right,top=view?.top??0,bottom=view?.bottom;
+ if(!(right>left)||!(bottom>top))return null;
+ const width=right-left,height=width*9/16;
+ return {crop:{x:left,y:bottom-height,width,height},fullImage:true};
+}
 // PNG alpha/tRNS already carries transparency. Black is also real dashboard ink.
 export function panelTransparentColor(element,panel){return element.transparentcolor??panel.this.transparentcolor??null;}
 export const PANEL_CROPS={e235:{x:100,y:0,width:3600,height:2025},e233:{x:0,y:256,width:4096,height:2304},'323':{x:0,y:500,width:4096,height:2304},'207':{x:200,y:600,width:3600,height:2025}};
@@ -41,7 +50,7 @@ export function pressureSpriteFrame(banks,subject,value){
  return clamp(Math.round((value-bank.minKpa)/bank.stepKpa),0,Math.round((bank.maxKpa-bank.minKpa)/bank.stepKpa));
 }
 export class LocalCabPanel {
- constructor(canvas,recipe,pack){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.recipe=recipe;this.pack=pack;this.images=new Map();this.bc=0;this.sap=0;this.bp=recipe.playableSpecs.brakeSystem?.brakePipeInitialKpa??490;this.visible=true;const composition=cabComposition[recipe.id];this.crop=composition?.crop??recipe.panel.crop??PANEL_CROPS[recipe.id];
+ constructor(canvas,recipe,pack){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.recipe=recipe;this.pack=pack;this.images=new Map();this.bc=0;this.sap=0;this.bp=recipe.playableSpecs.brakeSystem?.brakePipeInitialKpa??490;this.visible=true;const composition=cabComposition[recipe.id]??wholeCabComposition(recipe.panel.this);this.crop=composition?.crop??recipe.panel.crop??PANEL_CROPS[recipe.id];
   const o=recipe.panel.this.origin;this.viewOrigin=composition?.viewOrigin??{x:(o[0]-this.crop.x)*1600/this.crop.width,y:(o[1]-this.crop.y)*900/this.crop.height};
   const scale=900/this.crop.height;
   const instruments=recipe.panel.elements.filter(e=>['needle','digitalgauge'].includes(e.type)&&e.location&&this.supported(e)&&e.radius*scale<160&&e.location[1]>this.crop.y+this.crop.height*.3);

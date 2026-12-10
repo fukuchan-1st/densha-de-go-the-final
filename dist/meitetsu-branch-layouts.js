@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=173';
+import {interpolateKnots} from './track-layout.js?v=174';
 
 // 名鉄の支線(犬山線・各務原線など)。線形は OpenStreetMap、高低は国土地理院 DEM から
 // tools/import-meitetsu-branches.py が作る。線路は OSM の「この向きの線」(D) を中心線に持つ。

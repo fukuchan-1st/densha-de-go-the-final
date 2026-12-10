@@ -5,7 +5,9 @@ import {safePlatformBounds} from '../dist/platform-details.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {serviceChoices,makeServiceRoute} from '../dist/train-selection.js';import {reverseRoute,reverseSteps,samplePoint} from '../dist/service-routes.js';import {loadServiceRoutes} from './service-fixture.mjs';import {resolveScoreSchedule} from '../dist/scoring.js';
 const routes=await loadServiceRoutes();
 test('all timetables have nonempty ranges; retained paired services run in both directions',()=>{
- const oneWay=new Set(['tatsuno-nagano/211/普通みすず','tatsuno-nagano/211/快速みすず','suwa-nagano/211/快速','oito/e127/快速','chuo-nagano/e257-5000/ナイトエクスプレス信州']);
+ const oneWay=new Set(['tatsuno-nagano/211/普通みすず','tatsuno-nagano/211/快速みすず','suwa-nagano/211/快速','oito/e127/快速','chuo-nagano/e257-5000/ナイトエクスプレス信州',
+  // 米原→京都→大阪の直通新快速は下りのみ収録(上りは琵琶湖線メニューの京都→米原で運転できる)
+  'tokaido-maibara/223-1000/新快速']);
  for(const [line,choices] of Object.entries(serviceChoices))for(const [id,v,s,o] of choices){
   if(id==='tohoku')continue;
   const r=makeServiceRoute(routes.get(id),v,s,o);assert.ok(r.stations.length>=2,line);
@@ -13,7 +15,7 @@ test('all timetables have nonempty ranges; retained paired services run in both 
   for(let n=1;n<r.points.length;n++)assert.ok(r.points[n][0]>r.points[n-1][0],id);
   assert.ok(r.points.every(p=>p.every(Number.isFinite)));
   if(oneWay.has(id+'/'+v+'/'+s)||o.tobuScenario||id.startsWith('tobu-'))continue;
-  const counterpart=choices.find(x=>x[1]===v&&x[2]===s&&((line==='shonan'||id.startsWith('tsurumi-'))
+  const counterpart=choices.find(x=>x[1]===v&&x[2]===s&&((line==='shonan'||id.startsWith('tsurumi-')||id.startsWith('tokaido-'))
    ?x[3].from===o.to&&x[3].to===o.from
    :x[0]===id&&x[3].from===o.from&&x[3].to===o.to&&!!x[3].reverse!==!!o.reverse));
   assert.ok(counterpart,line+' '+id+' '+s+' reverse service');

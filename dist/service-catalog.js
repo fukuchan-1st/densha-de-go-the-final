@@ -1,4 +1,5 @@
-import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=173';
+import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=174';
+import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=174';
 const item=(route,vehicle,service,from,to,extra={})=>[route,vehicle,service,{from,to,...extra}];
 const special=['東京','神田','御茶ノ水','四ツ谷','新宿','中野','三鷹','国分寺','立川'];
 export const STOP_PATTERNS={
@@ -17,6 +18,11 @@ export const STOP_PATTERNS={
  '長野松本快速':['長野','川中島','篠ノ井','稲荷山','聖高原','坂北','西条','明科','田沢','松本'],
  'みすず':['松本','南松本','平田','村井','広丘','塩尻','みどり湖','岡谷'],
  'ナイトエクスプレス信州':['新宿','立川','八王子','松本','長野'],
+ // 東海道線(東京〜米原〜京都)。停車駅は2025年時点の主な停車駅。
+ '踊り子':['東京','品川','川崎','横浜','大船','藤沢','茅ヶ崎','平塚','小田原','湯河原','熱海'],
+ '東海新快速':['豊橋','蒲郡','岡崎','安城','刈谷','大府','金山','名古屋','尾張一宮','岐阜','西岐阜','穂積','大垣'],
+ 'しらさぎ':['名古屋','尾張一宮','岐阜','大垣','米原'],
+ '琵琶湖線新快速':['米原','彦根','南彦根','能登川','近江八幡','野洲','守山','草津','南草津','石山','大津','山科','京都','高槻','新大阪','大阪'],
  // 小田急: 準急・快速急行の停車駅(2022年3月改正以降)。
  '小田急準急':['代々木上原','下北沢','経堂','千歳船橋','祖師ヶ谷大蔵','成城学園前','狛江','登戸','向ヶ丘遊園'],
  '小田急千代田線直通急行':['代々木上原','下北沢','経堂','成城学園前','登戸','向ヶ丘遊園'],
@@ -28,7 +34,7 @@ export const STOP_PATTERNS={
  '名鉄犬山線ミュースカイ':['名鉄名古屋','岩倉','江南','犬山','犬山遊園','新鵜沼'],
  '長野快速':['上諏訪','下諏訪','岡谷','みどり湖','塩尻','広丘','村井','平田','南松本','松本','田沢','明科','西条','坂北','聖高原','冠着','姨捨','稲荷山','篠ノ井','今井','川中島','安茂里','長野']
 };
-import {TOBU_SCENARIOS} from './tobu-services.js?v=173';
+import {TOBU_SCENARIOS} from './tobu-services.js?v=174';
 const base={
  yamanote:[item('yamanote','e235','普通')],
  chuo:[
@@ -57,8 +63,36 @@ const base={
   item('odakyu','oer4000','急行（千代田線直通）','代々木上原','向ヶ丘遊園',{pattern:'小田急千代田線直通急行',carCount:10,startTime:'16:18:00'})
  ],
  tsurumi:[item('tsurumi','e131-1000','普通','鶴見','海芝浦',{pattern:'all',carCount:3})],
+ 'tokaido-east':[],'tokaido-central':[],'tokaido-through':[],iida:[],
  tohoku:[item('tohoku','701','普通')],yagan:[item('yagan','6050','普通')],toho:['toho','toho-village','toho-center'].flatMap(id=>['6050','211'].map(v=>item(id,v,'普通',undefined,undefined,{pattern:'all',startTime:'09:00:00'})))
 };
+// 東海道線 東京〜米原〜京都(OSMの方向別線形)。上りは上り線のルートを走る。
+const pair=(down,up,vehicle,service,from,to,extra)=>[item(down,vehicle,service,from,to,extra),item(up,vehicle,service,to,from,extra)];
+const TOKAIDO_ADDED={
+ 'tokaido-east':[
+  ...pair('tokaido-east','tokaido-east-up','e233-3000','普通','東京','熱海',{pattern:'all',carCount:15,startTime:'09:02:00'}),
+  ...pair('tokaido-east','tokaido-east-up','e233-3000','普通','東京','小田原',{pattern:'all',carCount:10,startTime:'13:20:00'}),
+  ...pair('tokaido-east','tokaido-east-up','e233-3000','普通','横浜','熱海',{pattern:'all',carCount:15,startTime:'16:05:00'}),
+  ...pair('tokaido-east','tokaido-east-up','e257-5000','特急踊り子','東京','熱海',{pattern:'踊り子',carCount:9,startTime:'10:00:00'})
+ ],
+ 'tokaido-central':[
+  ...pair('tokaido-central','tokaido-central-up','211-5000','普通','熱海','静岡',{pattern:'all',carCount:6,startTime:'09:30:00'}),
+  ...pair('tokaido-central','tokaido-central-up','315','普通','静岡','浜松',{pattern:'all',carCount:4,startTime:'11:12:00'}),
+  ...pair('tokaido-central','tokaido-central-up','211-5000','普通','浜松','豊橋',{pattern:'all',carCount:6,startTime:'14:03:00'}),
+  ...pair('tokaido-central','tokaido-central-up','315','新快速','豊橋','大垣',{pattern:'東海新快速',carCount:8,startTime:'10:15:00'}),
+  ...pair('tokaido-central','tokaido-central-up','315','普通','岡崎','名古屋',{pattern:'all',carCount:8,startTime:'08:20:00'}),
+  ...pair('tokaido-central','tokaido-central-up','211-5000','普通','大垣','米原',{pattern:'all',carCount:4,startTime:'12:40:00'})
+ ],
+ 'tokaido-through':[
+  ...pair('tokaido-numazu','tokaido-numazu-up','e233-3000','普通','東京','沼津',{pattern:'all',carCount:10,startTime:'08:40:00'}),
+  ...pair('tokaido-central','tokaido-central-up','681','特急しらさぎ','名古屋','米原',{pattern:'しらさぎ',carCount:9,startTime:'09:48:00'}),
+  item('tokaido-maibara','223-1000','新快速','米原','大阪',{pattern:'琵琶湖線新快速',carCount:12,startTime:'10:31:00'})
+ ]
+};
+const TOKAIDO_BIWAKO=[
+ ...pair('tokaido-biwako','tokaido-biwako-up','223-1000','新快速','米原','京都',{pattern:'琵琶湖線新快速',carCount:12,startTime:'10:31:00'}),
+ ...pair('tokaido-biwako','tokaido-biwako-up','221','普通','米原','京都',{pattern:'all',carCount:8,startTime:'11:04:00'})
+];
 // These numbers refer to the original catalog, before removal or display sorting.
 const removedChuo=new Set([43,44,45,46,48,52,53,60]);
 function reviseChuo(entries){
@@ -78,6 +112,8 @@ function reviseChuo(entries){
   item('chuo-nagano','e257-5000','ナイトエクスプレス信州','新宿','長野',{pattern:'ナイトエクスプレス信州',night:true,carCount:9})];
 }
 export const serviceChoices=Object.fromEntries(Object.entries(base).map(([line,entries])=>{
+ if(TOKAIDO_ADDED[line])return [line,TOKAIDO_ADDED[line]];
+ if(line==='iida')return [line,[]];
  if(line==='shonan')return [line,[
   item('shonan','e233-3000','普通','大宮','横浜',{pattern:'all',carCount:15,startTime:'08:00:00'}),
   item('shonan-north','e233-3000','普通','横浜','大宮',{pattern:'all',carCount:15,startTime:'08:00:00'}),
@@ -95,6 +131,7 @@ export const serviceChoices=Object.fromEntries(Object.entries(base).map(([line,e
  }
  if(line==='yagan')return [line,TOBU_SCENARIOS.map(s=>s.preserveExistingSchedule?[s.routeId,s.vehicle,s.service,s.number===16?{reverse:true}:{}]:[s.routeId,s.vehicle,s.service,{from:s.start,to:s.end,pattern:'all',carCount:s.carCount,tobuScenario:s.id}])];
  const paired=entries.flatMap(entry=>[entry,[...entry.slice(0,3),{...entry[3],reverse:true,...(line==='tokaido'&&entry[1]==='383'?{night:false,startTime:'08:57:30'}:{})}]]);
+ if(line==='tokaido')return [line,[...paired,...TOKAIDO_BIWAKO]];
  return [line,line==='chuo'?reviseChuo(paired):paired];
 }));
 export function buildConnectingRoutes(routes){
@@ -106,6 +143,45 @@ export function buildConnectingRoutes(routes){
  ['chuo-ome',joinRoutes([sliceRoute(chuo,'東京','立川'),ome],'chuo-ome','中央線・青梅線')],
  ['chuo-oito',joinRoutes([chuo,reverseRoute(oito,{switchTrack:false})],'chuo-oito','中央線・大糸線')],
  ['chuo-nagano',joinRoutes([sliceRoute(chuo,'新宿','松本'),reverseRoute(sliceRoute(shinonoi,'長野','松本'),{switchTrack:false})],'chuo-nagano','中央線・篠ノ井線')],
+ ...tokaidoThrough(routes),
  ['suwa-nagano',joinRoutes([sliceRoute(chuo,'上諏訪','松本'),reverseRoute(sliceRoute(shinonoi,'長野','松本'),{switchTrack:false})],'suwa-nagano','中央線・篠ノ井線・信越本線')]
  ]);return result;
+}
+
+// Through services that cross a company boundary on the Tokaido Line.
+function tokaidoThrough(routes){
+ const east=routes.get('tokaido-east'),eastUp=routes.get('tokaido-east-up'),central=routes.get('tokaido-central'),centralUp=routes.get('tokaido-central-up'),biwako=routes.get('tokaido-biwako'),west=routes.get('tokaido');
+ const out=[];
+ // joinRoutes は drivingTrack を捨てるので、両区間と同じく自線の中心(0m)を通しで与える。
+ const tag=(route,name)=>({...route,drivingTrack:[[-300,0],[route.length+300,0]],line:'tokaido',company:'直通',leftTrafficVersion:5,proceduralBuildings:true,serviceSpeedKmh:110,geometryQuality:name});
+ if(east&&central)out.push(['tokaido-numazu',tag(joinRoutes([east,sliceRoute(central,'熱海','沼津')],'tokaido-numazu','東海道線'),'東京〜熱海はJR東日本区間、熱海〜沼津はJR東海区間のOSM線形を熱海で接続。')]);
+ if(eastUp&&centralUp)out.push(['tokaido-numazu-up',tag(joinRoutes([sliceRoute(centralUp,'沼津','熱海'),eastUp],'tokaido-numazu-up','東海道線'),'沼津〜熱海はJR東海区間、熱海〜東京はJR東日本区間のOSM線形を熱海で接続。')]);
+ if(biwako&&west)out.push(['tokaido-maibara',throughKyoto(biwako,west)]);
+ return out;
+}
+// 琵琶湖線(OSMの方向別線形)とJR京都線(4線の試作配線)を京都で接続する(下りのみ)。
+// 京都駅は琵琶湖線側のホームを使い、京都を出てから外側線(新快速の線路、中心線から-8m)へ移る。
+function throughKyoto(biwako,west){
+ const sliced=selectTokaidoServiceTrack(sliceRoute(west,'京都','大阪'),'新快速');
+ // JR京都線の座標は [s,x,z] だけなので、琵琶湖線の [s,x,z,高さ] にそろえる(高さ0=地平)。
+ const outer={...sliced,points:sliced.points.map(p=>p.length>=4?p:[...p,0])};
+ const route=joinRoutes([biwako,outer],'tokaido-maibara','東海道線'),boundary=biwako.length,L=route.length,player=-8;
+ const kyoto=biwako.stations.at(-1);
+ route.stationLayouts={...outer.stationLayouts,...biwako.stationLayouts,京都:biwako.stationLayouts?.京都};
+ route.stations=route.stations.map(st=>{
+  if(st.s<=boundary+1)return st.name==='京都'?{...st,doorSide:kyoto.doorSide}:st;
+  const board=route.stationLayouts[st.name]?.platforms?.find(p=>p.boarding);
+  if(!board)return st;
+  const middle=(board.edges[0][1]+board.edges[0][2])/2;
+  return {...st,doorSide:middle>player?'right':'left'};
+ });
+ route.sceneryStations=route.stations;
+ const lanes=[0,8,16].map(x=>({knots:[[boundary+60,x],[L+300,x]],direction:x===0?'same':'opposing',mainCorridor:true,trafficMain:true,line:'JR京都線'}));
+ const mapped=route.neighborTracks.filter(t=>t.mappedTrack&&t.knots[0][0]<boundary).map(t=>({...t,knots:t.knots.filter(([s])=>s<=boundary+60)})).filter(t=>t.knots.length>1);
+ route.neighborTracks=[...mapped,...lanes];
+ route.drivingTrack=[[-300,0],[boundary+60,0],[boundary+420,player],[L+300,player]];
+ // 米原〜京都は複線、京都〜大阪は既存のJR京都線と同じ4線(外側線を走る)。
+ route.trafficSections=[{sStart:-300,sEnd:boundary+60,tracks:2},{sStart:boundary+60,sEnd:L+300,tracks:4}];
+ return {...route,leftTrafficVersion:5,line:'tokaido',company:'直通',proceduralBuildings:true,serviceSpeedKmh:120,corridorSceneryPrepared:true,
+  geometryQuality:'米原〜京都はOSMの方向別線形、京都〜大阪は既存のJR京都線(4線の試作配線)。京都で接続。'};
 }

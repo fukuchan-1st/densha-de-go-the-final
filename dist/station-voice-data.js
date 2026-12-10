@@ -55,3 +55,12 @@ stationVoiceData['chuo-west']={
  position:Object.fromEntries([2,3,4,6,8,10].map(n=>[n,commonDv2+'/stop/dv2_stop'+String(n).padStart(2,'0')+'.wav'])),
  stations:{"塩尻": "chuo-west/00.mp3", "洗馬": "chuo-west/01.mp3", "日出塩": "chuo-west/02.mp3", "贄川": "chuo-west/03.mp3", "木曽平沢": "chuo-west/04.mp3", "奈良井": "chuo-west/05.mp3", "藪原": "chuo-west/06.mp3", "宮ノ越": "chuo-west/07.mp3", "原野": "chuo-west/08.mp3", "木曽福島": "chuo-west/09.mp3", "上松": "chuo-west/10.mp3", "倉本": "chuo-west/11.mp3", "須原": "chuo-west/12.mp3", "大桑": "chuo-west/13.mp3", "野尻": "chuo-west/14.mp3", "十二兼": "chuo-west/15.mp3", "南木曽": "chuo-west/16.mp3", "田立": "chuo-west/17.mp3", "坂下": "chuo-west/18.mp3", "落合川": "chuo-west/19.mp3", "中津川": "chuo-west/20.mp3", "美乃坂本": "chuo-west/21.mp3", "恵那": "chuo-west/22.mp3", "武並": "chuo-west/23.mp3", "釜戸": "chuo-west/24.mp3", "瑞浪": "chuo-west/25.mp3", "土岐市": "chuo-west/26.mp3", "多治見": "chuo-west/27.mp3", "古虎渓": "chuo-west/28.mp3", "定光寺": "chuo-west/29.mp3", "高蔵寺": "chuo-west/30.mp3", "神領": "chuo-west/31.mp3", "春日井": "chuo-west/32.mp3", "勝川": "chuo-west/33.mp3", "新守山": "chuo-west/34.mp3", "大曽根": "chuo-west/35.mp3", "千種": "chuo-west/36.mp3", "鶴舞": "chuo-west/37.mp3", "金山": "chuo-west/38.mp3", "名古屋": "chuo-west/39.mp3"}
 };
+
+// 東海道線(v174): JR東日本区間は湘南新宿ラインと同じ dv1、JR東海区間は中央西線と同じ dv2 の声を使う。
+// 駅名の録音がない駅は「停車」「〇両」だけ(genericFallback)。JR西日本区間の米原〜山科も同じ扱い。
+stationVoiceData.tokaido.genericFallback=true;
+stationVoiceData['tokaido-east']={...localDv1,departureCall:dv1DepartureCall,counts:[10,15],
+ position:{10:commonDv1+'/stop/dv1_stop10.wav',15:commonDv1+'/stop/dv1_stop15.wav'},
+ stations:{横浜:stationVoiceData.shonan.stations.横浜}};
+stationVoiceData['tokaido-central']={...stationVoiceData['chuo-west'],
+ stations:{名古屋:stationVoiceData['chuo-west'].stations.名古屋,金山:stationVoiceData['chuo-west'].stations.金山}};
