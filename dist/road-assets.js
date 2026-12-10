@@ -1,5 +1,5 @@
-import {loadMappedBuildings} from './mapped-buildings.js?v=172';
-import {loadStationWiring} from './station-wiring.js?v=172';
+import {loadMappedBuildings} from './mapped-buildings.js?v=173';
+import {loadStationWiring} from './station-wiring.js?v=173';
 // Keep the complete road corridors compact on disk and share each download.
 const pending=new Map();let parallelPending;
 async function parallelRails(id){
@@ -12,7 +12,7 @@ export async function loadRoadAsset(route){
  if(!route.roadAsset)return route;
  const url=route.roadAsset;
  if(!pending.has(url))pending.set(url,(async()=>{
-  const response=await fetch(url+'?v=172');
+  const response=await fetch(url+'?v=173');
   if(!response.ok)throw new Error('沿線道路データを読み込めません');
   const bytes=new Uint8Array(await response.arrayBuffer());
   // A host may already have decompressed a Content-Encoding: gzip response.
