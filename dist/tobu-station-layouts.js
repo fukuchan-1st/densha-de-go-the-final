@@ -1,5 +1,5 @@
-import {BRANCH_JOIN_M} from './tobu-branch.js?v=168';
-import {interpolateKnots} from './track-layout.js?v=168';
+import {BRANCH_JOIN_M} from './tobu-branch.js?v=169';
+import {interpolateKnots} from './track-layout.js?v=169';
 // Tobu / Aizu station cross-sections traced from the user-supplied 配線略図.net
 // diagrams (きたまと, 2023年6月現在):
 //  (10) 東武伊勢崎線 Ver.3.2, (11) 東武日光線 Ver.2.0, (12) 東武鬼怒川線 Ver.2.0, (13) 会津鉄道線 Ver.1.0.

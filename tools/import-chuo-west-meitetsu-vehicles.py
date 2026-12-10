@@ -21,6 +21,7 @@ PANEL_315 = {"ats216": "speedKmh", "ats217": "speedHundreds", "ats218": "speedTe
 PANEL_211_5000 = {"ats240": "speedGaugeAngleEncoded", "ats115": "brakeCylinderKpa", "ats118": "mainReservoirKpa",
                   "ats120": "brakeIndex", "ats121": "lineVoltage", "ats19": "doorClosed", "ats135": "always",
                   "ats2": "always", "ats6": "always"}
+PANEL_MEI2000 = {"ats119": "powerIndex", "ats120": "brakeIndex"}
 PANEL_SCALES = {"315": {"ats216": 10}}  # パネル値 = 速度 × 10
 
 def finish_panel(recipe):
@@ -46,6 +47,10 @@ CONFIG = [
          mapping=PANEL_315),
     dict(id="211-5000", name="211系5000番台", root="data/kuusemi/211-5000", vehicle="vehicle_4M4T_centralNS.txt", maxSpeed=110,
          mapping=PANEL_211_5000, calibrations={"ats240": "Ats/4M4T/x64/RealAnalogGauge/SpeedoMeter.csv"}),
+    # 名鉄2000系(ミュースカイ): train/mei2200 の 2000.txt。AtsPT3 の ats119/120 = 力行/制動ノッチ表示。
+    # ats100〜105(時計の各桁)、ats109(ATS 表示灯・タイヤ表示)は本作に対応する値がないため描かない。
+    dict(id="mei2000", name="名鉄2000系", root="train/mei2200", vehicle="vehicle/2000.txt", maxSpeed=120,
+         mapping=PANEL_MEI2000),
 ]
 
 def clock_assets(stage, source, clock_zip):
@@ -69,6 +74,8 @@ def import_vehicles(source, clock_zip):
         for cfg in CONFIG:
             recipe, entries = v.import_one(stage if cfg["id"]=="mei1200" else source, cfg)
             finish_panel(recipe)
+            if cfg.get("packId"):
+                recipe["packId"] = cfg["packId"]
             if cfg["id"]=="mei1200":
                 chimes = {}
                 target = v.ASSETS/"vehicles"/"mei1200"
@@ -82,14 +89,6 @@ def import_vehicles(source, clock_zip):
                 recipe["sourceArchive"] = "mei1200_R + 時報セット"
                 recipe["hourChimes"] = chimes
             save(recipe, entries)
-    # The route package supplies a 2000 exterior but no player cab.
-    prototype = next(x for x in recipes["trains"] if x["id"]=="mei3120")
-    specs = {**prototype["playableSpecs"], "carCount":4, "carLengthM":19, "maxSpeedKmh":120}
-    blank = dict(this={"origin":[800,300]}, crop={"x":0,"y":0,"width":1600,"height":900}, elements=[])
-    save(dict(id="mei2000", name="名鉄2000系", sourceArchive="20211119", panel=blank,
-              packId="mei3120", playableSpecs=specs, sourceSpecs={}, sounds={"door":prototype["sounds"].get("door",{})}, motorNoise={}, performance={},
-              notchLabels=prototype["notchLabels"], subjectMappings={"vehicle":{},"common":{}},
-              missingReferences=[], notes=["提供外装を使用。運転台・走行音は未収録。ドア音と編成性能は暫定値。"]), {})
     v.helpers.replace_json(recipes_path, recipes)
     v.helpers.replace_json(manifest_path, manifest)
 

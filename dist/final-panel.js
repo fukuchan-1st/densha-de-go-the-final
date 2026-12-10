@@ -1,12 +1,16 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=168';
-import {beginCabDashboard} from './cab-dashboard.js?v=168';
-import {drawCabSheen} from './cab-sheen.js?v=168';
-import {loadPanelImage} from './panel-image.js?v=168';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=169';
+import {beginCabDashboard} from './cab-dashboard.js?v=169';
+import {drawCabSheen} from './cab-sheen.js?v=169';
+import {loadPanelImage} from './panel-image.js?v=169';
 const cabComposition={
  mei1200:{crop:{x:120,y:0,width:3640,height:2047.5},dashboardY:1132,viewOrigin:{x:800,y:302}},
  // 315系・211系5000番台: 窓まわりも含めた一枚絵の運転台。消失点はBVEの[This] Originから求める(手で動かすと景色と窓がずれる)。
  '315':{crop:{x:0,y:484,width:2048,height:1152},fullImage:true},
- '211-5000':{crop:{x:186,y:500,width:2700,height:1518.75},fullImage:true}
+ '211-5000':{crop:{x:186,y:500,width:2700,height:1518.75},fullImage:true},
+ // 名鉄2000系: 一枚絵。BVE の Center(1024,1124)・Resolution 3000 の見え方に合わせ、左端だけ画像内に収める。
+ mei2000:{crop:{x:0,y:281,width:3000,height:1687.5},fullImage:true},
+ // 383系: 一枚絵。BVE の Left/Right(125〜3900)と Bottom 2605 に合わせ、窓と卓上の計器を切らない。
+ '383':{crop:{x:125,y:481.5625,width:3775,height:2123.4375},fullImage:true}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // PNG alpha/tRNS already carries transparency. Black is also real dashboard ink.
