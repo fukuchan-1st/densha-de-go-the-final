@@ -1,4 +1,4 @@
-import * as T from './assets/vendor/three.module.js?v=173';
+import * as T from './assets/vendor/three.module.js?v=174';
 
 const LIGHT_RANGE=85;
 const LIGHT_FADE=12;

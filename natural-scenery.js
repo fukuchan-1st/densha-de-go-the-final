@@ -1,7 +1,7 @@
-import * as T from './assets/vendor/three.module.js?v=173';
-import {naturalHeight,pointInArea,segmentDistance,terrainRowAt} from './natural-data.js?v=173';
-import {interpolateKnots} from './track-layout.js?v=173';
-import {terrainShade} from './terrain-materials.js?v=173';
+import * as T from './assets/vendor/three.module.js?v=174';
+import {naturalHeight,pointInArea,segmentDistance,terrainRowAt} from './natural-data.js?v=174';
+import {interpolateKnots} from './track-layout.js?v=174';
+import {terrainShade} from './terrain-materials.js?v=174';
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const rings=f=>Array.isArray(f.points?.[0]?.[0])?f.points:[f.points??[]];
 const covers=(f,x,z)=>{const r=rings(f);return r[0].length>=3&&pointInArea(x,z,r[0])&&!r.slice(1).some(h=>pointInArea(x,z,h));};
