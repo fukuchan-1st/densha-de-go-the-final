@@ -1,5 +1,5 @@
-import * as T from './assets/vendor/three.module.js?v=175';
-import {createSurfaceMaterial} from './vegetation.js?v=175';
+import * as T from './assets/vendor/three.module.js?v=176';
+import {createSurfaceMaterial} from './vegetation.js?v=176';
 
 // Procedural visual interpretations of the supplied BVE numerical placements.
 // Original .x geometry and textures are deliberately not redistributed.
