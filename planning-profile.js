@@ -1,4 +1,4 @@
-import {sampleRouteCurve} from './route-curve.js?v=172';
+import {sampleRouteCurve} from './route-curve.js?v=173';
 // Operating targets shape timetables; route speed-limit signs remain unchanged.
 const tokyo=new Set('東京 神田 御茶ノ水 四ツ谷 新宿 中野 高円寺 阿佐ケ谷 荻窪 西荻窪 吉祥寺 三鷹 武蔵境 東小金井 武蔵小金井 国分寺 西国分寺 国立 立川 日野 豊田 八王子 西八王子 高尾'.split(' '));
 const north=new Set('長野 安茂里 川中島 今井 篠ノ井'.split(' '));
@@ -48,6 +48,7 @@ export function routePlanningSpec(route,spec={}){
   const a=stations[i-1],b=stations[i],both=set=>set.has(a.name)&&set.has(b.name);let min=60,max=100;
   if(route.id?.startsWith('tobu-')){min=max=Math.min(tobuCruiseKmh(a.name,b.name,route.service??''),route.vehicle==='6050'?100:Infinity);} // 6050系は加速が穏やかなため計画速度は100km/hまで
   else if(route.id?.startsWith('odakyu')){min=max=Math.min(odakyuCruiseKmh(a.name,b.name,route.service??'',route.id),route.serviceSpeedKmh??Infinity);}
+  else if(route.meitetsuBranch){min=max=Math.min(route.serviceSpeedKmh??100,express?105:95);}
   else if(route.id?.startsWith('toho')){min=40;max=route.id==='toho'?75:55;}
   else if(route.id==='tatsuno'){min=55;max=85;}
   else if(route.id==='yamanote'){min=60;max=90;}

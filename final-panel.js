@@ -1,9 +1,11 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=172';
-import {beginCabDashboard} from './cab-dashboard.js?v=172';
-import {drawCabSheen} from './cab-sheen.js?v=172';
-import {loadPanelImage} from './panel-image.js?v=172';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=173';
+import {beginCabDashboard} from './cab-dashboard.js?v=173';
+import {drawCabSheen} from './cab-sheen.js?v=173';
+import {loadPanelImage} from './panel-image.js?v=173';
 const cabComposition={
- mei1200:{crop:{x:120,y:0,width:3640,height:2047.5},dashboardY:1132,viewOrigin:{x:800,y:302}},
+ // 名鉄1200系: 窓枠・天井まで描いた一枚絵(4096×2048)。BVE の Left/Right は画像全体、Bottom 2048 なので、
+ // 16:9 で入る最大の範囲(高さ全部)を一枚絵として表示する。消失点は [This] Origin(1530,950) から求める。
+ mei1200:{crop:{x:0,y:0,width:3640,height:2047.5},fullImage:true},
  // 315系・211系5000番台: 窓まわりも含めた一枚絵の運転台。消失点はBVEの[This] Originから求める(手で動かすと景色と窓がずれる)。
  '315':{crop:{x:0,y:484,width:2048,height:1152},fullImage:true},
  '211-5000':{crop:{x:186,y:500,width:2700,height:1518.75},fullImage:true},

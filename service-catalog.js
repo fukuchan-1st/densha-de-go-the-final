@@ -1,4 +1,4 @@
-import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=172';
+import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=173';
 const item=(route,vehicle,service,from,to,extra={})=>[route,vehicle,service,{from,to,...extra}];
 const special=['東京','神田','御茶ノ水','四ツ谷','新宿','中野','三鷹','国分寺','立川'];
 export const STOP_PATTERNS={
@@ -22,9 +22,13 @@ export const STOP_PATTERNS={
  '小田急千代田線直通急行':['代々木上原','下北沢','経堂','成城学園前','登戸','向ヶ丘遊園'],
  '小田急快速急行':['新宿','代々木上原','下北沢','登戸','新百合ヶ丘','町田','相模大野','海老名','本厚木','愛甲石田','伊勢原','鶴巻温泉','東海大学前','秦野','渋沢','新松田','開成','小田原'],
  '小田急快速急行江ノ島':['新宿','代々木上原','下北沢','登戸','新百合ヶ丘','町田','相模大野','中央林間','大和','湘南台','藤沢'],
+ // 名鉄犬山線(現行ダイヤの停車駅を参考)。
+ '名鉄犬山線特急':['名鉄名古屋','上小田井','岩倉','江南','犬山','犬山遊園','新鵜沼'],
+ '名鉄犬山線急行':['名鉄名古屋','栄生','上小田井','西春','岩倉','布袋','江南','柏森','扶桑','犬山','犬山遊園','新鵜沼'],
+ '名鉄犬山線ミュースカイ':['名鉄名古屋','岩倉','江南','犬山','犬山遊園','新鵜沼'],
  '長野快速':['上諏訪','下諏訪','岡谷','みどり湖','塩尻','広丘','村井','平田','南松本','松本','田沢','明科','西条','坂北','聖高原','冠着','姨捨','稲荷山','篠ノ井','今井','川中島','安茂里','長野']
 };
-import {TOBU_SCENARIOS} from './tobu-services.js?v=172';
+import {TOBU_SCENARIOS} from './tobu-services.js?v=173';
 const base={
  yamanote:[item('yamanote','e235','普通')],
  chuo:[

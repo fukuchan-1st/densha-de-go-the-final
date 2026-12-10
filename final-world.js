@@ -1,40 +1,41 @@
-import {ObasuteScenery,obasuteRegion} from './obasute-scenery.js?v=172';
-import {addMappedBuildings} from './mapped-buildings.js?v=172';
-import {tamaTown} from './tama-scenery.js?v=172';
-import {StationCharacters} from './station-characters.js?v=172';
-import {residentialAllowed} from './yamagata-mountain.js?v=172';
-import {sceneryDensity} from './scenery-profile.js?v=172';
-import {platformExtent} from './station-platform-length.js?v=172';
-import {BasinScenery,addBasinFields} from './basin-scenery.js?v=172';
-import {basinDensity,basinAnchors,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=172';
-import {TohoLandmarks} from './toho-landmarks.js?v=172';
-import {isToho,villageAt,woodMaterial,addTohoHouses} from './toho-scenery.js?v=172';
-import {filmingChunkIndices} from './railfan-tunnel.js?v=172';
-import {chuoScenery,mountainArea} from './geographic-sections.js?v=172';
-import {prepareUrbanViaduct,railDeckSpans} from './urban-viaduct.js?v=172';
-import {RoadScenery} from './road-scenery.js?v=172';
-import {BallastDetail} from './ballast-detail.js?v=172';
-import {whiteRailPost,tactileMaterial,safePlatformBounds,platformStripClear} from './platform-details.js?v=172';
-import {LevelCrossings} from './crossings.js?v=172';
-import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,buildingVariant,buildingPalette} from './terrain-materials.js?v=172';
-import {SceneAtmosphere} from './scene-atmosphere.js?v=172';
-import {RealTrees,treeVariant} from './real-trees.js?v=172';
-import {PlayerTrain} from './player-train.js?v=172';
-import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=172';
-import {prepareLeftTraffic} from './route-traffic.js?v=172';
-import {prepareOdakyuViaduct} from './odakyu-layout.js?v=172';
-import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=172';
-import {sampleRouteCurve} from './route-curve.js?v=172';
-import {prepareTurnoutLayout} from './turnout-layout.js?v=172';
-import {addTurnouts} from './turnout-scene.js?v=172';
-import {OpposingTrains} from './opposing-trains.js?v=172';
-import * as T from './assets/vendor/three.module.js?v=172';
-import {CabSuspension} from './cab-motion.js?v=172';
-import {addTrackSignal} from './track-signal.js?v=172';
-import {addStoppingMarker} from './stop-scene.js?v=172';
-import {interpolateKnots} from './track-layout.js?v=172';
-import {addYaganHillsides,addYaganTunnel} from './yagan-scenery.js?v=172';
-import {NaturalScenery,groundAt,addOdakyuTerrain} from './natural-scenery.js?v=172';
+import {ObasuteScenery,obasuteRegion} from './obasute-scenery.js?v=173';
+import {addMappedBuildings} from './mapped-buildings.js?v=173';
+import {tamaTown} from './tama-scenery.js?v=173';
+import {StationCharacters} from './station-characters.js?v=173';
+import {residentialAllowed} from './yamagata-mountain.js?v=173';
+import {sceneryDensity} from './scenery-profile.js?v=173';
+import {platformExtent} from './station-platform-length.js?v=173';
+import {BasinScenery,addBasinFields} from './basin-scenery.js?v=173';
+import {basinDensity,basinAnchors,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=173';
+import {TohoLandmarks} from './toho-landmarks.js?v=173';
+import {isToho,villageAt,woodMaterial,addTohoHouses} from './toho-scenery.js?v=173';
+import {filmingChunkIndices} from './railfan-tunnel.js?v=173';
+import {chuoScenery,mountainArea} from './geographic-sections.js?v=173';
+import {prepareUrbanViaduct,railDeckSpans} from './urban-viaduct.js?v=173';
+import {RoadScenery} from './road-scenery.js?v=173';
+import {BallastDetail} from './ballast-detail.js?v=173';
+import {whiteRailPost,tactileMaterial,safePlatformBounds,platformStripClear} from './platform-details.js?v=173';
+import {LevelCrossings} from './crossings.js?v=173';
+import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,buildingVariant,buildingPalette} from './terrain-materials.js?v=173';
+import {SceneAtmosphere} from './scene-atmosphere.js?v=173';
+import {RealTrees,treeVariant} from './real-trees.js?v=173';
+import {PlayerTrain} from './player-train.js?v=173';
+import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=173';
+import {prepareLeftTraffic} from './route-traffic.js?v=173';
+import {prepareOdakyuViaduct} from './odakyu-layout.js?v=173';
+import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=173';
+import {sampleRouteCurve} from './route-curve.js?v=173';
+import {prepareTurnoutLayout} from './turnout-layout.js?v=173';
+import {addTurnouts} from './turnout-scene.js?v=173';
+import {OpposingTrains} from './opposing-trains.js?v=173';
+import * as T from './assets/vendor/three.module.js?v=173';
+import {CabSuspension} from './cab-motion.js?v=173';
+import {addTrackSignal} from './track-signal.js?v=173';
+import {addStoppingMarker} from './stop-scene.js?v=173';
+import {interpolateKnots} from './track-layout.js?v=173';
+import {addYaganHillsides,addYaganTunnel} from './yagan-scenery.js?v=173';
+import {NaturalScenery,groundAt,addOdakyuTerrain} from './natural-scenery.js?v=173';
+import {addMeitetsuScenery,MeitetsuStreetTraffic,meitetsuOverWater} from './meitetsu-branch-layouts.js?v=173';
 const clamp=T.MathUtils.clamp;
 // Original streamed scenery. Track coordinates come from the route JSON; buildings and platforms are approximate.
 export class FinalWorld {
@@ -63,7 +64,7 @@ export class FinalWorld {
    this.camera.add(this.headlight,this.headlight.target);
    this.scene.add(this.camera);
   }
-  this.natural=new NaturalScenery(this);this.obasute=new ObasuteScenery(this);this.basin=new BasinScenery(this);this.atmosphere=new SceneAtmosphere(this);this.crossings=new LevelCrossings(this);this.ballastDetail=new BallastDetail(this);this.roadScenery=new RoadScenery(this);this.landmarks=isToho(route)?new TohoLandmarks(this):null;this.characters=isToho(route)?new StationCharacters(this):null;
+  this.natural=new NaturalScenery(this);this.obasute=new ObasuteScenery(this);this.basin=new BasinScenery(this);this.atmosphere=new SceneAtmosphere(this);this.crossings=new LevelCrossings(this);this.ballastDetail=new BallastDetail(this);this.roadScenery=new RoadScenery(this);this.landmarks=isToho(route)?new TohoLandmarks(this):null;this.meitetsuStreet=new MeitetsuStreetTraffic(this,T);this.characters=isToho(route)?new StationCharacters(this):null;
  }
  setQuality(quality){this.atmosphere.setQuality(quality);}
  mat(color){
@@ -252,6 +253,7 @@ export class FinalWorld {
    }
   }
   this.instances(group,ties,'#625f56');
+  addMeitetsuScenery(this,T,group,start,end,tracks);
   this.addShimoImaichiBranch(group,start,end);
   const wires=[];
   for(let s=Math.ceil(start/40)*40;s<end;s+=40){
@@ -274,7 +276,7 @@ export class FinalWorld {
   if(isToho(this.route))addTohoHouses(this,group,start,end,trackEnvelope,random);
   for(let s=Math.ceil(start/26)*26;s<end;s+=26)for(const side of[-1,1]){
    const near=this.stationNear(s),kind=this.sceneryTypeAt(s),density=sceneryDensity(this.route,s),inBasin=!!basinTerrainAt(this.route,s);
-   if(obasuteRegion(this.route,s)||this.route.mappedBuildings||!residentialAllowed(this.route,s,32)||density&&random()>density.building/100)continue;
+   if(obasuteRegion(this.route,s)||this.route.mappedBuildings||!residentialAllowed(this.route,s,32)||meitetsuOverWater(this.route,s)||density&&random()>density.building/100)continue;
    if(isToho(this.route))continue;
    if(this.structureAt(s,'tunnel')||(kind==='mountain'&&density.building<35&&(near.d>260||random()>.38)))continue;
    const tama=tamaTown(this.route,s),urban=tama?random()>tama.houseShare:(inBasin?density.building>=80&&near.d<600:kind==='city'),[min,max]=trackEnvelope(s),edge=side<0?min:max;
@@ -290,7 +292,7 @@ export class FinalWorld {
 
   }
   for(let s=Math.ceil(start/14)*14;s<end;s+=14){
-   if(obasuteRegion(this.route,s))continue;
+   if(obasuteRegion(this.route,s)||meitetsuOverWater(this.route,s))continue;
    const kind=this.sceneryTypeAt(s),near=this.stationNear(s),density=sceneryDensity(this.route,s);if(density&&random()>Math.max(density.green,tamaTown(this.route,s)?.green??0)/100)continue;if(kind==='mountain'||this.structureAt(s,'tunnel')||near.d<200)continue;
    const [min,max]=trackEnvelope(s);for(const side of [-1,1])for(const row of (kind==='city'?[15]:[16,33])){
     if(kind==='city'&&random()>.3)continue;trees.push({s:s+(random()-.5)*8,x:(side<0?min:max)+side*(row+random()*6),y:0,h:(kind==='city'?4:5)+random()*4});
@@ -298,7 +300,7 @@ export class FinalWorld {
   }
   // Fill the city depth with blocks, while retaining the Tama house/green mix.
   const occupied=(s,x,w,d)=>buildings.some(b=>Math.abs(b.s-s)<(b.d+d)/2+2&&Math.abs(b.x-x)<(b.w+w)/2+2);
-  for(let s=Math.ceil(start/32)*32;s<end;s+=32){const density=sceneryDensity(this.route,s),tama=tamaTown(this.route,s),city=this.sceneryTypeAt(s)==='city';if(obasuteRegion(this.route,s)||this.route.mappedBuildings||!residentialAllowed(this.route,s,32)||isToho(this.route)||this.structureAt(s,'tunnel')||(!city&&!tama&&density.building<70))continue;const [min,max]=trackEnvelope(s),rows=city?(this.quality==='light'?[110,155]:[105,145,190,240,300]):(this.quality==='light'?[70,110]:[55,80,110,145]);for(const side of [-1,1])for(const row of rows){const w=city?20+random()*10:6+random()*3,d=city?21+random()*7:7+random()*3,h=city?13+random()*45:3.5+random()*3,x=(side<0?min:max)+side*(row+(random()-.5)*8);if(occupied(s,x,w,d)||!this.roadScenery.buildingClear(s,x,w,d))continue;buildings.push({s,x,y:0,w,h,d});if(!city)roofs.push({s,x,y:h,w:w+.5,h:1,d:d+.5});}}
+  for(let s=Math.ceil(start/32)*32;s<end;s+=32){const density=sceneryDensity(this.route,s),tama=tamaTown(this.route,s),city=this.sceneryTypeAt(s)==='city';if(obasuteRegion(this.route,s)||this.route.mappedBuildings||!residentialAllowed(this.route,s,32)||meitetsuOverWater(this.route,s)||isToho(this.route)||this.structureAt(s,'tunnel')||(!city&&!tama&&density.building<70))continue;const [min,max]=trackEnvelope(s),rows=city?(this.quality==='light'?[110,155]:[105,145,190,240,300]):(this.quality==='light'?[70,110]:[55,80,110,145]);for(const side of [-1,1])for(const row of rows){const w=city?20+random()*10:6+random()*3,d=city?21+random()*7:7+random()*3,h=city?13+random()*45:3.5+random()*3,x=(side<0?min:max)+side*(row+(random()-.5)*8);if(occupied(s,x,w,d)||!this.roadScenery.buildingClear(s,x,w,d))continue;buildings.push({s,x,y:0,w,h,d});if(!city)roofs.push({s,x,y:h,w:w+.5,h:1,d:d+.5});}}
   addBasinFields(this,group,start,end,trackEnvelope,random);
   this.instances(group,roofs,'#616b71',this.route.id==='tokaido'?this.houseRoof:this.box);
   for(let variant=0;variant<30;variant++){this.instances(group,buildings.filter(a=>a.h>9&&buildingVariant(a.s,a.x)===variant),'facade:office:'+variant);this.instances(group,buildings.filter(a=>a.h<=9&&buildingVariant(a.s,a.x)===variant),'facade:house:'+variant);}this.instances(group,windows,'#405d68');this.trees.add(group,trees.map(a=>({...a,y:0,variant:treeVariant(random()),rotation:random()*Math.PI*2}))); 
@@ -316,6 +318,7 @@ export class FinalWorld {
    }
   }
   for(const structure of structures){
+   if(structure.kind==='street')continue;
    const a=Math.max(start,structure.sStart),b=Math.min(end,structure.sEnd);
    const tunnel=structure.kind==='tunnel',step=tunnel?10:12;
    if(this.rural&&tunnel){
@@ -363,7 +366,7 @@ export class FinalWorld {
  setDrawDistance(value){this.drawDistance=Math.max(500,Math.min(2000,Number(value)||1500));const farTerrain=this.sceneryStations.some(s=>s.name==='姨捨')||basinTerrainAreas(this.route).length;this.camera.far=farTerrain?40000:this.drawDistance+400;this.camera.near=farTerrain?.5:.15;this.camera.updateProjectionMatrix();this.scene.fog.far=this.drawDistance;this.scene.fog.near=Math.min(350,this.drawDistance*.3);}
  render(s,v,dt,{acceleration=0,shake=1,panorama=false,outer=false,railfan=false,windowView=false,clock}={}){this.externalView=outer;const clearProjection=windowView||panorama||outer||!this.viewOrigin;if(this.currentView!==clearProjection){if(clearProjection)this.camera.clearViewOffset();else this.camera.setViewOffset(1600,900,800-clamp(this.viewOrigin.x,550,1050),450-clamp(this.viewOrigin.y,240,330),1600,900);this.currentView=clearProjection;}const focus=railfan?this.playerTrain?.railfanController.prepare(s)??s:s,needed=filmingChunkIndices(s,focus,this.drawDistance);for(const i of needed)if(!this.chunks.has(i))this.chunks.set(i,this.buildChunk(i));for(const [i,g]of this.chunks)if(!needed.has(i)){this.disposeChunk(g);this.chunks.delete(i);}
 
-  const f=this.driveFrame(s),head=this.drivePoint(s+45),motion=this.suspension.update({s,speed:v,curvature:this.curvature(s),acceleration},dt,shake),eye=Number(this.route.eyeHeight??2.7),offset=(this.route.eyeOffset??0)+motion.lateral;this.camera.position.copy(f.p).addScaledVector(f.right,offset);this.camera.position.y+=eye+motion.vertical;head.addScaledVector(f.right,offset);head.y+=eye+motion.vertical;this.camera.lookAt(head);this.camera.rotateX(motion.pitch);this.camera.rotateY(motion.yaw);this.camera.rotateZ(motion.roll);const tunnel=(this.route.structures??[]).some(t=>t.kind==='tunnel'&&(railfan?focus:s)>=t.sStart&&(railfan?focus:s)<=t.sEnd);this.sky.intensity=this.route.night?.22:tunnel?.6:2.1;this.sun.intensity=this.route.night?.04:tunnel?.3:2.1;if(this.headlight)this.headlight.intensity=this.route.night?750:tunnel?550:0;this.trees.update(s,focus);this.traffic.update(s,dt);this.playerTrain?.update(s,outer);if(outer)this.playerTrain?.camera(s,railfan,v,dt);this.crossings.update(s,v,dt,(this.playerTrain?.count??2)*20);this.ballastDetail.update(s,railfan?this.playerTrain?.railfanController.spot?.s??s:s);this.roadScenery.update(s,v,dt,railfan?this.playerTrain?.railfanController.spot?.s??s:s);this.atmosphere.update(s,dt,{tunnel,clock,moving:Math.abs(v)>.1||this.traffic.trains.length>0});this.landmarks?.update(focus??s,dt);this.characters?.update(focus??s);this.basin?.update(focus??s);this.obasute?.update(focus??s);if(windowView){const f=this.driveFrame(s-5);this.playerTrain.group.visible=false;this.camera.position.copy(f.p).addScaledVector(f.right,1.3*(this.obasute.info?.sign??1));this.camera.position.y+=2.55;this.camera.lookAt(f.p.clone().addScaledVector(f.right,70*(this.obasute.info?.sign??1)).addScaledVector(f.dir,-20).add(new T.Vector3(0,1.4,0)));}this.atmosphere.render();
+  const f=this.driveFrame(s),head=this.drivePoint(s+45),motion=this.suspension.update({s,speed:v,curvature:this.curvature(s),acceleration},dt,shake),eye=Number(this.route.eyeHeight??2.7),offset=(this.route.eyeOffset??0)+motion.lateral;this.camera.position.copy(f.p).addScaledVector(f.right,offset);this.camera.position.y+=eye+motion.vertical;head.addScaledVector(f.right,offset);head.y+=eye+motion.vertical;this.camera.lookAt(head);this.camera.rotateX(motion.pitch);this.camera.rotateY(motion.yaw);this.camera.rotateZ(motion.roll);const tunnel=(this.route.structures??[]).some(t=>t.kind==='tunnel'&&(railfan?focus:s)>=t.sStart&&(railfan?focus:s)<=t.sEnd);this.sky.intensity=this.route.night?.22:tunnel?.6:2.1;this.sun.intensity=this.route.night?.04:tunnel?.3:2.1;if(this.headlight)this.headlight.intensity=this.route.night?750:tunnel?550:0;this.trees.update(s,focus);this.traffic.update(s,dt);this.meitetsuStreet?.update(s,dt);this.playerTrain?.update(s,outer);if(outer)this.playerTrain?.camera(s,railfan,v,dt);this.crossings.update(s,v,dt,(this.playerTrain?.count??2)*20);this.ballastDetail.update(s,railfan?this.playerTrain?.railfanController.spot?.s??s:s);this.roadScenery.update(s,v,dt,railfan?this.playerTrain?.railfanController.spot?.s??s:s);this.atmosphere.update(s,dt,{tunnel,clock,moving:Math.abs(v)>.1||this.traffic.trains.length>0});this.landmarks?.update(focus??s,dt);this.characters?.update(focus??s);this.basin?.update(focus??s);this.obasute?.update(focus??s);if(windowView){const f=this.driveFrame(s-5);this.playerTrain.group.visible=false;this.camera.position.copy(f.p).addScaledVector(f.right,1.3*(this.obasute.info?.sign??1));this.camera.position.y+=2.55;this.camera.lookAt(f.p.clone().addScaledVector(f.right,70*(this.obasute.info?.sign??1)).addScaledVector(f.dir,-20).add(new T.Vector3(0,1.4,0)));}this.atmosphere.render();
  }
  dispose(){this.natural?.dispose();this.obasute?.dispose();this.characters?.dispose();this.basin?.dispose();this.landmarks?.dispose();this.roadScenery.dispose();this.ballastDetail.dispose();this.crossings.dispose();this.atmosphere.dispose();this.trees.dispose();this.playerTrain?.dispose();this.traffic.dispose();for(const g of this.chunks.values())this.disposeChunk(g);this.chunks.clear();for(const m of this.materials.values()){m.map?.dispose();m.emissiveMap?.dispose();m.bumpMap?.dispose();m.userData.richNormalMap?.dispose();m.dispose();}this.box.dispose();this.platformRailGeometry?.dispose();this.houseRoof.dispose();this.pine?.dispose();this.canopy?.dispose();this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();}
 }

@@ -1,11 +1,12 @@
-import {applyStationWiring} from './station-wiring.js?v=172';
-import {prepareSpecialStations} from './special-station-layouts.js?v=172';
-import {prepareTobuStations} from './tobu-station-layouts.js?v=172';
-import {widenBoardingClearance,mergePlatformSurfaces} from './platform-details.js?v=172';
-import {yamanoteParallel} from './yamanote-parallel.js?v=172';
-import {interpolateKnots} from './track-layout.js?v=172';
-import {prepareOdakyu} from './odakyu-layout.js?v=172';
-import {prepareChuoWestStations} from './chuo-west-station-layouts.js?v=172';
+import {applyStationWiring} from './station-wiring.js?v=173';
+import {prepareSpecialStations} from './special-station-layouts.js?v=173';
+import {prepareTobuStations} from './tobu-station-layouts.js?v=173';
+import {widenBoardingClearance,mergePlatformSurfaces} from './platform-details.js?v=173';
+import {yamanoteParallel} from './yamanote-parallel.js?v=173';
+import {interpolateKnots} from './track-layout.js?v=173';
+import {prepareOdakyu} from './odakyu-layout.js?v=173';
+import {prepareChuoWestStations} from './chuo-west-station-layouts.js?v=173';
+import {prepareMeitetsuBranch} from './meitetsu-branch-layouts.js?v=173';
 
 // All offsets are measured to the driver's right. A direction belongs to a
 // rail, rather than being guessed from its distance to the player's train.
@@ -47,7 +48,7 @@ const lanes=(tracks,reverse)=>tracks===4?(reverse?[-16,-8,0,8]:[-8,0,8,16]):trac
 const ownLane=(tracks,reverse,outer)=>tracks===1?0:tracks===2?(reverse?-4.2:0):reverse?(outer?-16:-8):(outer?-8:0);
 
 export function prepareLeftTraffic(source){
- source=yamanoteParallel(source);if(source.leftTrafficVersion===5)return applyStationWiring(prepareChuoWestStations(source));
+ source=yamanoteParallel(source);if(source.meitetsuBranch)return prepareMeitetsuBranch(source);if(source.leftTrafficVersion===5)return applyStationWiring(prepareChuoWestStations(source));
  if(source.line==='odakyu')return prepareOdakyu(source);
  const sections=inferTrafficSections(source),reverse=!!source.reverseDirection,outer=(source.id==='tokaido'||source.id?.startsWith('tobu')||source.id==='odakyu')&&source.serviceTrack==='outer',L=source.length??source.stations.at(-1).s;
  const base=s=>ownLane(trafficSectionAt({...source,trafficSections:sections},s).tracks,reverse,outer);

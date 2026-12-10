@@ -1,4 +1,4 @@
-import {YAMAGATA_MOUNTAIN} from './yamagata-mountain-data.js?v=172';
+import {YAMAGATA_MOUNTAIN} from './yamagata-mountain-data.js?v=173';
 const cache=new WeakMap();
 // Source chainage survives reversing and slicing, including the Akaiwa shuttle.
 export function yamagataSourcePosition(route,s){
