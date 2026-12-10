@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=168';
+import {interpolateKnots} from './track-layout.js?v=169';
 
 const MAX_GAP = 70;
 const MAX_OFFSET = 12;

@@ -1,4 +1,4 @@
-import {joinRoutes,reverseRoute,samplePoint,sliceRoute} from './service-routes.js?v=168';
+import {joinRoutes,reverseRoute,samplePoint,sliceRoute} from './service-routes.js?v=169';
 
 const clock=s=>typeof s==='number'?s:s?.split(':').reduce((n,v)=>n*60+Number(v),0);
 const mainStops=new Set(['長野','篠ノ井','松本']);

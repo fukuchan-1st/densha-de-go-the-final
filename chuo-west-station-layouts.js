@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=168';
+import {interpolateKnots} from './track-layout.js?v=169';
 
 // 中央西線(名古屋〜多治見)の駅構造。
 // 線路そのものは提供BVEの線形(neighborTracks)にすでに入っているので、ここではホームだけを置く。

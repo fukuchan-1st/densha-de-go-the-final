@@ -1,13 +1,13 @@
-import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=168';
-import {AmbientAudio} from './ambient-audio.js?v=168';
-import {stationDepartureCue} from './station-broadcast.js?v=168';
-import {TrainPassbyAudio} from './train-passby-audio.js?v=168';
-import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=168';
-import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=168';
-import {createMixGains,voiceCategory} from './audio-mix.js?v=168';
-import {interpolateColumn} from './final-vehicle.js?v=168';
-import {runPitch} from './assets/audio/run-pitch.js?v=168';
-import {HeldHorn} from './assets/audio/held-horn.js?v=168';
+import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=169';
+import {AmbientAudio} from './ambient-audio.js?v=169';
+import {stationDepartureCue} from './station-broadcast.js?v=169';
+import {TrainPassbyAudio} from './train-passby-audio.js?v=169';
+import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=169';
+import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=169';
+import {createMixGains,voiceCategory} from './audio-mix.js?v=169';
+import {interpolateColumn} from './final-vehicle.js?v=169';
+import {runPitch} from './assets/audio/run-pitch.js?v=169';
+import {HeldHorn} from './assets/audio/held-horn.js?v=169';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const whistle={entryIndex:'departure-whistle'};
 const libertyDeparture={entryIndex:'liberty-departure',driverVoiceFile:'./assets/onboard/liberty/joukou.mp3',mixCategory:'se'};
@@ -72,7 +72,7 @@ export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  return y+(speed-b)*Math.max(0,(y-x)/(b-a));
 }
 
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=168';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=169';
 
 export class LocalTrainAudio {
  constructor(recipe,pack,{context,volume=.65,mix={}}={}){const AC=globalThis.AudioContext??globalThis.webkitAudioContext;this.context=context??new AC();this.ownsContext=!context;this.recipe=recipe;this.pack=pack;this.buffers=new Map();this.loops=new Map();this.sources=new Set();this.master=this.context.createGain();this.master.gain.value=volume;this.master.connect(this.context.destination);this.mix=createMixGains(this.context,this.master,mix);this.passby=new TrainPassbyAudio(this.context,this.mix.gains.running,this.mix.gains.se);this.volume=volume;this.paused=false;this.stopped=false;this.generation=0;}
