@@ -15,7 +15,7 @@ test('Tokaido menus are split by company and every service builds a playable rou
    assert.equal(route.stations[0].name,option?.reverse?option.to??route.stations[0].name:option.from??route.stations[0].name);
   }
  }
- assert.deepEqual(serviceChoices.iida,[]);
+ assert.ok(serviceChoices.iida.length>0,'飯田線のシナリオ(v177)');
  assert.ok(serviceChoices.tokaido.some(([id])=>id==='tokaido-biwako'),'JR West menu includes 米原〜京都');
 });
 

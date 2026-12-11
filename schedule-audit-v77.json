@@ -1,7 +1,7 @@
 {
-  "scenarios": 194,
-  "sections": 4253,
-  "partialStarts": 2755,
+  "scenarios": 208,
+  "sections": 4898,
+  "partialStarts": 3281,
   "failures": [],
   "summary": [
     {
@@ -1593,6 +1593,146 @@
       "sections": 35,
       "checkpoints": 70,
       "adjusted": 25
+    },
+    {
+      "line": "iida",
+      "vehicle": "313",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 5,
+      "sections": 5,
+      "checkpoints": 10,
+      "adjusted": 4
+    },
+    {
+      "line": "iida",
+      "vehicle": "313",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 5,
+      "sections": 5,
+      "checkpoints": 10,
+      "adjusted": 2
+    },
+    {
+      "line": "iida",
+      "vehicle": "313",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 93,
+      "sections": 93,
+      "checkpoints": 186,
+      "adjusted": 92
+    },
+    {
+      "line": "iida",
+      "vehicle": "313",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 93,
+      "sections": 93,
+      "checkpoints": 186,
+      "adjusted": 93
+    },
+    {
+      "line": "iida",
+      "vehicle": "213",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 5,
+      "sections": 5,
+      "checkpoints": 10,
+      "adjusted": 4
+    },
+    {
+      "line": "iida",
+      "vehicle": "213",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 5,
+      "sections": 5,
+      "checkpoints": 10,
+      "adjusted": 2
+    },
+    {
+      "line": "iida",
+      "vehicle": "213",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 93,
+      "sections": 93,
+      "checkpoints": 186,
+      "adjusted": 92
+    },
+    {
+      "line": "iida",
+      "vehicle": "213",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 93,
+      "sections": 93,
+      "checkpoints": 186,
+      "adjusted": 93
+    },
+    {
+      "line": "iida",
+      "vehicle": "373",
+      "service": "特急伊那路",
+      "reverse": false,
+      "partialStarts": 10,
+      "sections": 59,
+      "checkpoints": 118,
+      "adjusted": 44
+    },
+    {
+      "line": "iida",
+      "vehicle": "373",
+      "service": "特急伊那路",
+      "reverse": false,
+      "partialStarts": 10,
+      "sections": 59,
+      "checkpoints": 118,
+      "adjusted": 59
+    },
+    {
+      "line": "iida",
+      "vehicle": "373",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 27,
+      "sections": 27,
+      "checkpoints": 54,
+      "adjusted": 25
+    },
+    {
+      "line": "iida",
+      "vehicle": "373",
+      "service": "普通",
+      "reverse": false,
+      "partialStarts": 9,
+      "sections": 9,
+      "checkpoints": 18,
+      "adjusted": 7
+    },
+    {
+      "line": "iida",
+      "vehicle": "211",
+      "service": "快速みすず",
+      "reverse": false,
+      "partialStarts": 46,
+      "sections": 56,
+      "checkpoints": 112,
+      "adjusted": 56
+    },
+    {
+      "line": "iida",
+      "vehicle": "211",
+      "service": "快速みすず",
+      "reverse": false,
+      "partialStarts": 32,
+      "sections": 43,
+      "checkpoints": 86,
+      "adjusted": 43
     },
     {
       "line": "tohoku",

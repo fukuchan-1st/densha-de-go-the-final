@@ -1,12 +1,12 @@
-import {addTrainWindowReflections} from './train-window-reflections.js?v=176';
-import {tint6050Bogies} from './vehicle-details.js?v=176';
-import {carVariant} from './train-formation.js?v=176';
-import {decodeVertices,decodeIndices} from './model-format.js?v=176';
-import {repair701Body} from './701-body-repair.js?v=176';
-import * as T from './assets/vendor/three.module.js?v=176';
-import {stationLeg} from './geographic-sections.js?v=176';
+import {addTrainWindowReflections} from './train-window-reflections.js?v=177';
+import {tint6050Bogies} from './vehicle-details.js?v=177';
+import {carVariant} from './train-formation.js?v=177';
+import {decodeVertices,decodeIndices} from './model-format.js?v=177';
+import {repair701Body} from './701-body-repair.js?v=177';
+import * as T from './assets/vendor/three.module.js?v=177';
+import {stationLeg} from './geographic-sections.js?v=177';
 const chuoOrder=["東京", "神田", "御茶ノ水", "四ツ谷", "新宿", "中野", "高円寺", "阿佐ケ谷", "荻窪", "西荻窪", "吉祥寺", "三鷹", "武蔵境", "東小金井", "武蔵小金井", "国分寺", "西国分寺", "国立", "立川", "日野", "豊田", "八王子", "西八王子", "高尾", "相模湖", "藤野", "上野原", "四方津", "梁川", "鳥沢", "猿橋", "大月", "初狩", "笹子", "甲斐大和", "勝沼ぶどう郷", "塩山", "東山梨", "山梨市", "春日居町", "石和温泉", "酒折", "甲府", "竜王", "塩崎", "韮崎", "新府", "穴山", "日野春", "長坂", "小淵沢", "信濃境", "富士見", "すずらんの里", "青柳", "茅野", "上諏訪", "下諏訪", "岡谷", "みどり湖", "塩尻", "広丘", "村井", "平田", "南松本", "松本"];
-const rtmIds=new Set(['313','315','373','211-5000','mei1200','mei2000','mei3120','mei3300','e235','e233','701','e127','10030','211','383','e131','e131-1000','e233-1000','e233-2000','e233-3000','50050','oer3000-1','oer5000','oer50000']);
+const rtmIds=new Set(['313','315','373','213','211-5000','mei1200','mei2000','mei3120','mei3300','e235','e233','701','e127','10030','211','383','e131','e131-1000','e233-1000','e233-2000','e233-3000','50050','oer3000-1','oer5000','oer50000']);
 const isLocal=()=>['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname);
 let rtmManifest;
 function localRtmModels(id){
@@ -20,7 +20,7 @@ const oitoNames=new Set('松本 北松本 島内 島高松 梓橋 一日市場 �
 const shinonoiNames=new Set('松本 田沢 明科 西条 坂北 聖高原 冠着 姨捨 稲荷山 篠ノ井 今井 川中島 安茂里 長野'.split(' '));
 const omeBranchNames=new Set('立川 西立川 東中神 中神 昭島 拝島 牛浜 福生 羽村 小作 河辺 東青梅 青梅 宮ノ平 日向和田 石神前 二俣尾 軍畑 沢井 御嶽 川井 古里 鳩ノ巣 白丸 奥多摩 熊川 東秋留 秋川 武蔵引田 武蔵増戸 武蔵五日市'.split(' '));
 const tobuSouthernNames=new Set('浅草 とうきょうスカイツリー 曳舟 東向島 鐘ヶ淵 堀切 牛田 北千住 小菅 五反野 梅島 西新井 竹ノ塚 谷塚 草加 獨協大学前 新田 蒲生 新越谷 越谷 北越谷 大袋 せんげん台 武里 一ノ割 春日部 北春日部 姫宮 東武動物公園 杉戸高野台 幸手 南栗橋'.split(' '));
-export function opposingCarCount(route,s,vehicle,fallback){if(vehicle==='313'&&route.line==='chuo-west')return 2;if(vehicle!=='e233')return fallback;if(route.id==='ome-okutama')return 4;if(['itsukaichi','chuo-itsukaichi'].includes(route.id))return 6;return fallback;}
+export function opposingCarCount(route,s,vehicle,fallback){if(route.id==='iida')return vehicle==='373'?3:2;if(vehicle==='313'&&route.line==='chuo-west')return 2;if(vehicle!=='e233')return fallback;if(route.id==='ome-okutama')return 4;if(['itsukaichi','chuo-itsukaichi'].includes(route.id))return 6;return fallback;}
 export function opposingVehicles(route={},s=0){
  const id=route.id??'tohoku',local=isLocal();if(id==='yagan')return [];
  const leg=stationLeg(route,s),names=leg.map(x=>x.name);
@@ -32,6 +32,8 @@ export function opposingVehicles(route={},s=0){
  }
  if(local&&id.startsWith('shonan'))return ['e233-3000','e233-1000'];
  if(local&&id.startsWith('tsurumi'))return ['e131-1000'];
+ // 飯田線(快速みすずは辰野までが飯田線)。外観の RTM はローカルのみなので、公開版は211系で代用する。
+ if(id==='iida'||id.startsWith('iida-nagano')){const tatsuno=(route.sceneryStations??route.stations??[]).find(st=>st.name==='辰野');const iida=id==='iida'||!tatsuno||(id.endsWith('-up')?s>=tatsuno.s:s<=tatsuno.s);if(iida)return local?['313','213','373']:['211'];}
  // 東海道線 東京〜米原〜京都(区間ごとの会社の車両)。
  if(/^tokaido-(east|numazu)/.test(id)){const atami=(route.sceneryStations??route.stations??[]).find(st=>st.name==='熱海');const central=id.startsWith('tokaido-numazu')&&atami&&(id.endsWith('-up')?s<atami.s:s>atami.s);return central?(local?['211-5000','313','315','373']:['211']):(local?['e233-3000','e233-1000','e257-5000']:['211','e233']);}
  if(/^tokaido-central/.test(id))return local?['315','211-5000','313','373','681']:['211','221'];
@@ -68,13 +70,13 @@ export class ImportedTrafficModels{
   const promise=this.loadModel(id);this.loading.set(id,promise);return promise;
  }
  async loadModel(id){
-  this.manifest??=fetch(new URL('./assets/opposing/manifest.json?v=176',import.meta.url)).then(response=>{if(!response.ok)throw Error('対向列車データを取得できません');return response.json();});
+  this.manifest??=fetch(new URL('./assets/opposing/manifest.json?v=177',import.meta.url)).then(response=>{if(!response.ok)throw Error('対向列車データを取得できません');return response.json();});
   const local=await localRtmModels(id);
   const definition=local?.models?.[id]??(await this.manifest).models[id];if(!definition)throw Error('対向列車 '+id+' がありません');
   const variants={};
   for(const [role,part]of Object.entries(definition.variants)){
-   const response=await fetch(new URL('./assets/opposing/'+part.file+'?v=176',import.meta.url));if(!response.ok)throw Error('対向列車の車体を取得できません');
-   const index=part.indexFile?decodeIndices(await (await fetch(new URL('./assets/opposing/'+part.indexFile+'?v=176',import.meta.url))).arrayBuffer()):null;
+   const response=await fetch(new URL('./assets/opposing/'+part.file+'?v=177',import.meta.url));if(!response.ok)throw Error('対向列車の車体を取得できません');
+   const index=part.indexFile?decodeIndices(await (await fetch(new URL('./assets/opposing/'+part.indexFile+'?v=177',import.meta.url))).arrayBuffer()):null;
    const array=decodeVertices(await response.arrayBuffer(),part.componentType),interleaved=new T.InterleavedBuffer(array,part.stride??8),group=new T.Group();
    for(const item of part.groups){
     const key=JSON.stringify(item.material);if(!this.materials.has(key)){

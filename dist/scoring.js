@@ -1,12 +1,12 @@
-import {retimeMatsumotoLocals} from './matsumoto-timetable.js?v=176';
-import {resolvePublishedSchedule} from './published-schedules.js?v=176';
-import {routePlanningSpec,operatingBand,operatingCap} from './planning-profile.js?v=176';
+import {retimeMatsumotoLocals} from './matsumoto-timetable.js?v=177';
+import {resolvePublishedSchedule} from './published-schedules.js?v=177';
+import {routePlanningSpec,operatingBand,operatingCap} from './planning-profile.js?v=177';
 export {routePlanningSpec};
-import {yaganPlanningSpec,rebuildYaganTimetable,planningGrade} from './yagan-timetable.js?v=176';
-import {osakaPlanningSpec,rebuildOsakaTimetable} from './osaka-timetable.js?v=176';
-import {ScoreAudio} from './score-audio.js?v=176';
-import {ScoreEngine,timeSeconds} from './score-engine.js?v=176';
-import {restrictionSigns} from './restriction-signs.js?v=176';
+import {yaganPlanningSpec,rebuildYaganTimetable,planningGrade} from './yagan-timetable.js?v=177';
+import {osakaPlanningSpec,rebuildOsakaTimetable} from './osaka-timetable.js?v=177';
+import {ScoreAudio} from './score-audio.js?v=177';
+import {ScoreEngine,timeSeconds} from './score-engine.js?v=177';
+import {restrictionSigns} from './restriction-signs.js?v=177';
 export function mountScoring(parent,{badge,volume=()=>.65,blueTolerance=3}={}){
  const hud=document.createElement('div');hud.className='score-hud';hud.innerHTML='<small><b class="chain-number">0</b> chain</small><strong><b class="points-number">0</b> points</strong>';
  if(badge){[...badge.children].forEach(c=>c.hidden=true);badge.append(hud);badge.classList.add('scoring-badge');}else parent.append(hud);

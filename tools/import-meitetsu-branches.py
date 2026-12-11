@@ -560,7 +560,7 @@ def build(key, spec):
         for i, v in enumerate(grid):
             if a - 10 <= v <= b + 10:
                 fill[i] = ga + (gb - ga) * (v - a + 10) / (b - a + 20)
-    ground = smooth(fill, 31)  # ~300 m
+    ground = smooth(fill, spec.get("smoothWindow", 31))  # ~300 m
     rail, clearance, lifts, dips, sinks = [], [], [], [], []
     for i, v in enumerate(grid):
         lift = 0.0
@@ -581,7 +581,7 @@ def build(key, spec):
         for item in structures:
             if item["kind"] == "tunnel":
                 a, b = item["sStart"], item["sEnd"]
-                sink = max(sink, 9.0 * min(ease((v - a + 420) / 420), ease((b + 420 - v) / 420)))
+                sink = max(sink, spec.get("tunnelSink", 9.0) * min(ease((v - a + 420) / 420), ease((b + 420 - v) / 420)))
         lifts.append(lift)
         dips.append(dip)
         sinks.append(sink)
@@ -598,11 +598,12 @@ def build(key, spec):
     for i in range(len(grid)):
         rail.append(ground[i] + filled[i] - sinks[i])
         clearance.append(filled[i] + dips[i])
+    step = spec.get("maxGrade", 35) / 100  # per 10 m step
     for _ in range(3):  # keep within 35 per mille over 10 m steps
         for i in range(1, len(rail)):
-            rail[i] = max(rail[i - 1] - .35, min(rail[i - 1] + .35, rail[i]))
+            rail[i] = max(rail[i - 1] - step, min(rail[i - 1] + step, rail[i]))
         for i in range(len(rail) - 2, -1, -1):
-            rail[i] = max(rail[i + 1] - .35, min(rail[i + 1] + .35, rail[i]))
+            rail[i] = max(rail[i + 1] - step, min(rail[i + 1] + step, rail[i]))
     base = rail[0] - clearance[0]
     ground_level = [r - c - base for r, c in zip(rail, clearance)]
     rail_level = [r - base for r in rail]

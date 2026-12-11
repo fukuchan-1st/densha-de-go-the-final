@@ -18,10 +18,9 @@ test('大糸線は信濃大町でE127系と211系の運転区間を分ける',as
  assert.ok(serviceChoices.chuo.some(([id,v,service])=>id==='oito'&&v==='e127'&&service==='快速'));
 });
 test('全路線に列車選択があり、新車両と運転コースを参照できる',async()=>{
- // 飯田線はシナリオ準備中(提供BVEデータなし)のため、メニューだけ置いて選択肢は空にしている。
- assert.deepEqual(serviceChoices.iida,[]);
+ // 飯田線は v177 で OSM から作った路線とシナリオを収録した。
+ assert.ok(serviceChoices.iida.length>0);
  const routes=await loadServiceRoutes();for(const [line,choices] of Object.entries(serviceChoices)){
-  if(line==='iida')continue;
   assert.ok(choices.length,line);
   for(const [id,vehicle,service,option] of choices){
    if(id==='tohoku'){assert.equal(vehicle,'701');continue;}

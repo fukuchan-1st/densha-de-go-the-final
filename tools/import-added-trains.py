@@ -1,4 +1,4 @@
-"""Import the user-supplied 223, 681, E353, 383 and 211 BVE packs."""
+"""Import the user-supplied 223, 681, E353, 383, 373, 213 and 211 BVE packs."""
 
 import argparse
 import importlib.util
@@ -36,6 +36,15 @@ CONFIGS = [
     # 373系: Rock_On(GeneralAtsPlugin 対応の JR 車両集)の静岡車 F13 編成。Formation と Vehicle/373 だけを読む。
     # ats2(P電源)・ats6(ATS-P)は常時点灯、他の保安装置表示は再現しない。
     {"id": "373", "name": "373系", "root": "train/Rock_On/Train/JR", "vehicle": "Formation/sisu/F13.txt", "assetRoots": ["Formation/sisu", "Vehicle/373"], "maxSpeed": 120, "mapping": {"ats2": "always", "ats6": "always"}},
+    # 213系: JR西日本の213系(train/JRW213)。運転台・音・性能パラメータはこのパックのもの。性能曲線は参照先の
+    # shallowf 211系の notch.txt(パック内の相対パスが dengo_thef の外を指すので data/ooito 側に読み替える)。
+    # Vehicle_txt の参照する File_RTc.txt はなく、同じ内容の File_RTc-0.txt を使う。ats88=速度計(RealAnalogGauge)、ats48=架線電圧。
+    {"id": "213", "name": "213系", "root": ".", "vehicle": "train/JRW213/Vehicle_txt/vehicle_1M1T-R.txt",
+     "assetRoots": ["train/JRW213", "data/ooito/shallowf/211/notch"], "maxSpeed": 110,
+     "pathCorrections": {"../Panel/Renov/File_RTc.txt": "../Panel/Renov/File_RTc-0.txt",
+                         "../../../../shallowf/211/notch/notch.txt": "../../../data/ooito/shallowf/211/notch/notch.txt"},
+     "mapping": {"ats88": "speedGaugeAngleEncoded", "ats48": "lineVoltage", "ats0": "always"},
+     "calibrations": {"ats88": "train/JRW213/ATS/BveWorkShop/renov/Speedometer.csv"}},
     {"id": "211", "name": "211系3000番台", "root": "data/ooito/shallowf/211", "vehicle": "vehicle/vehicle_4M2T_3000_428M.txt", "maxSpeed": 110, "mapping": {"ats230": "speedGaugeAngleEncoded", "ats231": "speedGaugeAngleEncodedShadow"}, "calibrations": {"ats230": "ats/x64/SpeedoMeter.csv", "ats231": "ats/x64/SpeedoMeterShadow.csv"}},
 ]
 

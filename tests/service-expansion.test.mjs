@@ -9,7 +9,9 @@ test('all timetables have nonempty ranges; retained paired services run in both 
   // 米原→京都→大阪の直通新快速は下りのみ収録(上りは琵琶湖線メニューの京都→米原で運転できる)
   'tokaido-maibara/223-1000/新快速',
   // ホームライナー浜松3号は下りのみ(上りの号数の時刻が確認できないため)
-  'tokaido-central/373/ホームライナー浜松']);
+  'tokaido-central/373/ホームライナー浜松',
+  // 飯田線: 373系の普通(駒ケ根→天竜峡・天竜峡→飯田)と快速みすず(飯田→長野・松本→飯田)は片道ずつ
+  'iida/373/普通','iida-nagano/211/快速みすず','iida-nagano-up/211/快速みすず']);
  for(const [line,choices] of Object.entries(serviceChoices))for(const [id,v,s,o] of choices){
   if(id==='tohoku')continue;
   const r=makeServiceRoute(routes.get(id),v,s,o);assert.ok(r.stations.length>=2,line);
@@ -17,7 +19,7 @@ test('all timetables have nonempty ranges; retained paired services run in both 
   for(let n=1;n<r.points.length;n++)assert.ok(r.points[n][0]>r.points[n-1][0],id);
   assert.ok(r.points.every(p=>p.every(Number.isFinite)));
   if(oneWay.has(id+'/'+v+'/'+s)||o.tobuScenario||id.startsWith('tobu-'))continue;
-  const counterpart=choices.find(x=>x[1]===v&&x[2]===s&&((line==='shonan'||id.startsWith('tsurumi-')||id.startsWith('tokaido-'))
+  const counterpart=choices.find(x=>x[1]===v&&x[2]===s&&((line==='shonan'||line==='iida'||id.startsWith('tsurumi-')||id.startsWith('tokaido-'))
    ?x[3].from===o.to&&x[3].to===o.from
    :x[0]===id&&x[3].from===o.from&&x[3].to===o.to&&!!x[3].reverse!==!!o.reverse));
   assert.ok(counterpart,line+' '+id+' '+s+' reverse service');
