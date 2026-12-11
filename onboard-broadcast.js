@@ -14,7 +14,7 @@ export const ONBOARD_SETS={
  'liberty150':{vehicles:['500'],service:/^特急リバティ会津150号$/,route:/^tobu-aizu$/,order:line('会津田島 中荒井 会津荒海 会津山村道場 七ヶ岳登山口 会津高原尾瀬口 男鹿高原 上三依塩原温泉口 中三依温泉 湯西川温泉 川治湯元 川治温泉 龍王峡 新藤原 鬼怒川公園 鬼怒川温泉 東武ワールドスクウェア 小佐越 新高徳 大桑 大谷向 下今市')}
 };
 let manifestPending;
-function loadManifest(){manifestPending??=fetch(new URL('./assets/onboard/manifest.json?v=178',import.meta.url)).then(r=>r.ok?r.json():null).catch(()=>{manifestPending=null;return null;});return manifestPending;}
+function loadManifest(){manifestPending??=fetch(new URL('./assets/onboard/manifest.json?v=179',import.meta.url)).then(r=>r.ok?r.json():null).catch(()=>{manifestPending=null;return null;});return manifestPending;}
 // 停車駅がその組の順序どおりに並んでいるか(逆方向の列車には流さない)
 export function chooseOnboardSet(sets,vehicle,service,routeId,stopNames){
  for(const [id,set] of Object.entries(ONBOARD_SETS)){

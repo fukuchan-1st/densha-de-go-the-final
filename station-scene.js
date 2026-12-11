@@ -1,10 +1,10 @@
-import {whiteRailPost,tactileMaterial,platformStripClear} from './platform-details.js?v=178';
-import {createTerrainMaterial} from './terrain-materials.js?v=178';
-import * as T from './assets/vendor/three.module.js?v=178';
-import {interpolateKnots} from './track-layout.js?v=178';
-import {createSurfaceMaterial} from './vegetation.js?v=178';
-import {segmentIntersects} from './structure-ranges.js?v=178';
-import {addStoppingMarker} from './stop-scene.js?v=178';
+import {whiteRailPost,tactileMaterial,platformStripClear} from './platform-details.js?v=179';
+import {createTerrainMaterial} from './terrain-materials.js?v=179';
+import * as T from './assets/vendor/three.module.js?v=179';
+import {interpolateKnots} from './track-layout.js?v=179';
+import {createSurfaceMaterial} from './vegetation.js?v=179';
+import {segmentIntersects} from './structure-ranges.js?v=179';
+import {addStoppingMarker} from './stop-scene.js?v=179';
 export function buildRailways(world){
  const rails=[],railIndices=[],bed=[],bedIndices=[],sleepers=[],supports=[];const layout=world.trackLayout;
  function vertex(target,s,x,y){const f=world.frame(s,x);target.push(f.p.x,f.p.y+y,f.p.z);}
