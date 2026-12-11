@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=176';
+import {interpolateKnots} from './track-layout.js?v=177';
 
 // 名鉄の支線(犬山線・各務原線など)。線形は OpenStreetMap、高低は国土地理院 DEM から
 // tools/import-meitetsu-branches.py が作る。線路は OSM の「この向きの線」(D) を中心線に持つ。
@@ -89,12 +89,16 @@ export function prepareMeitetsuBranch(source){
  for(const [s,x] of uKnots){if(x==null){run=null;continue;}if(!run){run=[];runs.push(run);}run.push([s,x]);}
  const neighborTracks=[];
  let drivingTrack;
+ // 単線区間(飯田線など)では反対向きの線は行き違い駅の中だけにあり、passingLoop の印を付ける。
+ const loop=r=>r.every(([s])=>!doubleAt(source,s))?{passingLoop:true}:{};
  if(reverse){
   drivingTrack=uKnots.map(([s,x])=>[s,x??0]);
-  neighborTracks.push({key:'D',knots:[[-300,0],[length+300,0]],direction:'opposing',mainCorridor:true,trafficMain:true});
+  const allDouble=samples.every(s=>doubleAt(source,s));
+  if(allDouble)neighborTracks.push({key:'D',knots:[[-300,0],[length+300,0]],direction:'opposing',mainCorridor:true,trafficMain:true});
+  else for(const r of runs)if(r.length>1)neighborTracks.push({key:'D',knots:r.map(([s])=>[s,0]),direction:'opposing',mainCorridor:true,trafficMain:true,...loop(r)});
  }else{
   drivingTrack=[[-300,0],[length+300,0]];
-  for(const r of runs)if(r.length>1)neighborTracks.push({key:'U',knots:r,direction:'opposing',mainCorridor:true,trafficMain:true});
+  for(const r of runs)if(r.length>1)neighborTracks.push({key:'U',knots:r,direction:'opposing',mainCorridor:true,trafficMain:true,...loop(r)});
  }
  const stationLayouts={...source.stationLayouts},doors=new Map(),audit=[];
  for(const {st,section,p0,p1} of stations){

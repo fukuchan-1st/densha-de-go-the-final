@@ -1,5 +1,5 @@
-import * as T from './assets/vendor/three.module.js?v=176';
-import {interpolateKnots} from './track-layout.js?v=176';
+import * as T from './assets/vendor/three.module.js?v=177';
+import {interpolateKnots} from './track-layout.js?v=177';
 
 export function addTurnouts(world,group,turnouts,tracks,start=-Infinity,end=Infinity){
  const byId=new Map(tracks.map(t=>[t.id,t]));

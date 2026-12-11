@@ -1,6 +1,6 @@
-import {semiDoorAmount} from './door-policy.js?v=176';
-import * as T from './assets/vendor/three.module.js?v=176';
-import {interpolateKnots} from './track-layout.js?v=176';
+import {semiDoorAmount} from './door-policy.js?v=177';
+import * as T from './assets/vendor/three.module.js?v=177';
+import {interpolateKnots} from './track-layout.js?v=177';
 // Local car coordinates, measured from the centre of the body. Passenger doors
 // only: cab access doors and gangways remain fixed.
 export const DOOR_LAYOUTS={

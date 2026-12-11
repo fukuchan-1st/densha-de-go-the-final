@@ -1,41 +1,41 @@
-import {ObasuteScenery,obasuteRegion} from './obasute-scenery.js?v=176';
-import {addMappedBuildings} from './mapped-buildings.js?v=176';
-import {tamaTown} from './tama-scenery.js?v=176';
-import {StationCharacters} from './station-characters.js?v=176';
-import {residentialAllowed} from './yamagata-mountain.js?v=176';
-import {sceneryDensity} from './scenery-profile.js?v=176';
-import {platformExtent} from './station-platform-length.js?v=176';
-import {BasinScenery,addBasinFields} from './basin-scenery.js?v=176';
-import {basinDensity,basinAnchors,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=176';
-import {TohoLandmarks} from './toho-landmarks.js?v=176';
-import {isToho,villageAt,woodMaterial,addTohoHouses} from './toho-scenery.js?v=176';
-import {filmingChunkIndices} from './railfan-tunnel.js?v=176';
-import {chuoScenery,mountainArea} from './geographic-sections.js?v=176';
-import {prepareUrbanViaduct,railDeckSpans} from './urban-viaduct.js?v=176';
-import {RoadScenery} from './road-scenery.js?v=176';
-import {BallastDetail} from './ballast-detail.js?v=176';
-import {whiteRailPost,tactileMaterial,safePlatformBounds,platformStripClear} from './platform-details.js?v=176';
-import {LevelCrossings} from './crossings.js?v=176';
-import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,buildingVariant,buildingPalette} from './terrain-materials.js?v=176';
-import {SceneAtmosphere} from './scene-atmosphere.js?v=176';
-import {RealTrees,treeVariant} from './real-trees.js?v=176';
-import {PlayerTrain} from './player-train.js?v=176';
-import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=176';
-import {prepareLeftTraffic} from './route-traffic.js?v=176';
-import {prepareOdakyuViaduct} from './odakyu-layout.js?v=176';
-import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=176';
-import {sampleRouteCurve} from './route-curve.js?v=176';
-import {prepareTurnoutLayout} from './turnout-layout.js?v=176';
-import {addTurnouts} from './turnout-scene.js?v=176';
-import {OpposingTrains} from './opposing-trains.js?v=176';
-import * as T from './assets/vendor/three.module.js?v=176';
-import {CabSuspension} from './cab-motion.js?v=176';
-import {addTrackSignal} from './track-signal.js?v=176';
-import {addStoppingMarker} from './stop-scene.js?v=176';
-import {interpolateKnots} from './track-layout.js?v=176';
-import {addYaganHillsides,addYaganTunnel} from './yagan-scenery.js?v=176';
-import {NaturalScenery,groundAt,addOdakyuTerrain} from './natural-scenery.js?v=176';
-import {addMeitetsuScenery,MeitetsuStreetTraffic,meitetsuOverWater} from './meitetsu-branch-layouts.js?v=176';
+import {ObasuteScenery,obasuteRegion} from './obasute-scenery.js?v=177';
+import {addMappedBuildings} from './mapped-buildings.js?v=177';
+import {tamaTown} from './tama-scenery.js?v=177';
+import {StationCharacters} from './station-characters.js?v=177';
+import {residentialAllowed} from './yamagata-mountain.js?v=177';
+import {sceneryDensity} from './scenery-profile.js?v=177';
+import {platformExtent} from './station-platform-length.js?v=177';
+import {BasinScenery,addBasinFields} from './basin-scenery.js?v=177';
+import {basinDensity,basinAnchors,basinTerrainAreas,basinTerrainAt} from './basin-profile.js?v=177';
+import {TohoLandmarks} from './toho-landmarks.js?v=177';
+import {isToho,villageAt,woodMaterial,addTohoHouses} from './toho-scenery.js?v=177';
+import {filmingChunkIndices} from './railfan-tunnel.js?v=177';
+import {chuoScenery,mountainArea} from './geographic-sections.js?v=177';
+import {prepareUrbanViaduct,railDeckSpans} from './urban-viaduct.js?v=177';
+import {RoadScenery} from './road-scenery.js?v=177';
+import {BallastDetail} from './ballast-detail.js?v=177';
+import {whiteRailPost,tactileMaterial,safePlatformBounds,platformStripClear} from './platform-details.js?v=177';
+import {LevelCrossings} from './crossings.js?v=177';
+import {createTerrainMaterial,createBuildingMaterial,terrainKind,terrainShade,buildingVariant,buildingPalette} from './terrain-materials.js?v=177';
+import {SceneAtmosphere} from './scene-atmosphere.js?v=177';
+import {RealTrees,treeVariant} from './real-trees.js?v=177';
+import {PlayerTrain} from './player-train.js?v=177';
+import {BRANCH_JOIN_M,shimoImaichiSceneryPaths} from './tobu-branch.js?v=177';
+import {prepareLeftTraffic} from './route-traffic.js?v=177';
+import {prepareOdakyuViaduct} from './odakyu-layout.js?v=177';
+import {prepareCorridorScenery,corridorSceneryType} from './corridor-scenery.js?v=177';
+import {sampleRouteCurve} from './route-curve.js?v=177';
+import {prepareTurnoutLayout} from './turnout-layout.js?v=177';
+import {addTurnouts} from './turnout-scene.js?v=177';
+import {OpposingTrains} from './opposing-trains.js?v=177';
+import * as T from './assets/vendor/three.module.js?v=177';
+import {CabSuspension} from './cab-motion.js?v=177';
+import {addTrackSignal} from './track-signal.js?v=177';
+import {addStoppingMarker} from './stop-scene.js?v=177';
+import {interpolateKnots} from './track-layout.js?v=177';
+import {addYaganHillsides,addYaganTunnel} from './yagan-scenery.js?v=177';
+import {NaturalScenery,groundAt,addOdakyuTerrain} from './natural-scenery.js?v=177';
+import {addMeitetsuScenery,MeitetsuStreetTraffic,meitetsuOverWater} from './meitetsu-branch-layouts.js?v=177';
 const clamp=T.MathUtils.clamp;
 // Original streamed scenery. Track coordinates come from the route JSON; buildings and platforms are approximate.
 export class FinalWorld {
@@ -96,7 +96,7 @@ export class FinalWorld {
  curvature(s){const a=this.driveFrame(s-20).dir.setY(0).normalize(),b=this.driveFrame(s+20).dir.setY(0).normalize();return Math.atan2(a.x*b.z-a.z*b.x,a.dot(b))/40;}
  grade(s){return clamp((this.drivePoint(s+10).y-this.drivePoint(s-10).y)/20*1000,-40,40);}
  structureAt(s,kind){return this.route.structures?.find(item=>(!kind||item.kind===kind)&&s>=item.sStart&&s<=item.sEnd);}
- sceneryTypeAt(s){if(this.route.sceneryRegion==='urban')return 'city';if(this.route.sceneryRegion==='kiso'){const at=name=>this.sceneryStations.find(st=>st.name===name)?.s??Infinity;return s>=at('多治見')||s<16000?'city':this.stationNear(s).d<500?'suburban':'mountain';}if(tamaTown(this.route,s)?.weight>.4)return 'suburban';if(isToho(this.route))return villageAt(this.route,s)?'suburban':'mountain';const density=sceneryDensity(this.route,s);if(density.source==='osm-600m'||Number.isFinite(density.urban))return density.building>=70?'city':density.forest>.45&&density.green>55?'mountain':'suburban';if(['itsukaichi','chuo-itsukaichi'].includes(this.route.id)){const end=this.sceneryStations.find(st=>st.name==='武蔵増戸')?.s??this.length;return this.route.reverseDirection?(s>end?'suburban':'mountain'):(s<end?'suburban':'mountain');}const chuo=chuoScenery(this.route,s);if(chuo)return chuo;const corridor=corridorSceneryType(this.route,s);if(corridor)return corridor;if(this.chuoCorridor)return s<this.cityEnd?'city':s<this.mountainStart?'suburban':'mountain';return this.rural?'mountain':(['yamanote','osaka'].includes(this.route.id)||this.stationNear(s).d<900?'city':'suburban');}
+ sceneryTypeAt(s){if(this.route.sceneryRegion==='urban')return 'city';if(this.route.sceneryRegion==='iida'){const at=name=>this.sceneryStations.find(st=>st.name===name)?.s;for(const z of this.route.sceneryZones??[]){const a=at(z.from),b=at(z.to);if(a==null||b==null)continue;if(s>=Math.min(a,b)-z.margin&&s<=Math.max(a,b)+z.margin)return z.kind;}return this.stationNear(s).d<450?'suburban':'mountain';}if(this.route.sceneryRegion==='kiso'){const at=name=>this.sceneryStations.find(st=>st.name===name)?.s??Infinity;return s>=at('多治見')||s<16000?'city':this.stationNear(s).d<500?'suburban':'mountain';}if(tamaTown(this.route,s)?.weight>.4)return 'suburban';if(isToho(this.route))return villageAt(this.route,s)?'suburban':'mountain';const density=sceneryDensity(this.route,s);if(density.source==='osm-600m'||Number.isFinite(density.urban))return density.building>=70?'city':density.forest>.45&&density.green>55?'mountain':'suburban';if(['itsukaichi','chuo-itsukaichi'].includes(this.route.id)){const end=this.sceneryStations.find(st=>st.name==='武蔵増戸')?.s??this.length;return this.route.reverseDirection?(s>end?'suburban':'mountain'):(s<end?'suburban':'mountain');}const chuo=chuoScenery(this.route,s);if(chuo)return chuo;const corridor=corridorSceneryType(this.route,s);if(corridor)return corridor;if(this.chuoCorridor)return s<this.cityEnd?'city':s<this.mountainStart?'suburban':'mountain';return this.rural?'mountain':(['yamanote','osaka'].includes(this.route.id)||this.stationNear(s).d<900?'city':'suburban');}
  stationNear(s){let nearest=null,d=Infinity;for(const st of this.sceneryStations??this.route.stations){const dd=Math.abs(st.s-s);if(dd<d){nearest=st;d=dd;}}return {st:nearest,d};}
  platformLength(){return clamp((this.route.carCount??10)*20+20,180,280);}
  oppositeOffset(s){

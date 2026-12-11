@@ -1,13 +1,13 @@
-import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=176';
-import {AmbientAudio} from './ambient-audio.js?v=176';
-import {stationDepartureCue} from './station-broadcast.js?v=176';
-import {TrainPassbyAudio} from './train-passby-audio.js?v=176';
-import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=176';
-import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=176';
-import {createMixGains,voiceCategory} from './audio-mix.js?v=176';
-import {interpolateColumn} from './final-vehicle.js?v=176';
-import {runPitch} from './assets/audio/run-pitch.js?v=176';
-import {HeldHorn} from './assets/audio/held-horn.js?v=176';
+import {motorVolumeReference,SlipPitchController,fixedCurveValue} from './motor-pitch.js?v=177';
+import {AmbientAudio} from './ambient-audio.js?v=177';
+import {stationDepartureCue} from './station-broadcast.js?v=177';
+import {TrainPassbyAudio} from './train-passby-audio.js?v=177';
+import {timingVoiceRefs,timingPreloadRefs,restrictionVoiceRefs} from './station-timing.js?v=177';
+import {stationCueRefs,stationVoiceBank,tobuDepartureRefs,usesDedicatedDriverVoice,dedicatedDriverRef} from './station-voice.js?v=177';
+import {createMixGains,voiceCategory} from './audio-mix.js?v=177';
+import {interpolateColumn} from './final-vehicle.js?v=177';
+import {runPitch} from './assets/audio/run-pitch.js?v=177';
+import {HeldHorn} from './assets/audio/held-horn.js?v=177';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const whistle={entryIndex:'departure-whistle'};
 const libertyDeparture={entryIndex:'liberty-departure',driverVoiceFile:'./assets/onboard/liberty/joukou.mp3',mixCategory:'se'};
@@ -72,7 +72,7 @@ export function motorPitch(table,column,speed,slipping=false,actualSpeed=speed){
  return y+(speed-b)*Math.max(0,(y-x)/(b-a));
 }
 
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=176';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=177';
 
 export class LocalTrainAudio {
  constructor(recipe,pack,{context,volume=.65,mix={}}={}){const AC=globalThis.AudioContext??globalThis.webkitAudioContext;this.context=context??new AC();this.ownsContext=!context;this.recipe=recipe;this.pack=pack;this.buffers=new Map();this.loops=new Map();this.sources=new Set();this.master=this.context.createGain();this.master.gain.value=volume;this.master.connect(this.context.destination);this.mix=createMixGains(this.context,this.master,mix);this.passby=new TrainPassbyAudio(this.context,this.mix.gains.running,this.mix.gains.se);this.volume=volume;this.paused=false;this.stopped=false;this.generation=0;}
@@ -111,7 +111,7 @@ export class LocalTrainAudio {
    ...rolling,...Object.values(sounds.motor??{})].filter(Boolean);
  }
  // 中央西線(名古屋〜塩尻、しなの直通を含む)はメニュー上は中央線系統だが、喚呼は dv2 話者の中央西線用を使う。
- configureDriverRoute(route,line){if(route?.line==='chuo-west'&&stationVoiceBank('chuo-west'))line='chuo-west';if(line==='tokaido-through')line=route?.id?.startsWith('tokaido-numazu')?'tokaido-east':route?.id?.startsWith('tokaido-central')?'tokaido-central':'tokaido';this.driverRoute=route;this.driverRouteLine=stationVoiceBank(line)?line:null;}
+ configureDriverRoute(route,line){if(line==='iida')line='tokaido-central';if(route?.line==='chuo-west'&&stationVoiceBank('chuo-west'))line='chuo-west';if(line==='tokaido-through')line=route?.id?.startsWith('tokaido-numazu')?'tokaido-east':route?.id?.startsWith('tokaido-central')?'tokaido-central':'tokaido';this.driverRoute=route;this.driverRouteLine=stationVoiceBank(line)?line:null;}
  stationRefs(kind,station){return stationCueRefs(this.driverRouteLine,station,kind,this.currentCarCount??this.recipe.playableSpecs?.carCount);}
  callStation(kind,station){return this.queueDriverCalls(this.stationRefs(kind,station));}
  callSlowRestriction(kmh){if(usesDedicatedDriverVoice(this.driverRouteLine))return this.queueDriverCalls([dedicatedDriverRef(this.driverRouteLine,'slow'),...restrictionVoiceRefs(this.driverRouteLine,kmh)]);const bank=stationVoiceBank(this.driverRouteLine)?.[0]??'kanko1',ref={entryIndex:'weather-slow:'+bank,driverVoiceFile:`./assets/audio/ambient/${bank}-slow40.ogg`},call=this.queueDriverCalls([ref]);if(!this.weatherWarningPlayed){this.weatherWarningPlayed=true;const generation=this.generation;call.then(()=>{if(!this.stopped&&this.generation===generation)this.playRef({entryIndex:'weather-warning',driverVoiceFile:'./assets/audio/ambient/slow-warning.ogg',mixCategory:'se'}).catch(()=>false);});}return call;}

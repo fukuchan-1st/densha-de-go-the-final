@@ -1,6 +1,8 @@
-import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=176';
-import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=176';
+import {joinRoutes,sliceRoute,reverseRoute,orientRoute} from './service-routes.js?v=177';
+import {selectTokaidoServiceTrack} from './tokaido-service-track.js?v=177';
+import {prepareMeitetsuBranch} from './meitetsu-branch-layouts.js?v=177';
 const item=(route,vehicle,service,from,to,extra={})=>[route,vehicle,service,{from,to,...extra}];
+const MISUZU_EAST=['川岸','岡谷','みどり湖','塩尻','広丘','村井','平田','南松本','松本','田沢','明科','西条','坂北','聖高原','冠着','姨捨','稲荷山','篠ノ井','今井','川中島','安茂里','長野'];
 const special=['東京','神田','御茶ノ水','四ツ谷','新宿','中野','三鷹','国分寺','立川'];
 export const STOP_PATTERNS={
  '湘南新宿快速':['大宮','浦和','赤羽','池袋','新宿','渋谷','恵比寿','大崎','武蔵小杉','横浜'],
@@ -37,9 +39,14 @@ export const STOP_PATTERNS={
  '名鉄常滑線特急':['名鉄名古屋','金山','神宮前','太田川','尾張横須賀','朝倉','新舞子','常滑','中部国際空港'],
  '名鉄常滑線急行':['名鉄名古屋','金山','神宮前','大江','太田川','尾張横須賀','寺本','朝倉','古見','新舞子','大野町','常滑'],
  '名鉄津島線急行':['名鉄名古屋','栄生','須ヶ口','甚目寺','木田','勝幡','津島'],
+ // 飯田線。伊那路は Wikipedia「伊那路 (列車)」、みすずは「飯田線」駅一覧の快速みすず欄(▼長野行のみ・▲飯田行のみ停車)。
+ // 辰野から先(辰野支線・中央本線・篠ノ井線)は各駅に停車する(Wikipedia「みすず (列車)」)。
+ '伊那路':['豊橋','豊川','新城','本長篠','湯谷温泉','中部天竜','水窪','平岡','温田','天竜峡','飯田'],
+ 'みすず長野行':['飯田','元善光寺','市田','伊那大島','上片桐','七久保','飯島','伊那福岡','小町屋','駒ケ根','大田切','宮田','赤木','沢渡','下島','伊那市','伊那北','田畑','北殿','木ノ下','伊那松島','沢','羽場','伊那新町','宮木','辰野',...MISUZU_EAST],
+ 'みすず飯田行':[...MISUZU_EAST,'辰野','宮木','羽場','沢','伊那松島','木ノ下','北殿','伊那北','伊那市','沢渡','宮田','駒ケ根','小町屋','伊那福岡','飯島','伊那本郷','七久保','上片桐','伊那大島','市田','元善光寺','伊那上郷','桜町','飯田'],
  '長野快速':['上諏訪','下諏訪','岡谷','みどり湖','塩尻','広丘','村井','平田','南松本','松本','田沢','明科','西条','坂北','聖高原','冠着','姨捨','稲荷山','篠ノ井','今井','川中島','安茂里','長野']
 };
-import {TOBU_SCENARIOS} from './tobu-services.js?v=176';
+import {TOBU_SCENARIOS} from './tobu-services.js?v=177';
 const base={
  yamanote:[item('yamanote','e235','普通')],
  chuo:[
@@ -68,7 +75,23 @@ const base={
   item('odakyu','oer4000','急行（千代田線直通）','代々木上原','向ヶ丘遊園',{pattern:'小田急千代田線直通急行',carCount:10,startTime:'16:18:00'})
  ],
  tsurumi:[item('tsurumi','e131-1000','普通','鶴見','海芝浦',{pattern:'all',carCount:3})],
- 'tokaido-east':[],'tokaido-central':[],'tokaido-through':[],iida:[],
+ 'tokaido-east':[],'tokaido-central':[],'tokaido-through':[],
+ // 飯田線 豊橋〜辰野(OSM から作成)。時刻は実際のダイヤを参考にした推定。313系・213系は2両、373系は3両。
+ iida:[
+  ...['313','213'].flatMap((v,i)=>[
+   item('iida',v,'普通','豊橋','豊川',{pattern:'all',carCount:2,startTime:i?'13:18:00':'10:18:00'}),
+   item('iida',v,'普通','豊川','豊橋',{pattern:'all',carCount:2,startTime:i?'13:50:00':'10:50:00'}),
+   item('iida',v,'普通','豊橋','辰野',{pattern:'all',carCount:2,startTime:i?'09:12:00':'06:07:00'}),
+   item('iida',v,'普通','辰野','豊橋',{pattern:'all',carCount:2,startTime:i?'12:01:00':'05:46:00'})
+  ]),
+  item('iida','373','特急伊那路','豊橋','飯田',{pattern:'伊那路',carCount:3,startTime:'09:03:00'}),
+  item('iida','373','特急伊那路','飯田','豊橋',{pattern:'伊那路',carCount:3,startTime:'15:39:00'}),
+  item('iida','373','普通','駒ケ根','天竜峡',{pattern:'all',carCount:3,startTime:'15:58:00'}),
+  item('iida','373','普通','天竜峡','飯田',{pattern:'all',carCount:3,startTime:'11:58:00'}),
+  // 快速みすず(211系・JR東日本): 飯田→辰野→岡谷(折り返し)→塩尻→松本→長野、松本→飯田。各1本。
+  item('iida-nagano','211','快速みすず','飯田','長野',{pattern:'みすず長野行',carCount:3,startTime:'06:55:00'}),
+  item('iida-nagano-up','211','快速みすず','松本','飯田',{pattern:'みすず飯田行',carCount:3,startTime:'17:40:00'})
+ ],
  tohoku:[item('tohoku','701','普通')],yagan:[item('yagan','6050','普通')],toho:['toho','toho-village','toho-center'].flatMap(id=>['6050','211'].map(v=>item(id,v,'普通',undefined,undefined,{pattern:'all',startTime:'09:00:00'})))
 };
 // 東海道線 東京〜米原〜京都(OSMの方向別線形)。上りは上り線のルートを走る。
@@ -127,7 +150,7 @@ function reviseChuo(entries){
 }
 export const serviceChoices=Object.fromEntries(Object.entries(base).map(([line,entries])=>{
  if(TOKAIDO_ADDED[line])return [line,TOKAIDO_ADDED[line]];
- if(line==='iida')return [line,[]];
+ if(line==='iida')return [line,entries];
  if(line==='shonan')return [line,[
   item('shonan','e233-3000','普通','大宮','横浜',{pattern:'all',carCount:15,startTime:'08:00:00'}),
   item('shonan-north','e233-3000','普通','横浜','大宮',{pattern:'all',carCount:15,startTime:'08:00:00'}),
@@ -159,7 +182,31 @@ export function buildConnectingRoutes(routes){
  ['chuo-nagano',joinRoutes([sliceRoute(chuo,'新宿','松本'),reverseRoute(sliceRoute(shinonoi,'長野','松本'),{switchTrack:false})],'chuo-nagano','中央線・篠ノ井線')],
  ...tokaidoThrough(routes),
  ['suwa-nagano',joinRoutes([sliceRoute(chuo,'上諏訪','松本'),reverseRoute(sliceRoute(shinonoi,'長野','松本'),{switchTrack:false})],'suwa-nagano','中央線・篠ノ井線・信越本線')]
- ]);return result;
+ ]);
+ if(routes.has('iida')&&result.has('tatsuno-nagano')){
+  const iida=routes.get('iida'),through=result.get('tatsuno-nagano');
+  result.set('iida-nagano',iidaThrough([iidaPart(iida,'飯田','辰野'),through],'iida-nagano',through));
+  result.set('iida-nagano-up',iidaThrough([sliceRoute(through,'松本','辰野'),iidaPart(iida,'辰野','飯田')],'iida-nagano-up',through));
+ }
+ return result;
+}
+
+// 快速みすず: 飯田線(OSM)と辰野支線・中央本線・篠ノ井線の既存直通路線(辰野→岡谷→松本→長野)をつなぐ。
+// 飯田線側は走る向きで駅の配線(ホーム・ドア側)を組み立ててから接続するので、上下で別の路線にする。
+function iidaPart(iida,from,to){
+ const sliced=sliceRoute(iida,from,to),prepared=sliced.meitetsuLayoutKey?sliced:prepareMeitetsuBranch(sliced);
+ const {meitetsuBranch,meitetsuLayoutKey,meitetsuStationAudit,leftTrafficVersion,trafficSide,corridorSceneryPrepared,sceneryRegion,sceneryZones,drivingTrack,proceduralBuildings,serviceSpeedKmh,elevatedTrack,reverseDirection,...part}=prepared;
+ return part;
+}
+function iidaThrough(parts,id,through){
+ const route=joinRoutes(parts,id,'飯田線・中央本線・篠ノ井線');
+ // 接続駅(辰野)は後ろの区間の駅で置き換わるので、ドア側が無ければ飯田線側の値を使う。
+ const sides=new Map(parts.flatMap(p=>p.stations.filter(st=>st.doorSide).map(st=>[st.name,st.doorSide])));
+ const fill=st=>st.doorSide||!sides.has(st.name)?st:{...st,doorSide:sides.get(st.name)};
+ route.stations=route.stations.map(fill);route.sceneryStations=route.stations;
+ // 先頭区間の向きの印(leftTrafficVersion・reverseDirection)は全体には当てはまらないので外す。
+ return {...route,leftTrafficVersion:undefined,reverseDirection:undefined,line:'iida',company:'直通',serviceSpeedKmh:through.serviceSpeedKmh,
+  geometryQuality:'飯田〜辰野はOSMから作成した飯田線、辰野から先は辰野支線(岡谷で折り返し)・中央本線・篠ノ井線の既存線形を接続。'};
 }
 
 // Through services that cross a company boundary on the Tokaido Line.
