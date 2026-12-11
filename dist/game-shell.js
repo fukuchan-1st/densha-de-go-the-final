@@ -1,12 +1,12 @@
-import {WEATHER,weatherType,weatherMarkup,bindWeather} from './weather.js?v=178';
-import {graphicsComparisonMarkup} from './graphics-previews.js?v=178';
-import {confirmHighGraphics} from './graphics-warning.js?v=178';
-import {mountBasinEditor} from './basin-editor.js?v=178';
-import {startTitleIntro} from './title-intro.js?v=178';
-import {audioMixMarkup,bindAudioMix} from './audio-mix.js?v=178';
-import {loadReplay} from './replay-store.js?v=178';
-import {MuseumViewer} from './museum.js?v=178';
-import {animateMenuIn} from './menu-transition.js?v=178';
+import {WEATHER,weatherType,weatherMarkup,bindWeather} from './weather.js?v=179';
+import {graphicsComparisonMarkup} from './graphics-previews.js?v=179';
+import {confirmHighGraphics} from './graphics-warning.js?v=179';
+import {mountBasinEditor} from './basin-editor.js?v=179';
+import {startTitleIntro} from './title-intro.js?v=179';
+import {audioMixMarkup,bindAudioMix} from './audio-mix.js?v=179';
+import {loadReplay} from './replay-store.js?v=179';
+import {MuseumViewer} from './museum.js?v=179';
+import {animateMenuIn} from './menu-transition.js?v=179';
 export const MAIN_MENU=[
  ['drive','運転乗務','運転乗務は、電車の運転をするゲームです。乗務完了後には、自分の運転をリプレイメニューから見ることもできます。'],
  ['replay','リプレイ','リプレイは、過去に運転した乗務のリプレイを見ることができます。'],

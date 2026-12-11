@@ -1,4 +1,4 @@
-import {animateMenuIn} from './menu-transition.js?v=178';
+import {animateMenuIn} from './menu-transition.js?v=179';
 
 export const ROUTES_PER_PAGE=4;
 export function routePage(index,count){return Math.min(Math.max(0,Math.ceil(count/ROUTES_PER_PAGE)-1),Math.max(0,Math.floor(index/ROUTES_PER_PAGE)));}

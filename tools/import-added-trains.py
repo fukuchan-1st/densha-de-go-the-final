@@ -40,9 +40,16 @@ CONFIGS = [
     # shallowf 211系の notch.txt(パック内の相対パスが dengo_thef の外を指すので data/ooito 側に読み替える)。
     # Vehicle_txt の参照する File_RTc.txt はなく、同じ内容の File_RTc-0.txt を使う。ats88=速度計(RealAnalogGauge)、ats48=架線電圧。
     {"id": "213", "name": "213系", "root": ".", "vehicle": "train/JRW213/Vehicle_txt/vehicle_1M1T-R.txt",
-     "assetRoots": ["train/JRW213", "data/ooito/shallowf/211/notch"], "maxSpeed": 110,
+     "assetRoots": ["train/JRW213", "data/ooito/shallowf/211/notch", "data/ooito/shallowf/211/sound"], "maxSpeed": 110,
+     # The 213 borrows the 211 (data/ooito/shallowf/211) notch table, flange sound and, for the
+     # missing ../../common/Sound/mc set, the handle sounds the 211 sound.cfg uses.
      "pathCorrections": {"../Panel/Renov/File_RTc.txt": "../Panel/Renov/File_RTc-0.txt",
-                         "../../../../shallowf/211/notch/notch.txt": "../../../data/ooito/shallowf/211/notch/notch.txt"},
+                         "../../../../shallowf/211/notch/notch.txt": "../../../data/ooito/shallowf/211/notch/notch.txt",
+                         "../../../../shallowf/211/sound/Flange0.wav": "../../../data/ooito/shallowf/211/sound/flange0.wav",
+                         **{f"../../common/Sound/mc/{name}.wav": f"../../../data/ooito/shallowf/211/sound/{source}.wav"
+                            for name, source in (("brake_up", "br+"), ("brake_down", "br-"), ("brake_max", "brmax"),
+                                                 ("notch_up", "mc"), ("notch_down", "mc-"), ("notch_max", "mcmax"),
+                                                 ("rev_F", "rev2"), ("rev_N", "rev"))}},
      "mapping": {"ats88": "speedGaugeAngleEncoded", "ats48": "lineVoltage", "ats0": "always"},
      "calibrations": {"ats88": "train/JRW213/ATS/BveWorkShop/renov/Speedometer.csv"}},
     {"id": "211", "name": "211系3000番台", "root": "data/ooito/shallowf/211", "vehicle": "vehicle/vehicle_4M2T_3000_428M.txt", "maxSpeed": 110, "mapping": {"ats230": "speedGaugeAngleEncoded", "ats231": "speedGaugeAngleEncodedShadow"}, "calibrations": {"ats230": "ats/x64/SpeedoMeter.csv", "ats231": "ats/x64/SpeedoMeterShadow.csv"}},
