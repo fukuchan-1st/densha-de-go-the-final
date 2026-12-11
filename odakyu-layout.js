@@ -1,4 +1,4 @@
-import {interpolateKnots} from './track-layout.js?v=177';
+import {interpolateKnots} from './track-layout.js?v=178';
 
 // Platform faces come from the operator's diagrams. Widths and leads are
 // estimates in metres, relative to each scenario's running line.

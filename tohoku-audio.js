@@ -1,7 +1,7 @@
-import {SoundEngine} from './assets/audio/sound-engine.js?v=177';
-import {driverWordRefs} from './station-voice.js?v=177';
-import {departureFilesFor} from './train-operations.js?v=177';
-import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=177';
+import {SoundEngine} from './assets/audio/sound-engine.js?v=178';
+import {driverWordRefs} from './station-voice.js?v=178';
+import {departureFilesFor} from './train-operations.js?v=178';
+import {playDepartureCue,stopDepartureCue} from './departure-timing.js?v=178';
 const aliases={relayOn:'pilotOn',relayOff:'pilotOff'};
 // Keep the supplied 701 motor/BVE recordings while sharing the driving lifecycle.
 export class TohokuAudio extends SoundEngine{

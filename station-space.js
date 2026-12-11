@@ -1,5 +1,5 @@
-import {interpolateKnots} from './track-layout.js?v=177';
-import {platformExtent} from './station-platform-length.js?v=177';
+import {interpolateKnots} from './track-layout.js?v=178';
+import {platformExtent} from './station-platform-length.js?v=178';
 export function stationPlatforms(world,station){
  if(station.displayOnly)return [];
  const legacy=world.trackLayout?.stations?.find(st=>Math.abs(st.s-station.s)<1);
