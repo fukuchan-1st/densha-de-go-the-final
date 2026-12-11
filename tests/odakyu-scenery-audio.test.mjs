@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as T from '../dist/assets/vendor/three.module.js?v=177';
-import {prepareLeftTraffic} from '../dist/route-traffic.js?v=177';
-import {reverseRoute} from '../dist/service-routes.js?v=177';
-import {addOdakyuTerrain} from '../dist/natural-scenery.js?v=177';
-import {blendMotorLoop} from '../dist/final-audio.js?v=177';
-import {prepareOdakyuViaduct} from '../dist/odakyu-layout.js?v=177';
-import {interpolateKnots} from '../dist/track-layout.js?v=177';
-import {makeServiceRoute,serviceChoices} from '../dist/train-selection.js?v=177';
+import * as T from '../dist/assets/vendor/three.module.js?v=178';
+import {prepareLeftTraffic} from '../dist/route-traffic.js?v=178';
+import {reverseRoute} from '../dist/service-routes.js?v=178';
+import {addOdakyuTerrain} from '../dist/natural-scenery.js?v=178';
+import {blendMotorLoop} from '../dist/final-audio.js?v=178';
+import {prepareOdakyuViaduct} from '../dist/odakyu-layout.js?v=178';
+import {interpolateKnots} from '../dist/track-layout.js?v=178';
+import {makeServiceRoute,serviceChoices} from '../dist/train-selection.js?v=178';
 
 const route=name=>JSON.parse(readFileSync(new URL('../dist/assets/final/'+name+'-route.json',import.meta.url)));
 

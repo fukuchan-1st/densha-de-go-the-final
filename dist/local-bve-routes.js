@@ -1,5 +1,5 @@
-import {joinRoutes,reverseRoute,samplePoint,sliceRoute} from './service-routes.js?v=177';
-import {interpolateKnots} from './track-layout.js?v=177';
+import {joinRoutes,reverseRoute,samplePoint,sliceRoute} from './service-routes.js?v=178';
+import {interpolateKnots} from './track-layout.js?v=178';
 
 // 延長区間(塩尻発データを反転)の駅は、元の上り列車のドア側が残っている。下り列車が実際に
 // 着く乗降ホーム(反転後に置かれたホーム)の側をドア側にする。

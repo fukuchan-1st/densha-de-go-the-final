@@ -1,11 +1,11 @@
-import {StationLighting} from './station-lighting.js?v=177';
-import {TunnelExitLight} from './tunnel-exit-light.js?v=177';
-import {WeatherScene} from './weather-scene.js?v=177';
-import {weatherType} from './weather.js?v=177';
-import {TrainWindowEnvironment,updateTrainWindowLighting} from './train-window-reflections.js?v=177';
-import {tunnelAdaptation} from './tunnel-effects.js?v=177';
-import * as T from './assets/vendor/three.module.js?v=177';
-import {graphicsProfile,HighQualityRenderer} from './graphics-quality.js?v=177';
+import {StationLighting} from './station-lighting.js?v=178';
+import {TunnelExitLight} from './tunnel-exit-light.js?v=178';
+import {WeatherScene} from './weather-scene.js?v=178';
+import {weatherType} from './weather.js?v=178';
+import {TrainWindowEnvironment,updateTrainWindowLighting} from './train-window-reflections.js?v=178';
+import {tunnelAdaptation} from './tunnel-effects.js?v=178';
+import * as T from './assets/vendor/three.module.js?v=178';
+import {graphicsProfile,HighQualityRenderer} from './graphics-quality.js?v=178';
 export function lightingProfile(quality='standard',night=false){
  const simple=quality==='light';return {simple,shadows:!simple&&!night,clouds:!simple,sky:night?.25:simple?1.3:.82,sun:night?.06:simple?1.8:3.1,exposure:night?1.02:1.04};
 }

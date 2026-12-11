@@ -46,6 +46,30 @@ STATIONS = """豊橋 船町 下地 小坂井 牛久保 豊川 三河一宮 長�
 TOWNS = [("豊橋", "豊川", "city"), ("新城", "新城", "suburban"), ("鼎", "桜町", "city"), ("伊那市", "伊那北", "city"),
          ("駒ヶ根", "駒ヶ根", "suburban"), ("辰野", "辰野", "suburban")]
 
+# Track and platform order at each station, read from the 配線略図.net 飯田線 diagrams
+# (https://www.haisenryakuzu.net/documents/jr/tokai/iida/, CC BY 4.0, surveyed 2019-08).
+# Written left → right as the driver of a 豊橋 → 辰野 train sees it (top → bottom in those diagrams):
+# D the down track, U the up track at passing stations, s other tracks, P a platform.
+# 豊橋 is not listed: it keeps the order inferred from OpenStreetMap.
+HAISEN = {
+    "船町": "D P U", "下地": "D P U", "小坂井": "P D U P", "牛久保": "P D U P s", "豊川": "P D U P s",
+    "三河一宮": "P D U P", "長山": "P D U P", "江島": "D P", "東上": "P D U P", "野田城": "P D U P", "新城": "s s P D U P",
+    "東新町": "D P", "茶臼山": "P D", "三河東郷": "D P U", "大海": "P D U P", "鳥居": "P D", "長篠城": "P D",
+    "本長篠": "D P U s", "三河大野": "D P U", "湯谷温泉": "D P", "三河槙原": "D P U", "柿平": "P D", "三河川合": "D P U s",
+    "池場": "P D", "東栄": "D P U", "出馬": "P D", "上市場": "D P", "浦川": "D P U", "早瀬": "D P", "下川合": "P D",
+    "中部天竜": "s s D P U s", "佐久間": "P D", "相月": "P D", "城西": "P D", "向市場": "D P", "水窪": "D P U",
+    "大嵐": "D P U", "小和田": "P D", "中井侍": "D P", "伊那小沢": "P D U P", "鶯巣": "P D", "平岡": "D P U", "為栗": "P D",
+    "温田": "D P U", "田本": "D P", "門島": "D P U", "唐笠": "D P", "金野": "P D", "千代": "D P",
+    "天竜峡": "P D U P s", "川路": "P D", "時又": "P D U P", "駄科": "P D", "毛賀": "P D", "伊那八幡": "P D U P",
+    "下山村": "D P", "鼎": "D P", "切石": "P D", "飯田": "s s s D P U s P", "桜町": "D P", "伊那上郷": "D P",
+    "元善光寺": "P D U P", "下市田": "D P", "市田": "P D U P", "下平": "D P", "山吹": "P D", "伊那大島": "P D U P",
+    "上片桐": "P D U P", "伊那田島": "P D", "高遠原": "P D", "七久保": "P D P U", "伊那本郷": "P D U P",
+    "飯島": "P D U P", "田切": "D P", "伊那福岡": "P D U P", "小町屋": "P D", "駒ヶ根": "P D U P s s s", "大田切": "D P",
+    "宮田": "P D U P", "赤木": "P D", "沢渡": "P D U P", "下島": "P D", "伊那市": "P D U P", "伊那北": "P D U P s",
+    "田畑": "D P", "北殿": "P D U P", "木ノ下": "P D", "伊那松島": "P D U P", "沢": "D P", "羽場": "P D U P",
+    "伊那新町": "D P U", "宮木": "P D", "辰野": "s s s s s P U D P s",
+}
+
 
 def corridor_elements():
     """Rails, platforms and station nodes within 400 m of the relation (Overpass, cached)."""
@@ -330,6 +354,12 @@ def decide_layouts(route):
         if mark is None:
             raise ValueError("駅一覧に無い駅: " + st["name"])
         tokens = st["diagram"].split()
+        st["trackMark"] = mark
+        if st["name"] in HAISEN:
+            st["diagram"] = HAISEN[st["name"]]
+            st["passingLoop"] = "U" in st["diagram"].split()
+            st["layoutNote"] = "配線略図.net 飯田線(2019年8月)の線路・ホームの並び"
+            continue
         if mark in ("◇", "||", "∨"):
             st["passingLoop"] = True
             if "U" not in tokens:
@@ -365,10 +395,11 @@ def main():
         geometryQuality="OpenStreetMap の線形と停止位置、国土地理院 DEM の地形から推定した高低差",
         verticalProfileSource="GSI DEM PNG z14 (~10 m), 800 m smoothing, ±25‰; tunnels run straight between the portals; OSM bridge/viaduct tags lift the rail",
         importNotes=["dengo_thef に飯田線の BVE 路線データがないため公開データから作成(tools/import-iida-osm.py)。",
-                     "駅の線路・ホームの並びは OSM の線路とホームから推定。行き違いの可否と複線区間(豊橋〜豊川)は ja.wikipedia「飯田線」駅一覧の線路欄。",
+                     "駅の線路・ホームの並びは 配線略図.net「飯田線」(2019年8月調査)の配線略図から(豊橋は OSM の線路とホームから推定)。複線区間(豊橋〜豊川)は ja.wikipedia「飯田線」駅一覧の線路欄。",
                      "行き違い駅は左側の線を下り(豊橋→辰野)の線とした。速度制限は曲線半径からの推定と最高85km/h。",
                      "OSM の関係に停車位置がない 小坂井・豊川・長篠城・大嵐・伊那本郷 は駅の点の最寄りの線路に置いた。"],
         sources=[dict(title="OpenStreetMap contributors 飯田線 (relation 1868056)", url=f"https://www.openstreetmap.org/relation/{RELATION}", license="ODbL-1.0"),
+                 dict(title="配線略図.net「飯田線」(きたまと作)", url="https://www.haisenryakuzu.net/documents/jr/tokai/iida/", license="CC BY 4.0"),
                  dict(title="ウィキペディア日本語版「飯田線」駅一覧(線路欄)", url=WIKI + "飯田線", license="CC BY-SA 4.0"),
                  dict(title="国土地理院 数値標高モデル(標高タイル)", url="https://maps.gsi.go.jp/development/ichiran.html#dem",
                       license="国土地理院コンテンツ利用規約")])

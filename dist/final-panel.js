@@ -1,7 +1,7 @@
-import {fadeCabLight,mixCabColor} from './cab-light.js?v=177';
-import {beginCabDashboard} from './cab-dashboard.js?v=177';
-import {drawCabSheen} from './cab-sheen.js?v=177';
-import {loadPanelImage} from './panel-image.js?v=177';
+import {fadeCabLight,mixCabColor} from './cab-light.js?v=178';
+import {beginCabDashboard} from './cab-dashboard.js?v=178';
+import {drawCabSheen} from './cab-sheen.js?v=178';
+import {loadPanelImage} from './panel-image.js?v=178';
 const cabComposition={
  // 名鉄1200系: 窓枠・天井まで描いた一枚絵(4096×2048)。BVE の Left/Right は画像全体、Bottom 2048 なので、
  // 16:9 で入る最大の範囲(高さ全部)を一枚絵として表示する。消失点は [This] Origin(1530,950) から求める。
